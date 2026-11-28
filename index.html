@@ -1,0 +1,258 @@
+<!-- DISCOVER -->
+<div id="screen-discover" class="screen">
+<header><div class="brand">پیشنهادات</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+<div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px">ثبت‌نام و دیدن پروفایل عمومی برای همه آزاد است</div>
+<div id="profileList"></div>
+</div>
+
+<!-- VIEW PROFILE -->
+<div id="screen-viewprofile" class="screen">
+<header><div class="brand">پروفایل</div><button class="btn btn-outline btn-sm" onclick="go('discover')">بازگشت</button></header>
+<div id="viewProfileContent"></div>
+</div>
+
+<!-- MATCHES -->
+<div id="screen-matches" class="screen">
+<header><div class="brand">Matchها</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+<div class="profile"><div class="avatar">👩</div><div><strong>سارا</strong><br><span style="font-size:12px">آخرین پیام: سلام خوبی؟</span></div></div>
+<div class="profile"><div class="avatar">👨</div><div><strong>علی</strong><br><span style="font-size:12px">Match جدید</span></div></div>
+</div>
+
+<!-- CHAT -->
+<div id="screen-chat" class="screen">
+<header><div class="brand">چت</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+<div id="chatLock" class="alert">چت و تماس فقط با داشتن توکن یا اشتراک فعال است.<br><br><button class="btn btn-primary btn-sm" onclick="go('wallet')">خرید توکن</button></div>
+<div id="chatOpen" class="hidden">
+<div class="card">
+<div style="background:#f5f5f5;padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:13px">سلام، امیدوارم حالتون خوب باشه.</div>
+<div style="background:#ffe0e5;padding:8px 12px;border-radius:10px;font-size:13px">سلام ممنون، شما چطورید؟</div>
+</div>
+<input placeholder="پیام خود را بنویسید...">
+<button class="btn btn-primary" style="width:100%" onclick="alert('پیام ارسال شد (دمو)')">ارسال</button>
+</div>
+</div><!-- LANDING -->
+<div id="screen-landing" class="screen active">
+<header><div class="brand">❤️🤍 همراه همدل</div></header>
+<div style="text-align:center;padding:26px 16px 10px">
+<div class="badge" style="margin-bottom:12px">۱۸+ • ازدواج دائم • امن</div>
+<h1 style="font-size:24px;color:var(--red2);margin-bottom:8px">همراه همدل</h1>
+<p style="font-size:13px;opacity:.85;max-width:300px;margin:0 auto 18px">پلتفرم همسریابی بین‌المللی با تمرکز روی حریم خصوصی و اعتماد</p>
+<button class="btn btn-primary" style="width:100%;max-width:290px;padding:13px;margin-bottom:10px" onclick="login(true)">ورود حساب مالک (بدون محدودیت)</button>
+<button class="btn btn-outline" style="width:100%;max-width:290px;padding:13px;margin-bottom:10px" onclick="login(false)">ورود آزمایشی کاربر</button>
+<button class="btn btn-outline" style="width:100%;max-width:290px;padding:13px" onclick="go('register')">ثبت‌نام رایگان</button>
+</div>
+<div class="grid" style="padding:8px 14px 20px">
+<div class="card"><h3>توکن «دل»</h3><p>خرید با دلار یا ریال</p></div>
+<div class="card"><h3>+۱۲۴۰ عضو</h3><p>در حال رشد</p></div>
+</div>
+</div>
+
+<!-- REGISTER -->
+<div id="screen-register" class="screen">
+<header><div class="brand">ثبت‌نام</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
+<div class="card">
+<input id="regName" placeholder="نام نمایشی">
+<input id="regPhone" placeholder="شماره موبایل (۰۹...)">
+<input id="regCity" placeholder="شهر">
+<button class="btn btn-primary" style="width:100%" onclick="doRegister()">ثبت‌نام و ورود</button>
+</div>
+</div>
+
+<!-- HOME -->
+<div id="screen-home" class="screen">
+<header>
+<div class="brand">❤️🤍 همراه همدل</div>
+<button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
+</header>
+<div class="balance">
+<div class="label">موجودی توکن «دل»</div>
+<div class="amount" id="balanceText">—</div>
+<div id="ownerBadge" class="owner-tag hidden">مالک • دسترسی کامل و نامحدود</div>
+</div>
+<div class="grid">
+<div class="menu" onclick="go('discover')">پیشنهادات</div>
+<div class="menu" onclick="go('matches')">Matchها</div>
+<div class="menu" onclick="go('chat')">چت</div>
+<div class="menu" onclick="go('wallet')">کیف پول</div>
+<div class="menu" onclick="go('profile')">پروفایل من</div>
+<div class="menu" onclick="go('admin')" id="adminBtn">مدیریت مالک</div>
+</div>
+</div><!-- DISCOVER -->
+<div id="screen-discover" class="screen">
+<header><div class="brand">پیشنهادات</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+<div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px">ثبت‌نام و دیدن پروفایل عمومی برای همه آزاد است</div>
+<div id="profileList"></div>
+</div>
+
+<!-- VIEW PROFILE -->
+<div id="screen-viewprofile" class="screen">
+<header><div class="brand">پروفایل</div><button class="btn btn-outline btn-sm" onclick="go('discover')">بازگشت</button></header>
+<div id="viewProfileContent"></div>
+</div>
+
+<!-- MATCHES -->
+<div id="screen-matches" class="screen">
+<header><div class="brand">Matchها</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+<div class="profile"><div class="avatar">👩</div><div><strong>سارا</strong><br><span style="font-size:12px">آخرین پیام: سلام خوبی؟</span></div></div>
+<div class="profile"><div class="avatar">👨</div><div><strong>علی</strong><br><span style="font-size:12px">Match جدید</span></div></div>
+</div>
+
+<!-- CHAT -->
+<div id="screen-chat" class="screen">
+<header><div class="brand">چت</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+<div id="chatLock" class="alert">چت و تماس فقط با داشتن توکن یا اشتراک فعال است.<br><br><button class="btn btn-primary btn-sm" onclick="go('wallet')">خرید توکن</button></div>
+<div id="chatOpen" class="hidden">
+<div class="card">
+<div style="background:#f5f5f5;padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:13px">سلام، امیدوارم حالتون خوب باشه.</div>
+<div style="background:#ffe0e5;padding:8px 12px;border-radius:10px;font-size:13px">سلام ممنون، شما چطورید؟</div>
+</div>
+<input placeholder="پیام خود را بنویسید...">
+<button class="btn btn-primary" style="width:100%" onclick="alert('پیام ارسال شد (دمو)')">ارسال</button>
+</div>
+</div><!-- WALLET -->
+<div id="screen-wallet" class="screen">
+<header><div class="brand">کیف پول</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+<div class="balance"><div class="label">موجودی توکن «دل»</div><div class="amount" id="walletBal">—</div></div>
+<div class="card">
+<h3>خرید توکن</h3>
+<button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(100)">خرید ۱۰۰ دل</button>
+<button class="btn btn-outline" style="width:100%" onclick="buyToken(500)">خرید ۵۰۰ دل</button>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div id="screen-admin" class="screen">
+<header><div class="brand">پنل مالک</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+<div class="success">شما مالک هستید • هیچ محدودیتی ندارید</div>
+<div class="card">
+<h3>ارسال توکن هدیه</h3>
+<input id="giftUser" placeholder="نام یا شناسه کاربر">
+<input id="giftAmount" type="number" value="100">
+<button class="btn btn-primary" style="width:100%" onclick="giftToken()">ارسال توکن هدیه</button>
+<div id="giftResult" class="hidden success" style="margin-top:10px"></div>
+</div>
+<div class="card">
+<h3>آدرس ولت (برای دریافت)</h3>
+<div class="wallet-box">ATaXn6G6e4WGwC4nzq39BaoVpmWirxhwg48dQubyZqZY</div>
+<p style="font-size:11px;margin-top:6px;opacity:.7">استفاده از درگاه‌های رسمی Stripe و زرین‌پال هم انجام می‌شود.</p>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div id="screen-profile" class="screen">
+<header><div class="brand">پروفایل من</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+<div class="card" style="text-align:center">
+<div class="avatar" style="width:70px;height:70px;font-size:32px;margin:0 auto 8px">👤</div>
+<div id="myName">کاربر</div>
+</div>
+</div>
+
+<div class="bottom-nav hidden" id="bottomNav">
+<div class="nav-item" onclick="go('home')"><span>🏠</span>خانه</div>
+<div class="nav-item" onclick="go('discover')"><span>🔍</span>پیدا کردن</div>
+<div class="nav-item" onclick="go('chat')"><span>💬</span>چت</div>
+<div class="nav-item" onclick="go('wallet')"><span>💰</span>کیف پول</div>
+</div>
+
+<script>
+const fakeUsers = [
+  {name:"سارا محمدی", age:28, city:"تهران", job:"مهندس", emoji:"👩", about:"به دنبال ازدواج دائم"},
+  {name:"علی رضایی", age:32, city:"اصفهان", job:"پزشک", emoji:"👨", about:"خانواده‌دوست و آرام"},
+  {name:"مینا احمدی", age:26, city:"مشهد", job:"طراح", emoji:"👩", about:"علاقه‌مند به هنر"},
+  {name:"حسین کریمی", age:30, city:"شیراز", job:"معمار", emoji:"👨", about:"مسئولیت‌پذیر"},
+  {name:"نرگس حسینی", age:27, city:"کرج", job:"معلم", emoji:"👩", about:"ارزش‌های خانوادگی"},
+  {name:"محمد جعفری", age:34, city:"تبریز", job:"مدیر", emoji:"👨", about:"آماده زندگی مشترک"}
+];
+let isOwner = false, tokens = 0, currentUser = null;
+
+function login(owner){
+  isOwner = owner;
+  tokens = owner ? 999999 : 0;
+  currentUser = owner ? "مالک" : "کاربر آزمایشی";
+  localStorage.setItem("hh_owner", owner ? "1" : "0");
+  document.getElementById("myName").textContent = currentUser;
+  updateUI();
+  go("home");
+  document.getElementById("bottomNav").classList.remove("hidden");
+  document.getElementById("adminBtn").style.display = owner ? "block" : "none";
+}
+function doRegister(){
+  const name = document.getElementById("regName").value || "کاربر جدید";
+  currentUser = name; isOwner = false; tokens = 0;
+  document.getElementById("myName").textContent = name;
+  localStorage.setItem("hh_owner","0");
+  updateUI(); go("home");
+  document.getElementById("bottomNav").classList.remove("hidden");
+  document.getElementById("adminBtn").style.display = "none";
+  alert("ثبت‌نام موفق. خوش آمدید " + name);
+}
+function logout(){
+  localStorage.removeItem("hh_owner");
+  isOwner = false; tokens = 0;
+  document.getElementById("bottomNav").classList.add("hidden");
+  go("landing");
+}
+function updateUI(){
+  const text = isOwner ? "∞ نامحدود" : tokens + " دل";
+  document.getElementById("balanceText").textContent = text;
+  document.getElementById("walletBal").textContent = text;
+  document.getElementById("ownerBadge").classList.toggle("hidden", !isOwner);
+  const can = isOwner || tokens > 0;
+  const a = document.getElementById("privateLockMsg");
+  const b = document.getElementById("privateContent");
+  const c = document.getElementById("chatLock");
+  const d = document.getElementById("chatOpen");
+  if(a) a.classList.toggle("hidden", can);
+  if(b) b.classList.toggle("hidden", !can);
+  if(c) c.classList.toggle("hidden", can);
+  if(d) d.classList.toggle("hidden", !can);
+}
+function go(name){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+  if(name === "discover") renderProfiles();
+  updateUI(); window.scrollTo(0,0);
+}
+function renderProfiles(){
+  document.getElementById("profileList").innerHTML = fakeUsers.map((u,i) => `
+    <div class="profile" onclick="showProfile(${i})">
+      <div class="avatar">${u.emoji}</div>
+      <div><strong>${u.name} • ${u.age} ساله</strong><br>
+      <span style="font-size:12px;opacity:.8">${u.city} • ${u.job}</span><br>
+      <span style="font-size:11px;color:#999">🔒 عکس خصوصی</span></div>
+    </div>`).join("");
+}
+function showProfile(i){
+  const u = fakeUsers[i];
+  const can = isOwner || tokens > 0;
+  document.getElementById("viewProfileContent").innerHTML = `
+    <div class="card" style="text-align:center">
+      <div class="avatar" style="width:80px;height:80px;font-size:36px;margin:0 auto 10px">${u.emoji}</div>
+      <h3>${u.name} • ${u.age} ساله</h3>
+      <p style="font-size:13px;opacity:.8">${u.city} • ${u.job}<br>${u.about}</p>
+    </div>
+    <div class="card">
+      <h3>عکس‌های خصوصی</h3>
+      <div id="privateLockMsg" class="alert" style="${can?'display:none':''}">نیاز به توکن «دل» دارید</div>
+      <div id="privateContent" style="${can?'':'display:none'};text-align:center;padding:16px;font-size:28px">📷 📷 📷</div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="tryChat()">شروع چت</button>`;
+  go("viewprofile");
+}
+function tryChat(){ if(isOwner || tokens > 0) go("chat"); else { alert("نیاز به توکن"); go("wallet"); } }
+function buyToken(amount){
+  if(isOwner){ alert("مالک نیازی به خرید ندارد"); return; }
+  tokens += amount; updateUI(); alert(amount + " توکن اضافه شد");
+}
+function giftToken(){
+  if(!isOwner){ alert("فقط مالک"); return; }
+  const user = document.getElementById("giftUser").value || "کاربر";
+  const amount = document.getElementById("giftAmount").value || 100;
+  const res = document.getElementById("giftResult");
+  res.textContent = "✅ " + amount + " توکن به «" + user + "» هدیه شد";
+  res.classList.remove("hidden");
+}
+if(localStorage.getItem("hh_owner") === "1") login(true);
+</script>
+</body>
+</html>
