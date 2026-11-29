@@ -4,6 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <meta name="theme-color" content="#c41e3a"/>
+<link rel="manifest" href="/Hmrah-Hmdel/manifest.json"/>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="c460ccd1-579a-4ce1-996a-ba1f25db0675"></script>
 <title>همراه همدل | پلتفرم همسریابی/دوستیابی امن بین‌المللی</title>
 <style>
 :root{
@@ -154,6 +156,7 @@ textarea{min-height:80px;resize:vertical}
     </div>
     <div class="hero-stats">
       <div class="stat-item"><div class="stat-num">+۱۰,۰۰۰</div><div>عضو فعال</div></div>
+      <div class="stat-item"><div class="stat-num" id="landingRegCount">۰</div><div>ثبت‌نام موفق</div></div>
       <div class="stat-item"><div class="stars">★★★★★</div><div>رضایت کاربران</div></div>
     </div>
     <button class="btn btn-primary" style="width:100%;margin-bottom:9px" onclick="go('register')">ساخت حساب کاربری و دریافت ۱۰ توکن هدیه</button>
@@ -367,7 +370,7 @@ textarea{min-height:80px;resize:vertical}
     <label class="field-label" for="regBio">بیوگرافی</label>
     <textarea id="regBio" placeholder="کمی درباره خودتان، روحیات و علایقتان بنویسید..."></textarea>
 
-    <button class="btn btn-primary" style="width:100%" onclick="doRegister()">ثبت‌نام و دریافت ۱۰ توکن</button>
+    <button id="regSubmitBtn" class="btn btn-primary" style="width:100%" onclick="doRegister()">ثبت‌نام و دریافت ۱۰ توکن</button>
   </div>
 </div>
 
@@ -409,8 +412,8 @@ textarea{min-height:80px;resize:vertical}
     <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> پیشنهادات</div>
     <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
   </header>
-  <div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center;font-weight:700">
-    ۱۰,۰۰۰+ عضو • ★★★★★ • فضای امن همسریابی/دوستیابی
+  <div class="card" id="discoverStatsBanner" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center;font-weight:700">
+    ۱۰,۰۰۰+ عضو • ثبت‌نام موفق: ۰ • ★★★★★ • فضای امن همسریابی/دوستیابی
   </div>
   <div id="profileList"></div>
 </div>
@@ -480,6 +483,10 @@ textarea{min-height:80px;resize:vertical}
   <div class="card">
     <h3>شما مالک هستید • تیک آبی + طلایی + بنفش</h3>
     <p style="font-size:12px;margin-bottom:10px">دسترسی کامل و نامحدود</p>
+    <div class="card" style="background:rgba(46,125,50,.08)">
+      <h3>آمار ثبت‌نام‌های موفق</h3>
+      <div id="adminRegSummary" style="font-size:13px;font-weight:700">تعداد کل ثبت‌نام‌های موفق: ۰</div>
+    </div>
     <div class="card">
       <h3>ارسال توکن هدیه</h3>
       <input id="giftUser" placeholder="نام کاربر">
@@ -564,6 +571,39 @@ textarea{min-height:80px;resize:vertical}
   <div class="nav-item" onclick="go('wallet')"><span>💰</span>کیف پول</div>
 </div>
 
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+  const SUPABASE_URL = 'https://qaongdcdjspvcmqekroa.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFhb25nZGNkanNwdmNtcWVrcm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzAzNTgsImV4cCI6MjExMTU0NjM1OH0.G16nuRNqedNLhhPkO-T4jasxKpUG1zbkUbzn1-Qk8r8';
+
+  window.hmrahSupabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  window.syncSuccessfulRegistrationsCount = async function () {
+    try {
+      const { count, error } = await window.hmrahSupabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+      if (!error && typeof count === 'number') {
+        const localCount = Number(localStorage.getItem('hh_success_regs') || '0');
+        const bestCount = Math.max(count, localCount);
+        localStorage.setItem('hh_success_regs', String(bestCount));
+        if (typeof window.renderRegistrationCounters === 'function') {
+          window.renderRegistrationCounters(bestCount);
+        }
+      }
+    } catch (e) {}
+  };
+
+  window.syncSuccessfulRegistrationsCount();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/Hmrah-Hmdel/sw.js').catch(() => {});
+    });
+  }
+</script>
+
 <script>
 const fakeUsers = [
   {name:"سارا محمدی",gender:"زن",age:28,city:"تهران",job:"مهندس نرم‌افزار",emoji:"👩🏻‍💼",avatarUrl:"",bio:"آرام، اهل مطالعه و سفرهای کوتاه",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
@@ -580,6 +620,29 @@ const fakeUsers = [
   {name:"امیر حسینی",gender:"مرد",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨🏻‍💼",avatarUrl:"",bio:"هدف‌مند، پیگیر و اهل پیشرفت",verified:false,goal:"ازدواج دائم",marital:"مطلقه / مطلق",children:"۲ فرزند"}
 ];
 let isOwner = false, tokens = 0, currentUser = null, userGoal = "", userMeta = "";
+
+function toPersianDigits(num) {
+  return String(num).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+}
+
+function getSuccessfulRegistrationsCount() {
+  return Number(localStorage.getItem("hh_success_regs") || "0");
+}
+
+function renderRegistrationCounters(count) {
+  const safeCount = typeof count === "number" ? count : getSuccessfulRegistrationsCount();
+  const faCount = toPersianDigits(safeCount);
+  const landingEl = document.getElementById("landingRegCount");
+  if (landingEl) landingEl.textContent = faCount;
+  const discoverEl = document.getElementById("discoverStatsBanner");
+  if (discoverEl) {
+    discoverEl.textContent = `۱۰,۰۰۰+ عضو • ثبت‌نام موفق: ${faCount} • ★★★★★ • فضای امن همسریابی/دوستیابی`;
+  }
+  const adminEl = document.getElementById("adminRegSummary");
+  if (adminEl) {
+    adminEl.textContent = `تعداد کل ثبت‌نام‌های موفق: ${faCount}`;
+  }
+}
 
 function showToast(m) {
   const t = document.getElementById("toast");
@@ -620,16 +683,18 @@ function login(owner) {
     ? "🌹 خوش آمدید مدیر گرامی؛ پنل مدیریت و دسترسی کامل برای شما فعال است."
     : "🌸 به همراه همدل خوش آمدید؛ در این حالت آزمایشی می‌توانید بخش‌های مختلف پلتفرم را ببینید."
   );
+  renderRegistrationCounters();
   updateUI();
   go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display = owner ? "block" : "none";
   showToast(owner ? "ورود مالک انجام شد" : "خوش آمدید! ورود آزمایشی انجام شد");
 }
-function doRegister() {
+async function doRegister() {
   const name = document.getElementById("regName").value.trim();
   const gender = document.getElementById("regGender").value;
-  const phone = document.getElementById("regPhone").value.trim();
+  const countryCode = document.getElementById("regCountryCode").value;
+  const rawPhone = document.getElementById("regPhone").value.trim();
   const age = document.getElementById("regAge").value.trim();
   const jobSelect = document.getElementById("regJob").value;
   const jobOther = document.getElementById("regJobOther").value.trim();
@@ -638,16 +703,54 @@ function doRegister() {
 
   if (!name) { showToast("لطفاً نام نمایشی را وارد کنید"); return; }
   if (!gender) { showToast("لطفاً جنسیت را انتخاب کنید"); return; }
-  if (!phone) { showToast("لطفاً شماره موبایل را وارد کنید"); return; }
+  if (!rawPhone) { showToast("لطفاً شماره موبایل را وارد کنید"); return; }
   if (!age) { showToast("لطفاً سن را وارد کنید"); return; }
+  if (Number(age) < 18) { showToast("حداقل سن عضویت ۱۸ سال است"); return; }
   if (!jobSelect) { showToast("انتخاب شغل اجباری است"); return; }
   if (jobSelect === "other" && !jobOther) { showToast("توضیح شغل اجباری است"); return; }
   if (!marital) { showToast("انتخاب وضعیت تأهل اجباری است"); return; }
   if (!goal) { showToast("انتخاب هدف عضویت اجباری است"); return; }
 
+  const fullPhone = `${countryCode} ${rawPhone}`;
   const finalJob = jobSelect === "other" ? jobOther : jobSelect;
   const city = document.getElementById("regCity").value.trim();
+  const btn = document.getElementById("regSubmitBtn");
+  btn.disabled = true;
 
+  if (window.hmrahSupabase) {
+    try {
+      const { error } = await window.hmrahSupabase
+        .from("profiles")
+        .insert([{
+          display_name: name,
+          gender: gender,
+          phone: fullPhone,
+          age: Number(age),
+          tokens: 10
+        }]);
+      if (error) {
+        console.warn("Supabase insert note:", error.message);
+      }
+    } catch (e) {
+      console.warn("Supabase network note:", e);
+    }
+  }
+
+  const nextCount = getSuccessfulRegistrationsCount() + 1;
+  localStorage.setItem("hh_success_regs", String(nextCount));
+  renderRegistrationCounters(nextCount);
+
+  if (window.umami && typeof window.umami.track === "function") {
+    try {
+      window.umami.track("successful_registration", {
+        gender: gender,
+        goal: goal,
+        total_registrations: nextCount
+      });
+    } catch (e) {}
+  }
+
+  btn.disabled = false;
   currentUser = name;
   userGoal = goal === "marriage" ? "ازدواج دائم" : goal === "friendship" ? "دوستیابی" : "هر دو";
   userMeta = `${gender} • ${age} ساله • ${finalJob} • ${marital}${city ? " • " + city : ""}`;
@@ -705,6 +808,7 @@ function getAvatarHTML(u, size = 60, fontSize = 28) {
 }
 
 function renderProfiles() {
+  renderRegistrationCounters();
   const list = document.getElementById("profileList");
   list.innerHTML = "";
   fakeUsers.forEach((u, i) => {
@@ -782,6 +886,7 @@ function giftToken() {
   document.getElementById("giftResult").classList.remove("hidden");
   showToast("ارسال شد");
 }
+renderRegistrationCounters();
 if (localStorage.getItem("hh_owner") === "1") login(true);
 if (localStorage.getItem("hh_dark") === "1") document.body.classList.add("dark");
 </script>
