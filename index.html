@@ -133,12 +133,27 @@ textarea{min-height:80px;resize:vertical}
 .footer-logo-card{text-align:center;margin-top:16px}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px;z-index:60;box-shadow:0 -4px 18px rgba(0,0,0,.06)}
 .nav-item{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;cursor:pointer;gap:2px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;width:100%;max-width:360px;box-shadow:var(--shadow)}
 #toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:999px;font-size:12px;z-index:100;display:none;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
 
 <div id="toast"></div>
+
+<!-- OWNER PASSWORD MODAL -->
+<div id="ownerPassModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3 style="color:var(--red);font-size:15px;margin-bottom:8px">ورود امن مالک</h3>
+    <p style="font-size:12px;opacity:.85;margin-bottom:10px">رمز عبور مالک را وارد کنید:</p>
+    <input id="ownerPassInput" type="password" placeholder="رمز عبور مالک">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" style="flex:1" onclick="submitOwnerPass()">تأیید و ورود</button>
+      <button class="btn btn-outline" style="flex:1" onclick="closeOwnerModal()">انصراف</button>
+    </div>
+  </div>
+</div>
 
 <!-- LANDING -->
 <div id="screen-landing" class="screen active">
@@ -156,13 +171,13 @@ textarea{min-height:80px;resize:vertical}
     </div>
     <div class="hero-stats">
       <div class="stat-item"><div class="stat-num">+۱۰,۰۰۰</div><div>عضو فعال</div></div>
-      <div class="stat-item"><div class="stat-num" id="landingRegCount">۰</div><div>ثبت‌نام موفق</div></div>
       <div class="stat-item"><div class="stars">★★★★★</div><div>رضایت کاربران</div></div>
     </div>
     <button class="btn btn-primary" style="width:100%;margin-bottom:9px" onclick="go('register')">ساخت حساب کاربری و دریافت ۱۰ توکن هدیه</button>
+    <button id="installAppBtn" class="btn btn-outline hidden" style="width:100%;margin-bottom:9px" onclick="installPWA()">📲 نصب برنامه همراه همدل</button>
     <div style="display:flex;gap:8px">
       <button class="btn btn-outline" style="flex:1" onclick="login(false)">ورود آزمایشی</button>
-      <button class="btn btn-outline" style="flex:1" onclick="login(true)">ورود مالک</button>
+      <button class="btn btn-outline" style="flex:1" onclick="openOwnerModal()">ورود مالک</button>
     </div>
   </div>
 
@@ -412,8 +427,8 @@ textarea{min-height:80px;resize:vertical}
     <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> پیشنهادات</div>
     <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
   </header>
-  <div class="card" id="discoverStatsBanner" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center;font-weight:700">
-    ۱۰,۰۰۰+ عضو • ثبت‌نام موفق: ۰ • ★★★★★ • فضای امن همسریابی/دوستیابی
+  <div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center;font-weight:700">
+    ۱۰,۰۰۰+ عضو • ★★★★★ • فضای امن همسریابی/دوستیابی
   </div>
   <div id="profileList"></div>
 </div>
@@ -483,10 +498,18 @@ textarea{min-height:80px;resize:vertical}
   <div class="card">
     <h3>شما مالک هستید • تیک آبی + طلایی + بنفش</h3>
     <p style="font-size:12px;margin-bottom:10px">دسترسی کامل و نامحدود</p>
+
     <div class="card" style="background:rgba(46,125,50,.08)">
-      <h3>آمار ثبت‌نام‌های موفق</h3>
+      <h3>آمار ثبت‌نام‌های موفق (مخصوص مالک)</h3>
       <div id="adminRegSummary" style="font-size:13px;font-weight:700">تعداد کل ثبت‌نام‌های موفق: ۰</div>
     </div>
+
+    <div class="card">
+      <h3>تغییر رمز عبور مالک</h3>
+      <input id="newOwnerPass" type="password" placeholder="رمز عبور جدید مالک">
+      <button class="btn btn-outline" style="width:100%" onclick="changeOwnerPass()">ذخیره رمز جدید</button>
+    </div>
+
     <div class="card">
       <h3>ارسال توکن هدیه</h3>
       <input id="giftUser" placeholder="نام کاربر">
@@ -494,6 +517,7 @@ textarea{min-height:80px;resize:vertical}
       <button class="btn btn-primary" style="width:100%" onclick="giftToken()">ارسال توکن</button>
       <div id="giftResult" class="success hidden" style="margin-top:8px"></div>
     </div>
+
     <div class="card">
       <h3>تأیید کاربران (تیک آبی)</h3>
       <p style="font-size:12px">فقط بعد از تأیید شما تیک آبی نمایش داده می‌شود.</p>
@@ -588,8 +612,8 @@ textarea{min-height:80px;resize:vertical}
         const localCount = Number(localStorage.getItem('hh_success_regs') || '0');
         const bestCount = Math.max(count, localCount);
         localStorage.setItem('hh_success_regs', String(bestCount));
-        if (typeof window.renderRegistrationCounters === 'function') {
-          window.renderRegistrationCounters(bestCount);
+        if (typeof window.renderOwnerRegistrationCount === 'function') {
+          window.renderOwnerRegistrationCount(bestCount);
         }
       }
     } catch (e) {}
@@ -605,6 +629,7 @@ textarea{min-height:80px;resize:vertical}
 </script>
 
 <script>
+const DEFAULT_OWNER_PASS = "Hamdel@2026";
 const fakeUsers = [
   {name:"سارا محمدی",gender:"زن",age:28,city:"تهران",job:"مهندس نرم‌افزار",emoji:"👩🏻‍💼",avatarUrl:"",bio:"آرام، اهل مطالعه و سفرهای کوتاه",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
   {name:"آوا کاظمی",gender:"زن",age:26,city:"شیراز",job:"طراح گرافیک",emoji:"👩🏻‍🎨",avatarUrl:"",bio:"خلاق، خوش‌برخورد و علاقه‌مند به هنر",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
@@ -620,6 +645,68 @@ const fakeUsers = [
   {name:"امیر حسینی",gender:"مرد",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨🏻‍💼",avatarUrl:"",bio:"هدف‌مند، پیگیر و اهل پیشرفت",verified:false,goal:"ازدواج دائم",marital:"مطلقه / مطلق",children:"۲ فرزند"}
 ];
 let isOwner = false, tokens = 0, currentUser = null, userGoal = "", userMeta = "";
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById("installAppBtn");
+  if (btn) btn.classList.remove("hidden");
+});
+
+async function installPWA() {
+  if (!deferredInstallPrompt) {
+    showToast("از منوی مرورگر گزینه Install App یا Add to Home Screen را بزنید");
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+}
+
+function getOwnerPass() {
+  return localStorage.getItem("hh_owner_pass") || DEFAULT_OWNER_PASS;
+}
+
+function openOwnerModal() {
+  const inp = document.getElementById("ownerPassInput");
+  inp.value = "";
+  document.getElementById("ownerPassModal").classList.remove("hidden");
+  setTimeout(() => inp.focus(), 80);
+}
+
+function closeOwnerModal() {
+  document.getElementById("ownerPassModal").classList.add("hidden");
+}
+
+function submitOwnerPass() {
+  const entered = document.getElementById("ownerPassInput").value;
+  if (!entered) {
+    showToast("لطفاً رمز عبور مالک را وارد کنید");
+    return;
+  }
+  if (entered === getOwnerPass()) {
+    closeOwnerModal();
+    login(true);
+  } else {
+    showToast("رمز عبور مالک اشتباه است");
+  }
+}
+
+function changeOwnerPass() {
+  if (!isOwner) {
+    showToast("فقط مالک می‌تواند رمز را تغییر دهد");
+    return;
+  }
+  const nextPass = document.getElementById("newOwnerPass").value.trim();
+  if (nextPass.length < 6) {
+    showToast("رمز عبور جدید باید حداقل ۶ کاراکتر باشد");
+    return;
+  }
+  localStorage.setItem("hh_owner_pass", nextPass);
+  document.getElementById("newOwnerPass").value = "";
+  showToast("رمز عبور مالک با موفقیت تغییر کرد");
+}
 
 function toPersianDigits(num) {
   return String(num).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
@@ -629,18 +716,11 @@ function getSuccessfulRegistrationsCount() {
   return Number(localStorage.getItem("hh_success_regs") || "0");
 }
 
-function renderRegistrationCounters(count) {
+function renderOwnerRegistrationCount(count) {
   const safeCount = typeof count === "number" ? count : getSuccessfulRegistrationsCount();
-  const faCount = toPersianDigits(safeCount);
-  const landingEl = document.getElementById("landingRegCount");
-  if (landingEl) landingEl.textContent = faCount;
-  const discoverEl = document.getElementById("discoverStatsBanner");
-  if (discoverEl) {
-    discoverEl.textContent = `۱۰,۰۰۰+ عضو • ثبت‌نام موفق: ${faCount} • ★★★★★ • فضای امن همسریابی/دوستیابی`;
-  }
   const adminEl = document.getElementById("adminRegSummary");
   if (adminEl) {
-    adminEl.textContent = `تعداد کل ثبت‌نام‌های موفق: ${faCount}`;
+    adminEl.textContent = `تعداد کل ثبت‌نام‌های موفق: ${toPersianDigits(safeCount)}`;
   }
 }
 
@@ -674,7 +754,6 @@ function login(owner) {
   currentUser = owner ? "مالک / مشاور" : "کاربر آزمایشی";
   userGoal = owner ? "مدیریت" : "ازدواج دائم";
   userMeta = owner ? "دسترسی کامل مدیریت" : "حساب آزمایشی";
-  localStorage.setItem("hh_owner", owner ? "1" : "0");
   document.getElementById("myName").textContent = currentUser;
   document.getElementById("myMeta").textContent = userMeta;
   document.getElementById("myGoal").textContent = userGoal;
@@ -683,7 +762,12 @@ function login(owner) {
     ? "🌹 خوش آمدید مدیر گرامی؛ پنل مدیریت و دسترسی کامل برای شما فعال است."
     : "🌸 به همراه همدل خوش آمدید؛ در این حالت آزمایشی می‌توانید بخش‌های مختلف پلتفرم را ببینید."
   );
-  renderRegistrationCounters();
+  if (owner) {
+    renderOwnerRegistrationCount();
+    if (typeof window.syncSuccessfulRegistrationsCount === "function") {
+      window.syncSuccessfulRegistrationsCount();
+    }
+  }
   updateUI();
   go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
@@ -738,14 +822,13 @@ async function doRegister() {
 
   const nextCount = getSuccessfulRegistrationsCount() + 1;
   localStorage.setItem("hh_success_regs", String(nextCount));
-  renderRegistrationCounters(nextCount);
+  renderOwnerRegistrationCount(nextCount);
 
   if (window.umami && typeof window.umami.track === "function") {
     try {
       window.umami.track("successful_registration", {
         gender: gender,
-        goal: goal,
-        total_registrations: nextCount
+        goal: goal
       });
     } catch (e) {}
   }
@@ -756,7 +839,6 @@ async function doRegister() {
   userMeta = `${gender} • ${age} ساله • ${finalJob} • ${marital}${city ? " • " + city : ""}`;
   tokens = 10;
   isOwner = false;
-  localStorage.setItem("hh_owner", "0");
 
   document.getElementById("myName").textContent = currentUser;
   document.getElementById("myMeta").textContent = userMeta;
@@ -775,12 +857,15 @@ function logout() {
   tokens = 0;
   currentUser = null;
   setWelcomeMessage("");
-  localStorage.removeItem("hh_owner");
   go("landing");
   document.getElementById("bottomNav").classList.add("hidden");
   showToast("از حساب خارج شدید");
 }
 function go(s) {
+  if (s === "admin" && !isOwner) {
+    openOwnerModal();
+    return;
+  }
   document.querySelectorAll(".screen").forEach(e => e.classList.remove("active"));
   const el = document.getElementById("screen-" + s);
   if (el) el.classList.add("active");
@@ -808,7 +893,6 @@ function getAvatarHTML(u, size = 60, fontSize = 28) {
 }
 
 function renderProfiles() {
-  renderRegistrationCounters();
   const list = document.getElementById("profileList");
   list.innerHTML = "";
   fakeUsers.forEach((u, i) => {
@@ -886,8 +970,7 @@ function giftToken() {
   document.getElementById("giftResult").classList.remove("hidden");
   showToast("ارسال شد");
 }
-renderRegistrationCounters();
-if (localStorage.getItem("hh_owner") === "1") login(true);
+renderOwnerRegistrationCount();
 if (localStorage.getItem("hh_dark") === "1") document.body.classList.add("dark");
 </script>
 </body>
