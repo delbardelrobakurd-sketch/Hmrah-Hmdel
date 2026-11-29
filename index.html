@@ -13,6 +13,7 @@ body{font-family:Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--te
 .photo-protect{-webkit-user-drag:none;pointer-events:none}
 header{background:var(--card);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;border-radius:12px;margin-bottom:12px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--red)}
+.logo{height:28px;width:auto;max-width:150px;object-fit:contain}
 .btn{border:none;border-radius:999px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer}
 .btn-primary{background:var(--red);color:#fff}
 .btn-outline{background:transparent;border:2px solid var(--red);color:var(--red)}
@@ -58,7 +59,7 @@ textarea{min-height:76px;resize:vertical}
 <!-- LANDING -->
 <div id="screen-landing" class="screen active">
   <header>
-    <div class="brand"><span style="font-size:20px">❤️🤍</span> همراه همدل</div>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> همراه همدل</div>
     <button class="btn btn-sm btn-outline" onclick="toggleDark()">🌙</button>
   </header>
   <div class="card" style="text-align:center">
@@ -84,7 +85,7 @@ textarea{min-height:76px;resize:vertical}
 
 <!-- REGISTER -->
 <div id="screen-register" class="screen">
-  <header><div class="brand">ثبت‌نام</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> ثبت‌نام</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
   <div class="card">
     <input id="regName" placeholder="نام نمایشی *">
     <div style="display:flex;gap:8px">
@@ -198,24 +199,40 @@ textarea{min-height:76px;resize:vertical}
     <input id="regCity" placeholder="شهر یا روستا">
     <select id="regEducation">
       <option value="">تحصیلات</option>
-      <option>زیر دیپلم</option><option>دیپلم</option><option>کاردانی</option>
-      <option>کارشناسی</option><option>کارشناسی ارشد</option><option>دکترا</option>
+      <option>زیر دیپلم</option>
+      <option>دیپلم</option>
+      <option>کاردانی</option>
+      <option>کارشناسی</option>
+      <option>کارشناسی ارشد</option>
+      <option>دکترا</option>
     </select>
     <select id="regJob" onchange="toggleOtherJob()">
       <option value="">شغل</option>
-      <option>مهندس</option><option>پزشک</option><option>معلم</option><option>کارمند</option>
-      <option>خانه‌دار</option><option>کارآفرین</option><option>خیاط</option>
-      <option>آرایشگر</option><option>آزاد</option><option>دانشجو</option>
+      <option>مهندس</option>
+      <option>پزشک</option>
+      <option>معلم</option>
+      <option>کارمند</option>
+      <option>خانه‌دار</option>
+      <option>کارآفرین</option>
+      <option>خیاط</option>
+      <option>آرایشگر</option>
+      <option>آزاد</option>
+      <option>دانشجو</option>
       <option value="other">سایر</option>
     </select>
     <input id="regJobOther" class="hidden" placeholder="توضیح شغل (اجباری)">
     <select id="regMarital">
       <option value="">وضعیت تأهل</option>
-      <option>مجرد</option><option>مطلقه / مطلق</option><option>بیوه</option>
+      <option>مجرد</option>
+      <option>مطلقه / مطلق</option>
+      <option>بیوه</option>
     </select>
     <select id="regChildren">
       <option value="">فرزند</option>
-      <option>خیر</option><option>۱ فرزند</option><option>۲ فرزند</option><option>۳ یا بیشتر</option>
+      <option>خیر</option>
+      <option>۱ فرزند</option>
+      <option>۲ فرزند</option>
+      <option>۳ یا بیشتر</option>
     </select>
     <select id="regGoal">
       <option value="">هدف عضویت *</option>
@@ -231,7 +248,7 @@ textarea{min-height:76px;resize:vertical}
 <!-- HOME -->
 <div id="screen-home" class="screen">
   <header>
-    <div class="brand"><span style="font-size:20px">❤️🤍</span> همراه همدل</div>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> همراه همدل</div>
     <div>
       <button class="btn btn-sm btn-outline" onclick="toggleDark()" style="margin-left:6px">🌙</button>
       <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
@@ -254,26 +271,26 @@ textarea{min-height:76px;resize:vertical}
 
 <!-- DISCOVER -->
 <div id="screen-discover" class="screen">
-  <header><div class="brand">پیشنهادات</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> پیشنهادات</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
   <div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center">۱۰,۰۰۰+ عضو • ★★★★★</div>
   <div id="profileList"></div>
 </div>
 
 <!-- VIEW PROFILE -->
 <div id="screen-viewprofile" class="screen">
-  <header><div class="brand">پروفایل</div><button class="btn btn-outline btn-sm" onclick="go('discover')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> پروفایل</div><button class="btn btn-outline btn-sm" onclick="go('discover')">بازگشت</button></header>
   <div id="viewProfileContent"></div>
 </div>
 
 <!-- MATCHES -->
 <div id="screen-matches" class="screen">
-  <header><div class="brand">Matchها</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> Matchها</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
   <div class="profile" onclick="go('chat')"><div class="avatar">👩</div><div><strong>سارا</strong><br><span style="font-size:12px">آخرین پیام: سلام</span></div></div>
 </div>
 
 <!-- CHAT -->
 <div id="screen-chat" class="screen">
-  <header><div class="brand">چت</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> چت</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
   <div id="chatLock" class="alert">چت با کاربران عادی نیاز به توکن دارد. چت با مالک رایگان است.<br><br><button class="btn btn-primary btn-sm" onclick="go('wallet')">خرید توکن</button></div>
   <div id="chatOpen" class="hidden">
     <div class="card" id="chatMessages">
@@ -286,7 +303,7 @@ textarea{min-height:76px;resize:vertical}
 
 <!-- WALLET -->
 <div id="screen-wallet" class="screen">
-  <header><div class="brand">کیف پول</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> کیف پول</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
   <div class="balance"><div class="label">موجودی توکن «دل»</div><div class="amount" id="walletBal">—</div></div>
   <div class="card">
     <h3>خرید توکن</h3>
@@ -299,7 +316,7 @@ textarea{min-height:76px;resize:vertical}
 
 <!-- ADMIN -->
 <div id="screen-admin" class="screen">
-  <header><div class="brand">پنل مالک</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> پنل مالک</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
   <div class="card">
     <h3>شما مالک هستید • تیک آبی + طلایی + بنفش</h3>
     <p style="font-size:12px;margin-bottom:10px">دسترسی کامل و نامحدود</p>
@@ -319,7 +336,7 @@ textarea{min-height:76px;resize:vertical}
 
 <!-- PROFILE -->
 <div id="screen-profile" class="screen">
-  <header><div class="brand">پروفایل من</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> پروفایل من</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
   <div class="card" style="text-align:center">
     <div class="avatar" style="width:84px;height:84px;font-size:40px;margin:0 auto 8px;position:relative">
       👤
@@ -337,15 +354,15 @@ textarea{min-height:76px;resize:vertical}
 
 <!-- ABOUT / RULES / PRIVACY -->
 <div id="screen-about" class="screen">
-  <header><div class="brand">درباره ما</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> درباره ما</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
   <div class="card"><h3>همراه همدل</h3><p>پلتفرم همسریابی و دوستیابی امن بین‌المللی</p></div>
 </div>
 <div id="screen-rules" class="screen">
-  <header><div class="brand">قوانین</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> قوانین</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
   <div class="card"><h3>قوانین</h3><ul style="padding-right:18px;font-size:13px"><li>حداقل ۱۸ سال</li><li>تیک آبی فقط بعد از تأیید مدیر</li><li>شماره و آدرس فقط برای خود کاربر و مدیر</li></ul></div>
 </div>
 <div id="screen-privacy" class="screen">
-  <header><div class="brand">حریم خصوصی</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
+  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> حریم خصوصی</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
   <div class="card"><h3>حریم خصوصی</h3><p style="font-size:13px">شماره موبایل و آدرس فقط برای شما و مدیر قابل مشاهده است.</p></div>
 </div>
 
@@ -358,14 +375,18 @@ textarea{min-height:76px;resize:vertical}
 
 <script>
 const fakeUsers = [
-  {name:"سارا محمدی",age:28,city:"تهران",job:"مهندس",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"علی رضایی",age:32,city:"اصفهان",job:"پزشک",emoji:"👨",bio:"دقیق",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"مینا احمدی",age:26,city:"مشهد",job:"طراح",emoji:"👩",bio:"خلاق",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
-  {name:"حسین کریمی",age:30,city:"شیراز",job:"معمار",emoji:"👨",bio:"مسئولیت‌پذیر",verified:false,goal:"ازدواج",marital:"مطلق",children:"۱ فرزند"},
-  {name:"نرگس حسینی",age:27,city:"کرج",job:"معلم",emoji:"👩",bio:"صبور",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"زهرا موسوی",age:29,city:"اهواز",job:"پرستار",emoji:"👩",bio:"دلسوز",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"فاطمه نوری",age:25,city:"رشت",job:"خانه‌دار",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"امیر حسینی",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨",bio:"هدف‌مند",verified:false,goal:"ازدواج",marital:"مطلق",children:"۲ فرزند"}
+  {name:"سارا محمدی",age:28,city:"تهران",job:"مهندس نرم‌افزار",emoji:"👩🏻‍💼",avatarUrl:"",bio:"آرام، اهل مطالعه و سفرهای کوتاه",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
+  {name:"آوا کاظمی",age:26,city:"شیراز",job:"طراح گرافیک",emoji:"👩🏻‍🎨",avatarUrl:"",bio:"خلاق، خوش‌برخورد و علاقه‌مند به هنر",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
+  {name:"نگین رستمی",age:30,city:"اصفهان",job:"پزشک عمومی",emoji:"👩🏻‍⚕️",avatarUrl:"",bio:"منظم، مسئولیت‌پذیر و خانواده‌دوست",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
+  {name:"مهسا مرادی",age:27,city:"کرمانشاه",job:"مترجم زبان",emoji:"👩🏻‍🎓",avatarUrl:"",bio:"صادق، اهل گفتگو و طبیعت‌گردی",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
+  {name:"الهام شریفی",age:29,city:"مشهد",job:"معلم",emoji:"👩🏻‍🏫",avatarUrl:"",bio:"صبور، مهربان و پایبند به آرامش",verified:false,goal:"ازدواج دائم",marital:"مطلق",children:"۱ فرزند"},
+  {name:"ترانه نادری",age:25,city:"رشت",job:"عکاس و تولیدکننده محتوا",emoji:"👩🏻‍📸",avatarUrl:"",bio:"پرانرژی، خوش‌ذوق و اهل کشف جاهای جدید",verified:false,goal:"دوستیابی",marital:"مجرد",children:"خیر"},
+  {name:"پریا جلالی",age:31,city:"تبریز",job:"حسابدار ارشد",emoji:"👩🏻‍💻",avatarUrl:"",bio:"دقیق، منطقی و اهل برنامه‌ریزی",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
+  {name:"یاسمن صفری",age:28,city:"کرج",job:"مشاور تغذیه",emoji:"👩🏻‍🔬",avatarUrl:"",bio:"سالم‌زیست، خوش‌فکر و اهل ورزش",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
+  {name:"نازنین باقری",age:33,city:"اهواز",job:"مدیر فروش",emoji:"👩🏻‍💼",avatarUrl:"",bio:"مستقل، باانگیزه و اهل تعامل سازنده",verified:false,goal:"ازدواج دائم",marital:"مطلق",children:"خیر"},
+  {name:"بهار رحیمی",age:24,city:"یزد",job:"دانشجوی معماری",emoji:"👩🏻‍🎓",avatarUrl:"",bio:"خلاق، ساده و علاقه‌مند به فضای باز",verified:false,goal:"دوستیابی",marital:"مجرد",children:"خیر"},
+  {name:"علی رضایی",age:32,city:"اصفهان",job:"جراح و متخصص",emoji:"👨🏻‍⚕️",avatarUrl:"",bio:"دقیق، متعهد و اهل زندگی آرام",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
+  {name:"امیر حسینی",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨🏻‍💼",avatarUrl:"",bio:"هدف‌مند، پیگیر و اهل پیشرفت",verified:false,goal:"ازدواج دائم",marital:"مطلق",children:"۲ فرزند"}
 ];
 let isOwner = false, tokens = 0, currentUser = null, userGoal = "";
 
@@ -444,12 +465,25 @@ function updateUI() {
   document.getElementById("balanceText").textContent = isOwner ? "∞" : tokens;
   document.getElementById("ownerBadge").classList.toggle("hidden", !isOwner);
 }
+
+function getAvatarHTML(u, size = 58, fontSize = 28) {
+  const badge = u.verified ? '<div class="verified">✓</div>' : '';
+  if (u.avatarUrl) {
+    return `<div class="avatar photo-protect" style="width:${size}px;height:${size}px;overflow:hidden">
+      <img src="${u.avatarUrl}" alt="${u.name}" style="width:100%;height:100%;object-fit:cover;display:block">
+      ${badge}
+    </div>`;
+  }
+  return `<div class="avatar photo-protect" style="width:${size}px;height:${size}px;font-size:${fontSize}px">${u.emoji}${badge}</div>`;
+}
+
 function renderProfiles() {
   const list = document.getElementById("profileList");
   list.innerHTML = "";
   fakeUsers.forEach((u, i) => {
+    const avatarHtml = getAvatarHTML(u);
     list.innerHTML += `<div class="profile" onclick="viewProfile(${i})">
-      <div class="avatar photo-protect">${u.emoji}${u.verified ? '<div class="verified">✓</div>' : ''}</div>
+      ${avatarHtml}
       <div style="flex:1"><strong>${u.name}</strong> • ${u.age}<br>
       <span style="font-size:12px;opacity:.75">${u.city} • ${u.job}</span>
       <div class="react-bar">
@@ -462,11 +496,10 @@ function viewProfile(i) {
   const u = fakeUsers[i];
   const canPrivate = isOwner || tokens >= 20;
   const safeName = u.name.replace(/'/g, "\\'");
+  const avatarHtml = getAvatarHTML(u, 84, 40);
   document.getElementById("viewProfileContent").innerHTML = `
     <div class="card" style="text-align:center">
-      <div class="avatar photo-protect" style="width:84px;height:84px;font-size:40px;margin:0 auto 10px;position:relative">
-        ${u.emoji}${u.verified ? '<div class="verified">✓</div>' : ''}
-      </div>
+      ${avatarHtml}
       <h3>${u.name} • ${u.age}</h3>
       <div style="font-size:12px;opacity:.8">${u.city} • ${u.job}</div>
     </div>
