@@ -9,17 +9,20 @@
 :root{--red:#c41e3a;--red2:#9b1b30;--bg:#fff5f5;--text:#2c1a1a;--card:#fff;--border:#f0dede;--gold:#f5a623}
 body.dark{--bg:#1a1214;--text:#f5eaea;--card:#2a1f22;--border:#3d2c30}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;padding-bottom:75px;transition:.25s;-webkit-user-select:none;user-select:none}
+body{font-family:Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;padding-bottom:82px;transition:.25s;-webkit-user-select:none;user-select:none}
 .photo-protect{-webkit-user-drag:none;pointer-events:none}
-header{background:var(--card);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+header{background:var(--card);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;border-radius:12px;margin-bottom:12px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--red)}
-.btn{border:none;border-radius:999px;padding:11px 18px;font-weight:600;font-size:13px;cursor:pointer}
+.btn{border:none;border-radius:999px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer}
 .btn-primary{background:var(--red);color:#fff}
 .btn-outline{background:transparent;border:2px solid var(--red);color:var(--red)}
 .btn-sm{padding:6px 12px;font-size:12px}
 .hidden{display:none!important}
 .screen{display:none;max-width:440px;margin:0 auto;padding:12px 14px}
-.screen.active{display:block}.hero-stats{display:flex;justify-content:center;gap:16px;margin:12px 0 16px;flex-wrap:wrap}
+.screen.active{display:block}
+input,select,textarea{width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-family:inherit;font-size:13px}
+textarea{min-height:76px;resize:vertical}
+.hero-stats{display:flex;justify-content:center;gap:16px;margin:12px 0 16px;flex-wrap:wrap}
 .stat-item{text-align:center;font-size:12px}
 .stat-num{font-size:17px;font-weight:700;color:var(--red)}
 .stars{color:var(--gold);font-size:15px}
@@ -28,7 +31,7 @@ header{background:var(--card);padding:12px 14px;display:flex;align-items:center;
 .balance .amount{font-size:24px;font-weight:700;margin-top:2px}
 .owner-tag{display:inline-block;background:#fff3cd;color:#856404;font-size:11px;padding:3px 8px;border-radius:6px;margin-top:6px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.menu{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px 8px;text-align:center;font-size:13px;cursor:pointer}
+.menu{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px 8px;text-align:center;font-size:13px;font-weight:600;cursor:pointer}
 .card{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);margin-bottom:11px;font-size:13px}
 .card h3{color:var(--red);font-size:14px;margin-bottom:6px}
 .profile{background:var(--card);border-radius:14px;padding:12px;border:1px solid var(--border);margin-bottom:11px;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
@@ -37,261 +40,313 @@ header{background:var(--card);padding:12px 14px;display:flex;align-items:center;
 .badge-gold{background:#f5a623}
 .badge-purple{background:#7b1fa2}
 .react-bar{display:flex;gap:8px;margin-top:6px;font-size:18px}
-.react-bar span{cursor:pointer;opacity:.75} </div>
+.react-bar span{cursor:pointer;opacity:.75}
+.info-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border)}
+.info-row:last-child{border-bottom:none}
+.alert{background:#fff3cd;color:#856404;padding:12px;border-radius:10px;font-size:12px;text-align:center}
+.success{background:#e8f5e9;color:#2e7d32;padding:10px;border-radius:10px;font-size:12px}
+.consult-box{background:rgba(196,30,58,.08);border:1px solid var(--border);padding:10px 12px;border-radius:10px;font-size:12px;margin-top:8px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px;z-index:60}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:11px;cursor:pointer;gap:2px}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;z-index:100;display:none}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- LANDING -->
+<div id="screen-landing" class="screen active">
+  <header>
+    <div class="brand"><span style="font-size:20px">❤️🤍</span> همراه همدل</div>
+    <button class="btn btn-sm btn-outline" onclick="toggleDark()">🌙</button>
+  </header>
+  <div class="card" style="text-align:center">
+    <h3>پلتفرم همسریابی و دوستیابی امن بین‌المللی</h3>
+    <p style="font-size:12px;opacity:.85;margin-top:4px">ارتباط محترمانه، هدفمند و امن</p>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">+۱۰,۰۰۰</div><div>عضو فعال</div></div>
+      <div class="stat-item"><div class="stars">★★★★★</div><div>رضایت کاربران</div></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="go('register')">ساخت حساب کاربری</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline" style="flex:1" onclick="login(false)">ورود آزمایشی</button>
+      <button class="btn btn-outline" style="flex:1" onclick="login(true)">ورود مالک</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="menu" onclick="go('about')">درباره ما</div>
+    <div class="menu" onclick="go('rules')">قوانین</div>
+    <div class="menu" onclick="go('privacy')">حریم خصوصی</div>
+    <div class="menu" onclick="go('register')">ثبت‌نام سریع</div>
+  </div>
+</div>
 
 <!-- REGISTER -->
 <div id="screen-register" class="screen">
-<header><div class="brand">ثبت‌نام</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
-<div class="card">
-  <input id="regName" placeholder="نام نمایشی *">
-  <div style="display:flex;gap:8px;margin-bottom:10px">
-    <select id="regCountryCode" style="width:140px">
-      <option value="+98">🇮🇷 +98 ایران</option>
-      <option value="+966">🇸🇦 +966 عربستان</option>
-      <option value="+971">🇦🇪 +971 امارات</option>
-      <option value="+974">🇶🇦 +974 قطر</option>
-      <option value="+965">🇰🇼 +965 کویت</option>
-      <option value="+968">🇴🇲 +968 عمان</option>
-      <option value="+973">🇧🇭 +973 بحرین</option>
-      <option value="+964">🇮🇶 +964 عراق</option>
-      <option value="+962">🇯🇴 +962 اردن</option>
-      <option value="+961">🇱🇧 +961 لبنان</option>
-      <option value="+963">🇸🇾 +963 سوریه</option>
-      <option value="+20">🇪🇬 +20 مصر</option>
-      <option value="+212">🇲🇦 +212 مراکش</option>
-      <option value="+213">🇩🇿 +213 الجزایر</option>
-      <option value="+216">🇹🇳 +216 تونس</option>
-      <option value="+218">🇱🇾 +218 لیبی</option>
-      <option value="+7">🇷🇺 +7 روسیه</option>
-      <option value="+380">🇺🇦 +380 اوکراین</option>
-      <option value="+48">🇵🇱 +48 لهستان</option>
-      <option value="+358">🇫🇮 +358 فنلاند</option>
-      <option value="+81">🇯🇵 +81 ژاپن</option>
-      <option value="+86">🇨🇳 +86 چین</option>
-      <option value="+850">🇰🇵 +850 کره شمالی</option>
-      <option value="+82">🇰🇷 +82 کره جنوبی</option>
-      <option value="+886">🇹🇼 +886 تایوان</option>
-      <option value="+998">🇺🇿 +998 ازبکستان</option>
-      <option value="+992">🇹🇯 +992 تاجیکستان</option>
-      <option value="+995">🇬🇪 +995 گرجستان</option>
-      <option value="+39">🇮🇹 +39 ایتالیا</option>
-      <option value="+34">🇪🇸 +34 اسپانیا</option>
-      <option value="+351">🇵🇹 +351 پرتغال</option>
-      <option value="+370">🇱🇹 +370 لیتوانی</option><option value="+31">🇳🇱 +31 هلند</option>
-      <option value="+36">🇭🇺 +36 مجارستان</option>
-      <option value="+46">🇸🇪 +46 سوئد</option>
-      <option value="+41">🇨🇭 +41 سوئیس</option>
-      <option value="+54">🇦🇷 +54 آرژانتین</option>
-      <option value="+55">🇧🇷 +55 برزیل</option>
-      <option value="+593">🇪🇨 +593 اکوادور</option>
-      <option value="+90">🇹🇷 +90 ترکیه</option>
-      <option value="+93">🇦🇫 +93 افغانستان</option>
-      <option value="+1">🇺🇸 +1 آمریکا</option>
-      <option value="+1">🇨🇦 +1 کانادا</option>
-      <option value="+44">🇬🇧 +44 انگلیس</option>
-      <option value="+49">🇩🇪 +49 آلمان</option>
-      <option value="+33">🇫🇷 +33 فرانسه</option>
-      <option value="+91">🇮🇳 +91 هند</option>
-      <option value="+61">🇦🇺 +61 استرالیا</option>
+  <header><div class="brand">ثبت‌نام</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
+  <div class="card">
+    <input id="regName" placeholder="نام نمایشی *">
+    <div style="display:flex;gap:8px">
+      <select id="regCountryCode" style="width:140px">
+        <option value="+98">🇮🇷 +98 ایران</option>
+        <option value="+966">🇸🇦 +966 عربستان</option>
+        <option value="+971">🇦🇪 +971 امارات</option>
+        <option value="+974">🇶🇦 +974 قطر</option>
+        <option value="+965">🇰🇼 +965 کویت</option>
+        <option value="+968">🇴🇲 +968 عمان</option>
+        <option value="+973">🇧🇭 +973 بحرین</option>
+        <option value="+964">🇮🇶 +964 عراق</option>
+        <option value="+962">🇯🇴 +962 اردن</option>
+        <option value="+961">🇱🇧 +961 لبنان</option>
+        <option value="+963">🇸🇾 +963 سوریه</option>
+        <option value="+20">🇪🇬 +20 مصر</option>
+        <option value="+212">🇲🇦 +212 مراکش</option>
+        <option value="+213">🇩🇿 +213 الجزایر</option>
+        <option value="+216">🇹🇳 +216 تونس</option>
+        <option value="+218">🇱🇾 +218 لیبی</option>
+        <option value="+7">🇷🇺 +7 روسیه</option>
+        <option value="+380">🇺🇦 +380 اوکراین</option>
+        <option value="+48">🇵🇱 +48 لهستان</option>
+        <option value="+358">🇫🇮 +358 فنلاند</option>
+        <option value="+81">🇯🇵 +81 ژاپن</option>
+        <option value="+86">🇨🇳 +86 چین</option>
+        <option value="+850">🇰🇵 +850 کره شمالی</option>
+        <option value="+82">🇰🇷 +82 کره جنوبی</option>
+        <option value="+886">🇹🇼 +886 تایوان</option>
+        <option value="+998">🇺🇿 +998 ازبکستان</option>
+        <option value="+992">🇹🇯 +992 تاجیکستان</option>
+        <option value="+995">🇬🇪 +995 گرجستان</option>
+        <option value="+39">🇮🇹 +39 ایتالیا</option>
+        <option value="+34">🇪🇸 +34 اسپانیا</option>
+        <option value="+351">🇵🇹 +351 پرتغال</option>
+        <option value="+370">🇱🇹 +370 لیتوانی</option>
+        <option value="+31">🇳🇱 +31 هلند</option>
+        <option value="+36">🇭🇺 +36 مجارستان</option>
+        <option value="+46">🇸🇪 +46 سوئد</option>
+        <option value="+41">🇨🇭 +41 سوئیس</option>
+        <option value="+54">🇦🇷 +54 آرژانتین</option>
+        <option value="+55">🇧🇷 +55 برزیل</option>
+        <option value="+593">🇪🇨 +593 اکوادور</option>
+        <option value="+90">🇹🇷 +90 ترکیه</option>
+        <option value="+93">🇦🇫 +93 افغانستان</option>
+        <option value="+1">🇺🇸 +1 آمریکا</option>
+        <option value="+1">🇨🇦 +1 کانادا</option>
+        <option value="+44">🇬🇧 +44 انگلیس</option>
+        <option value="+49">🇩🇪 +49 آلمان</option>
+        <option value="+33">🇫🇷 +33 فرانسه</option>
+        <option value="+91">🇮🇳 +91 هند</option>
+        <option value="+61">🇦🇺 +61 استرالیا</option>
+      </select>
+      <input id="regPhone" placeholder="شماره موبایل *" style="flex:1">
+    </div>
+    <input id="regEmail" type="email" placeholder="ایمیل (اختیاری)">
+    <input id="regAge" type="number" placeholder="سن *">
+    <select id="regCountry">
+      <option value="">کشور</option>
+      <option>ایران</option>
+      <option>عربستان سعودی</option>
+      <option>امارات متحده عربی</option>
+      <option>قطر</option>
+      <option>کویت</option>
+      <option>عمان</option>
+      <option>بحرین</option>
+      <option>عراق</option>
+      <option>اردن</option>
+      <option>لبنان</option>
+      <option>سوریه</option>
+      <option>مصر</option>
+      <option>مراکش</option>
+      <option>الجزایر</option>
+      <option>تونس</option>
+      <option>لیبی</option>
+      <option>روسیه</option>
+      <option>اوکراین</option>
+      <option>لهستان</option>
+      <option>فنلاند</option>
+      <option>ژاپن</option>
+      <option>چین</option>
+      <option>کره شمالی</option>
+      <option>کره جنوبی</option>
+      <option>تایوان</option>
+      <option>ازبکستان</option>
+      <option>تاجیکستان</option>
+      <option>گرجستان</option>
+      <option>ایتالیا</option>
+      <option>اسپانیا</option>
+      <option>پرتغال</option>
+      <option>لیتوانی</option>
+      <option>هلند</option>
+      <option>مجارستان</option>
+      <option>سوئد</option>
+      <option>سوئیس</option>
+      <option>آرژانتین</option>
+      <option>برزیل</option>
+      <option>اکوادور</option>
+      <option>ترکیه</option>
+      <option>افغانستان</option>
+      <option>آمریکا</option>
+      <option>کانادا</option>
+      <option>انگلستان</option>
+      <option>آلمان</option>
+      <option>فرانسه</option>
+      <option>هند</option>
+      <option>استرالیا</option>
+      <option>سایر</option>
     </select>
-    <input id="regPhone" placeholder="شماره موبایل *" style="flex:1">
+    <input id="regProvince" placeholder="استان / ایالت">
+    <input id="regCity" placeholder="شهر یا روستا">
+    <select id="regEducation">
+      <option value="">تحصیلات</option>
+      <option>زیر دیپلم</option><option>دیپلم</option><option>کاردانی</option>
+      <option>کارشناسی</option><option>کارشناسی ارشد</option><option>دکترا</option>
+    </select>
+    <select id="regJob" onchange="toggleOtherJob()">
+      <option value="">شغل</option>
+      <option>مهندس</option><option>پزشک</option><option>معلم</option><option>کارمند</option>
+      <option>خانه‌دار</option><option>کارآفرین</option><option>خیاط</option>
+      <option>آرایشگر</option><option>آزاد</option><option>دانشجو</option>
+      <option value="other">سایر</option>
+    </select>
+    <input id="regJobOther" class="hidden" placeholder="توضیح شغل (اجباری)">
+    <select id="regMarital">
+      <option value="">وضعیت تأهل</option>
+      <option>مجرد</option><option>مطلقه / مطلق</option><option>بیوه</option>
+    </select>
+    <select id="regChildren">
+      <option value="">فرزند</option>
+      <option>خیر</option><option>۱ فرزند</option><option>۲ فرزند</option><option>۳ یا بیشتر</option>
+    </select>
+    <select id="regGoal">
+      <option value="">هدف عضویت *</option>
+      <option value="marriage">ازدواج دائم</option>
+      <option value="friendship">دوستیابی</option>
+      <option value="both">هر دو</option>
+    </select>
+    <textarea id="regBio" placeholder="بیوگرافی..."></textarea>
+    <button class="btn btn-primary" style="width:100%" onclick="doRegister()">ثبت‌نام</button>
   </div>
-  <input id="regEmail" type="email" placeholder="ایمیل (اختیاری)">
-  <input id="regAge" type="number" placeholder="سن *">
-  <select id="regCountry">
-    <option value="">کشور</option>
-    <option>ایران</option>
-    <option>عربستان سعودی</option>
-    <option>امارات متحده عربی</option>
-    <option>قطر</option>
-    <option>کویت</option>
-    <option>عمان</option>
-    <option>بحرین</option>
-    <option>عراق</option>
-    <option>اردن</option>
-    <option>لبنان</option>
-    <option>سوریه</option>
-    <option>مصر</option>
-    <option>مراکش</option>
-    <option>الجزایر</option>
-    <option>تونس</option>
-    <option>لیبی</option>
-    <option>روسیه</option><option>اوکراین</option>
-    <option>لهستان</option>
-    <option>فنلاند</option>
-    <option>ژاپن</option>
-    <option>چین</option>
-    <option>کره شمالی</option>
-    <option>کره جنوبی</option>
-    <option>تایوان</option>
-    <option>ازبکستان</option>
-    <option>تاجیکستان</option>
-    <option>گرجستان</option>
-    <option>ایتالیا</option>
-    <option>اسپانیا</option>
-    <option>پرتغال</option>
-    <option>لیتوانی</option>
-    <option>هلند</option>
-    <option>مجارستان</option>
-    <option>سوئد</option>
-    <option>سوئیس</option>
-    <option>آرژانتین</option>
-    <option>برزیل</option>
-    <option>اکوادور</option>
-    <option>ترکیه</option>
-    <option>افغانستان</option>
-    <option>آمریکا</option>
-    <option>کانادا</option>
-    <option>انگلستان</option>
-    <option>آلمان</option>
-    <option>فرانسه</option>
-    <option>هند</option>
-    <option>استرالیا</option>
-    <option>سایر</option>
-  </select>
-  <input id="regProvince" placeholder="استان / ایالت">
-  <input id="regCity" placeholder="شهر یا روستا">
-  <select id="regEducation">
-    <option value="">تحصیلات</option>
-    <option>زیر دیپلم</option><option>دیپلم</option><option>کاردانی</option>
-    <option>کارشناسی</option><option>کارشناسی ارشد</option><option>دکترا</option>
-  </select><select id="regJob" onchange="toggleOtherJob()">
-    <option value="">شغل</option>
-    <option>مهندس</option><option>پزشک</option><option>معلم</option><option>کارمند</option>
-    <option>خانه‌دار</option><option>کارآفرین</option><option>خیاط</option>
-    <option>آرایشگر</option><option>آزاد</option><option>دانشجو</option>
-    <option value="other">سایر</option>
-  </select>
-  <input id="regJobOther" class="hidden" placeholder="توضیح شغل (اجباری)">
-  <select id="regMarital">
-    <option value="">وضعیت تأهل</option>
-    <option>مجرد</option><option>مطلقه / مطلق</option><option>بیوه</option>
-  </select>
-  <select id="regChildren">
-    <option value="">فرزند</option>
-    <option>خیر</option><option>۱ فرزند</option><option>۲ فرزند</option><option>۳ یا بیشتر</option>
-  </select>
-  <select id="regGoal">
-    <option value="">هدف عضویت *</option>
-    <option value="marriage">ازدواج دائم</option>
-    <option value="friendship">دوستیابی</option>
-    <option value="both">هر دو</option>
-  </select>
-  <textarea id="regBio" placeholder="بیوگرافی..."></textarea>
-  <button class="btn btn-primary" style="width:100%" onclick="doRegister()">ثبت‌نام</button>
-</div>
 </div>
 
 <!-- HOME -->
 <div id="screen-home" class="screen">
-<header>
-  <div class="brand"><span style="font-size:20px">❤️🤍</span> همراه همدل</div>
-  <div>
-    <button class="btn btn-sm btn-outline" onclick="toggleDark()" style="margin-left:6px">🌙</button>
-    <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
+  <header>
+    <div class="brand"><span style="font-size:20px">❤️🤍</span> همراه همدل</div>
+    <div>
+      <button class="btn btn-sm btn-outline" onclick="toggleDark()" style="margin-left:6px">🌙</button>
+      <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
+    </div>
+  </header>
+  <div class="balance">
+    <div class="label">موجودی توکن «دل»</div>
+    <div class="amount" id="balanceText">—</div>
+    <div id="ownerBadge" class="owner-tag hidden">مالک • دسترسی کامل</div>
   </div>
-</header>
-<div class="balance">
-  <div class="label">موجودی توکن «دل»</div>
-  <div class="amount" id="balanceText">—</div>
-  <div id="ownerBadge" class="owner-tag hidden">مالک • دسترسی کامل</div></div>
-<div class="grid">
-  <div class="menu" onclick="go('discover')">پیشنهادات</div>
-  <div class="menu" onclick="go('matches')">Matchها</div>
-  <div class="menu" onclick="go('chat')">چت</div>
-  <div class="menu" onclick="go('wallet')">کیف پول</div>
-  <div class="menu" onclick="go('profile')">پروفایل من</div>
-  <div class="menu" onclick="go('admin')" id="adminBtn">مدیریت</div>
+  <div class="grid">
+    <div class="menu" onclick="go('discover')">پیشنهادات</div>
+    <div class="menu" onclick="go('matches')">Matchها</div>
+    <div class="menu" onclick="go('chat')">چت</div>
+    <div class="menu" onclick="go('wallet')">کیف پول</div>
+    <div class="menu" onclick="go('profile')">پروفایل من</div>
+    <div class="menu" onclick="go('admin')" id="adminBtn">مدیریت</div>
+  </div>
 </div>
-</div><!-- DISCOVER -->
+
+<!-- DISCOVER -->
 <div id="screen-discover" class="screen">
-<header><div class="brand">پیشنهادات</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-<div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center">۱۰,۰۰۰+ عضو • ★★★★★</div>
-<div id="profileList"></div>
+  <header><div class="brand">پیشنهادات</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center">۱۰,۰۰۰+ عضو • ★★★★★</div>
+  <div id="profileList"></div>
 </div>
 
 <!-- VIEW PROFILE -->
 <div id="screen-viewprofile" class="screen">
-<header><div class="brand">پروفایل</div><button class="btn btn-outline btn-sm" onclick="go('discover')">بازگشت</button></header>
-<div id="viewProfileContent"></div>
+  <header><div class="brand">پروفایل</div><button class="btn btn-outline btn-sm" onclick="go('discover')">بازگشت</button></header>
+  <div id="viewProfileContent"></div>
 </div>
 
 <!-- MATCHES -->
 <div id="screen-matches" class="screen">
-<header><div class="brand">Matchها</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-<div class="profile"><div class="avatar">👩</div><div><strong>سارا</strong><br><span style="font-size:12px">آخرین پیام: سلام</span></div></div>
+  <header><div class="brand">Matchها</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <div class="profile" onclick="go('chat')"><div class="avatar">👩</div><div><strong>سارا</strong><br><span style="font-size:12px">آخرین پیام: سلام</span></div></div>
 </div>
 
 <!-- CHAT -->
 <div id="screen-chat" class="screen">
-<header><div class="brand">چت</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-<div id="chatLock" class="alert">چت با کاربران عادی نیاز به توکن دارد. چت با مالک رایگان است.<br><br><button class="btn btn-primary btn-sm" onclick="go('wallet')">خرید توکن</button></div>
-<div id="chatOpen" class="hidden">
-  <div class="card">
-    <div style="background:#f5f5f5;padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:13px">سلام 👋</div>
+  <header><div class="brand">چت</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <div id="chatLock" class="alert">چت با کاربران عادی نیاز به توکن دارد. چت با مالک رایگان است.<br><br><button class="btn btn-primary btn-sm" onclick="go('wallet')">خرید توکن</button></div>
+  <div id="chatOpen" class="hidden">
+    <div class="card" id="chatMessages">
+      <div style="background:rgba(196,30,58,.08);padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:13px">سلام 👋</div>
+    </div>
+    <input id="chatInput" placeholder="پیام...">
+    <button class="btn btn-primary" style="width:100%" onclick="sendChat()">ارسال</button>
   </div>
-  <input placeholder="پیام...">
-  <button class="btn btn-primary" style="width:100%" onclick="showToast('پیام ارسال شد')">ارسال</button>
 </div>
-</div><!-- WALLET -->
+
+<!-- WALLET -->
 <div id="screen-wallet" class="screen">
-<header><div class="brand">کیف پول</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-<div class="balance"><div class="label">موجودی توکن «دل»</div><div class="amount" id="walletBal">—</div></div>
-<div class="card">
-  <h3>خرید توکن</h3>
-  <p style="font-size:12px;margin-bottom:8px">نرخ تقریبی: هر ۵۰ توکن ≈ ۱ دلار ≈ ۲۵۰ هزار تومان</p>
-  <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(50)">۵۰ دل</button>
-  <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(100)">۱۰۰ دل</button>
-  <button class="btn btn-outline" style="width:100%" onclick="buyToken(500)">۵۰۰ دل</button>
-</div>
-</div><!-- ADMIN -->
-<div id="screen-admin" class="screen">
-<header><div class="brand">پنل مالک</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-<div class="card">
-  <h3>شما مالک هستید • تیک آبی + طلایی + بنفش</h3>
-  <p style="font-size:12px;margin-bottom:10px">دسترسی کامل و نامحدود</p>
+  <header><div class="brand">کیف پول</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <div class="balance"><div class="label">موجودی توکن «دل»</div><div class="amount" id="walletBal">—</div></div>
   <div class="card">
-    <h3>ارسال توکن هدیه</h3>
-    <input id="giftUser" placeholder="نام کاربر">
-    <input id="giftAmount" type="number" placeholder="مقدار" value="100">
-    <button class="btn btn-primary" style="width:100%" onclick="giftToken()">ارسال توکن</button>
-    <div id="giftResult" class="success hidden" style="margin-top:8px"></div>
+    <h3>خرید توکن</h3>
+    <p style="font-size:12px;margin-bottom:8px">نرخ تقریبی: هر ۵۰ توکن ≈ ۱ دلار ≈ ۲۵۰ هزار تومان</p>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(50)">۵۰ دل</button>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(100)">۱۰۰ دل</button>
+    <button class="btn btn-outline" style="width:100%" onclick="buyToken(500)">۵۰۰ دل</button>
   </div>
+</div>
+
+<!-- ADMIN -->
+<div id="screen-admin" class="screen">
+  <header><div class="brand">پنل مالک</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
   <div class="card">
-    <h3>تأیید کاربران (تیک آبی)</h3>
-    <p style="font-size:12px">فقط بعد از تأیید شما تیک آبی نمایش داده می‌شود.</p>
+    <h3>شما مالک هستید • تیک آبی + طلایی + بنفش</h3>
+    <p style="font-size:12px;margin-bottom:10px">دسترسی کامل و نامحدود</p>
+    <div class="card">
+      <h3>ارسال توکن هدیه</h3>
+      <input id="giftUser" placeholder="نام کاربر">
+      <input id="giftAmount" type="number" placeholder="مقدار" value="100">
+      <button class="btn btn-primary" style="width:100%" onclick="giftToken()">ارسال توکن</button>
+      <div id="giftResult" class="success hidden" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h3>تأیید کاربران (تیک آبی)</h3>
+      <p style="font-size:12px">فقط بعد از تأیید شما تیک آبی نمایش داده می‌شود.</p>
+    </div>
   </div>
 </div>
 
 <!-- PROFILE -->
 <div id="screen-profile" class="screen">
-<header><div class="brand">پروفایل من</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-<div class="card" style="text-align:center">
-  <div class="avatar" style="width:84px;height:84px;font-size:40px;margin:0 auto 8px;position:relative">
-    👤
-    <div class="verified">✓</div>
+  <header><div class="brand">پروفایل من</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <div class="card" style="text-align:center">
+    <div class="avatar" style="width:84px;height:84px;font-size:40px;margin:0 auto 8px;position:relative">
+      👤
+      <div class="verified">✓</div>
+    </div>
+    <div id="myName" style="font-weight:700">کاربر</div>
+    <div id="myGoal" style="font-size:12px;opacity:.7;margin-top:4px"></div>
+    <div id="ownerBadges" class="hidden" style="margin-top:8px">
+      <span class="verified" style="position:static;display:inline-flex;margin:0 3px">✓</span>
+      <span class="verified badge-gold" style="position:static;display:inline-flex;margin:0 3px">★</span>
+      <span class="verified badge-purple" style="position:static;display:inline-flex;margin:0 3px">◆</span>
+    </div>
   </div>
-  <div id="myName" style="font-weight:700">کاربر</div><div id="myGoal" style="font-size:12px;opacity:.7;margin-top:4px"></div>
-  <div id="ownerBadges" class="hidden" style="margin-top:8px">
-    <span class="verified" style="position:static;display:inline-flex;margin:0 3px">✓</span>
-    <span class="verified badge-gold" style="position:static;display:inline-flex;margin:0 3px">★</span>
-    <span class="verified badge-purple" style="position:static;display:inline-flex;margin:0 3px">◆</span>
-  </div>
-</div>
 </div>
 
 <!-- ABOUT / RULES / PRIVACY -->
 <div id="screen-about" class="screen">
-<header><div class="brand">درباره ما</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
-<div class="card"><h3>همراه همدل</h3><p>پلتفرم همسریابی و دوستیابی امن بین‌المللی</p></div>
+  <header><div class="brand">درباره ما</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
+  <div class="card"><h3>همراه همدل</h3><p>پلتفرم همسریابی و دوستیابی امن بین‌المللی</p></div>
 </div>
 <div id="screen-rules" class="screen">
-<header><div class="brand">قوانین</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
-<div class="card"><h3>قوانین</h3><ul style="padding-right:18px;font-size:13px"><li>حداقل ۱۸ سال</li><li>تیک آبی فقط بعد از تأیید مدیر</li><li>شماره و آدرس فقط برای خود کاربر و مدیر</li></ul></div>
+  <header><div class="brand">قوانین</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
+  <div class="card"><h3>قوانین</h3><ul style="padding-right:18px;font-size:13px"><li>حداقل ۱۸ سال</li><li>تیک آبی فقط بعد از تأیید مدیر</li><li>شماره و آدرس فقط برای خود کاربر و مدیر</li></ul></div>
 </div>
 <div id="screen-privacy" class="screen">
-<header><div class="brand">حریم خصوصی</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
-<div class="card"><h3>حریم خصوصی</h3><p style="font-size:13px">شماره موبایل و آدرس فقط برای شما و مدیر قابل مشاهده است.</p></div>
+  <header><div class="brand">حریم خصوصی</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
+  <div class="card"><h3>حریم خصوصی</h3><p style="font-size:13px">شماره موبایل و آدرس فقط برای شما و مدیر قابل مشاهده است.</p></div>
 </div>
 
 <div class="bottom-nav hidden" id="bottomNav">
@@ -301,7 +356,6 @@ header{background:var(--card);padding:12px 14px;display:flex;align-items:center;
   <div class="nav-item" onclick="go('wallet')"><span>💰</span>کیف پول</div>
 </div>
 
-
 <script>
 const fakeUsers = [
   {name:"سارا محمدی",age:28,city:"تهران",job:"مهندس",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
@@ -310,7 +364,8 @@ const fakeUsers = [
   {name:"حسین کریمی",age:30,city:"شیراز",job:"معمار",emoji:"👨",bio:"مسئولیت‌پذیر",verified:false,goal:"ازدواج",marital:"مطلق",children:"۱ فرزند"},
   {name:"نرگس حسینی",age:27,city:"کرج",job:"معلم",emoji:"👩",bio:"صبور",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
   {name:"زهرا موسوی",age:29,city:"اهواز",job:"پرستار",emoji:"👩",bio:"دلسوز",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"فاطمه نوری",age:25,city:"رشت",job:"خانه‌دار",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},{name:"امیر حسینی",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨",bio:"هدف‌مند",verified:false,goal:"ازدواج",marital:"مطلق",children:"۲ فرزند"}
+  {name:"فاطمه نوری",age:25,city:"رشت",job:"خانه‌دار",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
+  {name:"امیر حسینی",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨",bio:"هدف‌مند",verified:false,goal:"ازدواج",marital:"مطلق",children:"۲ فرزند"}
 ];
 let isOwner = false, tokens = 0, currentUser = null, userGoal = "";
 
@@ -318,7 +373,8 @@ function showToast(m) {
   const t = document.getElementById("toast");
   t.textContent = m;
   t.style.display = "block";
-  setTimeout(() => t.style.display = "none", 2800);
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.style.display = "none", 2800);
 }
 function toggleDark() {
   document.body.classList.toggle("dark");
@@ -349,7 +405,8 @@ function doRegister() {
   if (!goal) { showToast("هدف را انتخاب کنید"); return; }
   if (document.getElementById("regJob").value === "other" && !document.getElementById("regJobOther").value.trim()) {
     showToast("توضیح شغل را بنویسید"); return;
-  }currentUser = name;
+  }
+  currentUser = name;
   userGoal = goal === "marriage" ? "ازدواج دائم" : goal === "friendship" ? "دوستیابی" : "هر دو";
   tokens = 10;
   isOwner = false;
@@ -388,10 +445,11 @@ function updateUI() {
   document.getElementById("ownerBadge").classList.toggle("hidden", !isOwner);
 }
 function renderProfiles() {
-  const list = document.getElementById("profileList");list.innerHTML = "";
+  const list = document.getElementById("profileList");
+  list.innerHTML = "";
   fakeUsers.forEach((u, i) => {
     list.innerHTML += `<div class="profile" onclick="viewProfile(${i})">
-      <div class="avatar photo-protect">\( {u.emoji} \){u.verified ? '<div class="verified">✓</div>' : ''}</div>
+      <div class="avatar photo-protect">${u.emoji}${u.verified ? '<div class="verified">✓</div>' : ''}</div>
       <div style="flex:1"><strong>${u.name}</strong> • ${u.age}<br>
       <span style="font-size:12px;opacity:.75">${u.city} • ${u.job}</span>
       <div class="react-bar">
@@ -403,10 +461,11 @@ function renderProfiles() {
 function viewProfile(i) {
   const u = fakeUsers[i];
   const canPrivate = isOwner || tokens >= 20;
+  const safeName = u.name.replace(/'/g, "\\'");
   document.getElementById("viewProfileContent").innerHTML = `
     <div class="card" style="text-align:center">
       <div class="avatar photo-protect" style="width:84px;height:84px;font-size:40px;margin:0 auto 10px;position:relative">
-        \( {u.emoji} \){u.verified ? '<div class="verified">✓</div>' : ''}
+        ${u.emoji}${u.verified ? '<div class="verified">✓</div>' : ''}
       </div>
       <h3>${u.name} • ${u.age}</h3>
       <div style="font-size:12px;opacity:.8">${u.city} • ${u.job}</div>
@@ -422,12 +481,13 @@ function viewProfile(i) {
     </div>
     <div class="consult-box">اگر این فرد را پسندیدید با مدیر هماهنگ کنید.</div>
     <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="tryChat()">شروع چت</button>
-    \( {isOwner ? `<button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="giftFromProfile(' \){u.name}')">ارسال توکن به این کاربر</button>` : ''}
-    <button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="requestConsult('${u.name}')">درخواست مشاوره</button>
+    ${isOwner ? `<button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="giftFromProfile('${safeName}')">ارسال توکن به این کاربر</button>` : ''}
+    <button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="requestConsult('${safeName}')">درخواست مشاوره</button>
   `;
   go("viewprofile");
 }
-function giftFromProfile(name) {if (!isOwner) return;
+function giftFromProfile(name) {
+  if (!isOwner) return;
   const amount = prompt("مقدار توکن برای ارسال به " + name + ":", "100");
   if (amount) showToast(amount + " توکن به «" + name + "» ارسال شد");
 }
@@ -435,6 +495,15 @@ function requestConsult(n) { showToast("درخواست مشاوره برای «"
 function tryChat() {
   if (isOwner || tokens >= 5) go("chat");
   else { showToast("حداقل ۵ توکن نیاز است"); go("wallet"); }
+}
+function sendChat() {
+  const inp = document.getElementById("chatInput");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const box = document.getElementById("chatMessages");
+  box.innerHTML += `<div style="background:rgba(196,30,58,.16);padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:13px;text-align:left">${txt}</div>`;
+  inp.value = "";
+  showToast("پیام ارسال شد");
 }
 function buyToken(a) {
   if (isOwner) { showToast("مالک نیازی به خرید ندارد"); return; }
@@ -454,6 +523,4 @@ if (localStorage.getItem("hh_owner") === "1") login(true);
 if (localStorage.getItem("hh_dark") === "1") document.body.classList.add("dark");
 </script>
 </body>
-</html>git add index.html
-git commit -m "fix complete working version"
-git push
+</html>
