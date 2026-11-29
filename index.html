@@ -67,6 +67,7 @@ header{
 }
 .btn{border:none;border-radius:999px;padding:11px 18px;font-weight:600;font-size:13px;cursor:pointer;transition:.2s}
 .btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .btn-primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 6px 16px rgba(196,30,58,.24)}
 .btn-outline{background:transparent;border:2px solid var(--red);color:var(--red)}
 .btn-sm{padding:6px 12px;font-size:12px}
@@ -135,6 +136,9 @@ textarea{min-height:80px;resize:vertical}
 .nav-item{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;cursor:pointer;gap:2px}
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal-box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;width:100%;max-width:360px;box-shadow:var(--shadow)}
+.msg-bubble{padding:8px 12px;border-radius:12px;margin-bottom:8px;font-size:13px;max-width:85%}
+.msg-mine{background:rgba(196,30,58,.16);margin-right:auto;text-align:left}
+.msg-other{background:rgba(120,120,120,.14);margin-left:auto;text-align:right}
 #toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:999px;font-size:12px;z-index:100;display:none;max-width:90vw;text-align:center}
 </style>
 </head>
@@ -175,10 +179,11 @@ textarea{min-height:80px;resize:vertical}
     </div>
     <button class="btn btn-primary" style="width:100%;margin-bottom:9px" onclick="go('register')">ساخت حساب کاربری و دریافت ۱۰ توکن هدیه</button>
     <button id="installAppBtn" class="btn btn-outline hidden" style="width:100%;margin-bottom:9px" onclick="installPWA()">📲 نصب برنامه همراه همدل</button>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-outline" style="flex:1" onclick="login(false)">ورود آزمایشی</button>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="btn btn-outline" style="flex:1" onclick="go('login')">ورود اعضا</button>
       <button class="btn btn-outline" style="flex:1" onclick="openOwnerModal()">ورود مالک</button>
     </div>
+    <button class="btn btn-sm btn-outline" style="width:100%" onclick="login(false)">ورود آزمایشی (نمایشی)</button>
   </div>
 
   <div class="grid">
@@ -191,6 +196,24 @@ textarea{min-height:80px;resize:vertical}
   <div class="card footer-logo-card">
     <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px">نشان رسمی همراه همدل</div>
     <img src="logo.png" alt="لوگوی کامل همراه همدل" class="logo-showcase photo-protect">
+  </div>
+</div>
+
+<!-- LOGIN AUTH -->
+<div id="screen-login" class="screen">
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> ورود امن اعضا</div>
+    <button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button>
+  </header>
+  <div class="card">
+    <h3>ورود به حساب کاربری (Supabase Auth)</h3>
+    <label class="field-label" for="authEmail">ایمیل *</label>
+    <input id="authEmail" type="email" placeholder="example@mail.com">
+
+    <label class="field-label" for="authPassword">رمز عبور *</label>
+    <input id="authPassword" type="password" placeholder="حداقل ۶ کاراکتر">
+
+    <button id="authLoginBtn" class="btn btn-primary" style="width:100%" onclick="doAuthLogin()">ورود به حساب</button>
   </div>
 </div>
 
@@ -218,56 +241,26 @@ textarea{min-height:80px;resize:vertical}
     <label class="field-label" for="regPhone">شماره موبایل *</label>
     <div style="display:flex;gap:8px">
       <select id="regCountryCode" style="width:155px">
-        <option value="+93">🇦🇫 +93 افغانستان</option>
+        <option value="+98" selected>🇮🇷 +98 ایران</option>
         <option value="+971">🇦🇪 +971 امارات</option>
         <option value="+44">🇬🇧 +44 انگلیس</option>
-        <option value="+213">🇩🇿 +213 الجزایر</option>
         <option value="+1">🇺🇸 +1 آمریکا</option>
-        <option value="+998">🇺🇿 +998 ازبکستان</option>
-        <option value="+34">🇪🇸 +34 اسپانیا</option>
-        <option value="+61">🇦🇺 +61 استرالیا</option>
-        <option value="+39">🇮🇹 +39 ایتالیا</option>
-        <option value="+98" selected>🇮🇷 +98 ایران</option>
-        <option value="+962">🇯🇴 +962 اردن</option>
-        <option value="+380">🇺🇦 +380 اوکراین</option>
-        <option value="+973">🇧🇭 +973 بحرین</option>
-        <option value="+55">🇧🇷 +55 برزیل</option>
-        <option value="+351">🇵🇹 +351 پرتغال</option>
-        <option value="+992">🇹🇯 +992 تاجیکستان</option>
-        <option value="+886">🇹🇼 +886 تایوان</option>
+        <option value="+49">🇩🇪 +49 آلمان</option>
         <option value="+90">🇹🇷 +90 ترکیه</option>
-        <option value="+216">🇹🇳 +216 تونس</option>
-        <option value="+81">🇯🇵 +81 ژاپن</option>
-        <option value="+7">🇷🇺 +7 روسیه</option>
-        <option value="+46">🇸🇪 +46 سوئد</option>
-        <option value="+41">🇨🇭 +41 سوئیس</option>
-        <option value="+963">🇸🇾 +963 سوریه</option>
         <option value="+964">🇮🇶 +964 عراق</option>
-        <option value="+966">🇸🇦 +966 عربستان</option>
-        <option value="+968">🇴🇲 +968 عمان</option>
-        <option value="+33">🇫🇷 +33 فرانسه</option>
-        <option value="+358">🇫🇮 +358 فنلاند</option>
-        <option value="+974">🇶🇦 +974 قطر</option>
         <option value="+1">🇨🇦 +1 کانادا</option>
-        <option value="+82">🇰🇷 +82 کره جنوبی</option>
-        <option value="+850">🇰🇵 +850 کره شمالی</option>
-        <option value="+965">🇰🇼 +965 کویت</option>
-        <option value="+995">🇬🇪 +995 گرجستان</option>
-        <option value="+961">🇱🇧 +961 لبنان</option>
-        <option value="+48">🇵🇱 +48 لهستان</option>
-        <option value="+218">🇱🇾 +218 لیبی</option>
-        <option value="+370">🇱🇹 +370 لیتوانی</option>
-        <option value="+36">🇭🇺 +36 مجارستان</option>
-        <option value="+212">🇲🇦 +212 مراکش</option>
-        <option value="+20">🇪🇬 +20 مصر</option>
         <option value="+31">🇳🇱 +31 هلند</option>
-        <option value="+91">🇮🇳 +91 هند</option>
+        <option value="+33">🇫🇷 +33 فرانسه</option>
+        <option value="+46">🇸🇪 +46 سوئد</option>
       </select>
       <input id="regPhone" placeholder="شماره موبایل *" style="flex:1">
     </div>
 
-    <label class="field-label" for="regEmail">ایمیل (اختیاری)</label>
-    <input id="regEmail" type="email" placeholder="ایمیل (اختیاری)">
+    <label class="field-label" for="regEmail">ایمیل *</label>
+    <input id="regEmail" type="email" placeholder="ایمیل برای احراز هویت *">
+
+    <label class="field-label" for="regPassword">رمز عبور حساب *</label>
+    <input id="regPassword" type="password" placeholder="رمز عبور (حداقل ۶ کاراکتر) *">
 
     <label class="field-label" for="regAge">سن *</label>
     <input id="regAge" type="number" placeholder="سن *">
@@ -275,51 +268,15 @@ textarea{min-height:80px;resize:vertical}
     <label class="field-label" for="regCountry">کشور</label>
     <select id="regCountry">
       <option value="">انتخاب کشور</option>
-      <option>افغانستان</option>
+      <option>ایران</option>
       <option>آلمان</option>
       <option>امارات متحده عربی</option>
       <option>انگلستان</option>
-      <option>الجزایر</option>
       <option>آمریکا</option>
-      <option>ازبکستان</option>
-      <option>اسپانیا</option>
-      <option>استرالیا</option>
-      <option>ایتالیا</option>
-      <option>ایران</option>
-      <option>اردن</option>
-      <option>اوکراین</option>
-      <option>بحرین</option>
-      <option>برزیل</option>
-      <option>پرتغال</option>
-      <option>تاجیکستان</option>
-      <option>تایوان</option>
       <option>ترکیه</option>
-      <option>تونس</option>
-      <option>ژاپن</option>
-      <option>روسیه</option>
-      <option>سوئد</option>
-      <option>سوئیس</option>
-      <option>سوریه</option>
       <option>عراق</option>
-      <option>عربستان سعودی</option>
-      <option>عمان</option>
-      <option>فرانسه</option>
-      <option>فنلاند</option>
-      <option>قطر</option>
       <option>کانادا</option>
-      <option>کره جنوبی</option>
-      <option>کره شمالی</option>
-      <option>کویت</option>
-      <option>گرجستان</option>
-      <option>لبنان</option>
-      <option>لهستان</option>
-      <option>لیبی</option>
-      <option>لیتوانی</option>
-      <option>مجارستان</option>
-      <option>مراکش</option>
-      <option>مصر</option>
       <option>هلند</option>
-      <option>هند</option>
       <option>سایر</option>
     </select>
 
@@ -328,6 +285,12 @@ textarea{min-height:80px;resize:vertical}
 
     <label class="field-label" for="regCity">شهر یا روستا</label>
     <input id="regCity" placeholder="شهر یا روستا">
+
+    <label class="field-label" for="regFullAddress">آدرس دقیق و کامل (محرمانه - فقط مدیر و خود فرد)</label>
+    <input id="regFullAddress" placeholder="آدرس دقیق و کامل">
+
+    <label class="field-label" for="regMediaUrl">لینک عکس یا فیلم پروفایل (محرمانه - فقط مدیر و خود فرد)</label>
+    <input id="regMediaUrl" placeholder="https://...">
 
     <label class="field-label" for="regEducation">تحصیلات</label>
     <select id="regEducation">
@@ -402,7 +365,7 @@ textarea{min-height:80px;resize:vertical}
   <div id="welcomeBanner" class="welcome-box hidden"></div>
 
   <div class="balance">
-    <div class="label">موجودی توکن «دل»</div>
+    <div class="label">موجودی کیف پول «دل» (جدول wallets)</div>
     <div class="amount" id="balanceText">—</div>
     <div id="ownerBadge" class="owner-tag hidden">مالک • دسترسی کامل</div>
   </div>
@@ -410,8 +373,8 @@ textarea{min-height:80px;resize:vertical}
   <div class="grid">
     <div class="menu" onclick="go('discover')">پیشنهادات</div>
     <div class="menu" onclick="go('matches')">Matchها</div>
-    <div class="menu" onclick="go('chat')">چت</div>
-    <div class="menu" onclick="go('wallet')">کیف پول</div>
+    <div class="menu" onclick="go('chat')">چت دوطرفه</div>
+    <div class="menu" onclick="go('wallet')">کیف پول و خرید</div>
     <div class="menu" onclick="go('profile')">پروفایل من</div>
     <div class="menu" onclick="go('admin')" id="adminBtn">مدیریت</div>
   </div>
@@ -428,7 +391,7 @@ textarea{min-height:80px;resize:vertical}
     <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
   </header>
   <div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center;font-weight:700">
-    ۱۰,۰۰۰+ عضو • ★★★★★ • فضای امن همسریابی/دوستیابی
+    ۱۰,۰۰۰+ عضو • ★★★★★ • نمایش جنسیت و اطلاعات عمومی کاربران
   </div>
   <div id="profileList"></div>
 </div>
@@ -448,28 +411,27 @@ textarea{min-height:80px;resize:vertical}
     <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> Matchها</div>
     <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
   </header>
-  <div class="profile" onclick="go('chat')">
-    <div class="avatar">👩🏻‍💼</div>
-    <div><strong>سارا محمدی</strong> • تهران<br><span style="font-size:12px;opacity:.8">آخرین پیام: سلام، خوشحالم آشنا شدیم</span></div>
-  </div>
+  <div id="matchesList"></div>
 </div>
 
 <!-- CHAT -->
 <div id="screen-chat" class="screen">
   <header>
-    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> چت</div>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> چت دوطرفه</div>
     <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
   </header>
+  <div class="card">
+    <label class="field-label" for="chatPartnerSelect">انتخاب مخاطب برای گفتگوی دوطرفه:</label>
+    <select id="chatPartnerSelect" onchange="selectChatPartner()"></select>
+  </div>
   <div id="chatLock" class="alert">
-    چت با کاربران عادی نیاز به توکن دارد. چت با مالک رایگان است.<br><br>
-    <button class="btn btn-primary btn-sm" onclick="go('wallet')">خرید توکن</button>
+    چت با کاربران عادی نیاز به توکن دارد (هر پیام ۱ توکن از کیف پول کسر می‌شود). چت با مالک رایگان است.<br><br>
+    <button class="btn btn-primary btn-sm" onclick="go('wallet')">شارژ کیف پول</button>
   </div>
   <div id="chatOpen" class="hidden">
-    <div class="card" id="chatMessages">
-      <div style="background:rgba(196,30,58,.08);padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:13px">سلام 👋 به همراه همدل خوش آمدید</div>
-    </div>
-    <input id="chatInput" placeholder="پیام...">
-    <button class="btn btn-primary" style="width:100%" onclick="sendChat()">ارسال</button>
+    <div class="card" id="chatMessages" style="max-height:280px;overflow-y:auto"></div>
+    <input id="chatInput" placeholder="پیام خود را بنویسید...">
+    <button id="sendChatBtn" class="btn btn-primary" style="width:100%" onclick="sendChat()">ارسال پیام</button>
   </div>
 </div>
 
@@ -479,13 +441,13 @@ textarea{min-height:80px;resize:vertical}
     <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> کیف پول</div>
     <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
   </header>
-  <div class="balance"><div class="label">موجودی توکن «دل»</div><div class="amount" id="walletBal">—</div></div>
+  <div class="balance"><div class="label">موجودی کیف پول «دل»</div><div class="amount" id="walletBal">—</div></div>
   <div class="card">
-    <h3>خرید توکن</h3>
+    <h3>شارژ / خرید توکن در جدول wallets</h3>
     <p style="font-size:12px;margin-bottom:8px">نرخ تقریبی: هر ۵۰ توکن ≈ ۱ دلار ≈ ۲۵۰ هزار تومان</p>
-    <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(50)">۵۰ دل</button>
-    <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(100)">۱۰۰ دل</button>
-    <button class="btn btn-outline" style="width:100%" onclick="buyToken(500)">۵۰۰ دل</button>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(50)">خرید ۵۰ توکن</button>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(100)">خرید ۱۰۰ توکن</button>
+    <button class="btn btn-outline" style="width:100%" onclick="buyToken(500)">خرید ۵۰۰ توکن</button>
   </div>
 </div>
 
@@ -497,7 +459,7 @@ textarea{min-height:80px;resize:vertical}
   </header>
   <div class="card">
     <h3>شما مالک هستید • تیک آبی + طلایی + بنفش</h3>
-    <p style="font-size:12px;margin-bottom:10px">دسترسی کامل و نامحدود</p>
+    <p style="font-size:12px;margin-bottom:10px">دسترسی کامل به اطلاعات محرمانه (موبایل، ایمیل، حریم خصوصی، عکس‌ها/فیلم‌ها، آدرس دقیق)</p>
 
     <div class="card" style="background:rgba(46,125,50,.08)">
       <h3>آمار ثبت‌نام‌های موفق (مخصوص مالک)</h3>
@@ -519,8 +481,8 @@ textarea{min-height:80px;resize:vertical}
     </div>
 
     <div class="card">
-      <h3>تأیید کاربران (تیک آبی)</h3>
-      <p style="font-size:12px">فقط بعد از تأیید شما تیک آبی نمایش داده می‌شود.</p>
+      <h3>فهرست کامل کاربران و اطلاعات محرمانه (فقط مدیر)</h3>
+      <div id="adminUsersConfidentialList"></div>
     </div>
   </div>
 </div>
@@ -537,8 +499,10 @@ textarea{min-height:80px;resize:vertical}
       <div class="verified">✓</div>
     </div>
     <div id="myName" style="font-weight:700;font-size:15px">کاربر</div>
+    <div id="myGenderBadge" style="font-size:12px;font-weight:700;color:var(--red);margin-top:3px"></div>
     <div id="myMeta" style="font-size:12px;opacity:.75;margin-top:4px"></div>
     <div id="myGoal" style="font-size:12px;color:var(--red);font-weight:700;margin-top:4px"></div>
+    <div id="myPrivateBox" class="consult-box hidden" style="text-align:right;margin-top:10px"></div>
     <div id="ownerBadges" class="hidden" style="margin-top:8px">
       <span class="verified" style="position:static;display:inline-flex;margin:0 3px">✓</span>
       <span class="verified badge-gold" style="position:static;display:inline-flex;margin:0 3px">★</span>
@@ -571,8 +535,8 @@ textarea{min-height:80px;resize:vertical}
     <ul style="padding-right:18px;font-size:13px">
       <li>حداقل سن عضویت ۱۸ سال است</li>
       <li>تیک آبی فقط بعد از تأیید مدیر نمایش داده می‌شود</li>
-      <li>شماره و آدرس فقط برای خود کاربر و مدیر قابل مشاهده است</li>
-      <li>رعایت احترام متقابل در تمام تعاملات الزامی است</li>
+      <li>شماره موبایل، ایمیل، حریم خصوصی، عکس‌ها/فیلم‌ها و آدرس دقیق فقط برای خود کاربر و مدیر قابل مشاهده است</li>
+      <li>جنسیت و اطلاعات عمومی در پروفایل برای کاربران قابل رویت است</li>
     </ul>
   </div>
 </div>
@@ -584,7 +548,7 @@ textarea{min-height:80px;resize:vertical}
   </header>
   <div class="card">
     <h3>حریم خصوصی</h3>
-    <p style="font-size:13px">شماره موبایل، جنسیت و اطلاعات تماس فقط برای شما و مدیریت قابل مشاهده است و حریم خصوصی کاربران در اولویت قرار دارد.</p>
+    <p style="font-size:13px">شماره موبایل، ایمیل، حریم خصوصی، عکس‌ها/فیلم‌ها و آدرس دقیق و کامل فقط برای مدیر و خود کاربر قابل مشاهده است و در نمای عمومی سایر کاربران نمایش داده نمی‌شود.</p>
   </div>
 </div>
 
@@ -601,11 +565,148 @@ textarea{min-height:80px;resize:vertical}
   const SUPABASE_URL = 'https://qaongdcdjspvcmqekroa.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFhb25nZGNkanNwdmNtcWVrcm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzAzNTgsImV4cCI6MjExMTU0NjM1OH0.G16nuRNqedNLhhPkO-T4jasxKpUG1zbkUbzn1-Qk8r8';
 
-  window.hmrahSupabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  window.hmrahSupabase = supabase;
+
+  let chatChannel = null;
+
+  window.sbSignUpAndCreateProfile = async function ({
+    email, password, display_name, gender, age, country, province, city,
+    full_address, phone, education, job, marital, children, goal, bio, media_url
+  }) {
+    const { data: authData, error: authError } = await supabase.auth.signUp({ email, password });
+    if (authError) return { error: authError };
+    const user = authData?.user;
+    if (!user) return { error: { message: 'لطفاً ایمیل خود را برای تکمیل ثبت‌نام تأیید کنید.' } };
+
+    const { error: profError } = await supabase.from('profiles').insert([{
+      id: user.id,
+      display_name,
+      gender,
+      age,
+      country,
+      province,
+      city,
+      full_address,
+      phone,
+      email,
+      education,
+      job,
+      marital,
+      children,
+      goal,
+      bio,
+      media_url
+    }]);
+    if (profError) return { error: profError };
+
+    const { error: walletError } = await supabase.from('wallets').insert([{
+      user_id: user.id,
+      tokens: 10
+    }]);
+    if (walletError) return { error: walletError };
+
+    return { user, tokens: 10 };
+  };
+
+  window.sbSignIn = async function (email, password) {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { error };
+    return { user: data.user };
+  };
+
+  window.sbSignOut = async function () {
+    await supabase.auth.signOut();
+  };
+
+  window.sbLoadWallet = async function (userId) {
+    const { data, error } = await supabase
+      .from('wallets')
+      .select('tokens')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error) return null;
+    return data ? Number(data.tokens) : 0;
+  };
+
+  window.sbBuyTokens = async function (userId, addAmount) {
+    const currentTokens = (await window.sbLoadWallet(userId)) ?? 0;
+    const nextTokens = currentTokens + Number(addAmount);
+    const { data, error } = await supabase
+      .from('wallets')
+      .upsert({ user_id: userId, tokens: nextTokens, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+      .select('tokens')
+      .single();
+    if (error) return { error };
+    return { tokens: Number(data.tokens) };
+  };
+
+  window.sbFetchProfiles = async function () {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) return [];
+    return data || [];
+  };
+
+  window.sbFetchConversation = async function (myId, partnerId) {
+    const { data, error } = await supabase
+      .from('messages')
+      .select('*')
+      .or(`and(sender_id.eq.${myId},receiver_id.eq.${partnerId}),and(sender_id.eq.${partnerId},receiver_id.eq.${myId})`)
+      .order('created_at', { ascending: true });
+    if (error) return [];
+    return data || [];
+  };
+
+  window.sbSendMessage = async function (senderId, receiverId, content, costTokens) {
+    if (costTokens > 0) {
+      const bal = (await window.sbLoadWallet(senderId)) ?? 0;
+      if (bal < costTokens) {
+        return { error: { message: 'موجودی کیف پول برای ارسال پیام کافی نیست.' } };
+      }
+      const { error: wErr } = await supabase
+        .from('wallets')
+        .update({ tokens: bal - costTokens, updated_at: new Date().toISOString() })
+        .eq('user_id', senderId);
+      if (wErr) return { error: wErr };
+    }
+
+    const { data, error } = await supabase
+      .from('messages')
+      .insert([{ sender_id: senderId, receiver_id: receiverId, content }])
+      .select()
+      .single();
+    if (error) return { error };
+
+    const updatedBal = costTokens > 0 ? await window.sbLoadWallet(senderId) : await window.sbLoadWallet(senderId);
+    return { message: data, tokens: updatedBal };
+  };
+
+  window.sbSubscribeRealtimeMessages = function (myId, onNewMsg) {
+    if (chatChannel) {
+      supabase.removeChannel(chatChannel);
+      chatChannel = null;
+    }
+    chatChannel = supabase
+      .channel('hmrah-realtime-messages')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages' },
+        (payload) => {
+          const row = payload.new;
+          if (row && (row.sender_id === myId || row.receiver_id === myId)) {
+            onNewMsg(row);
+          }
+        }
+      )
+      .subscribe();
+  };
 
   window.syncSuccessfulRegistrationsCount = async function () {
     try {
-      const { count, error } = await window.hmrahSupabase
+      const { count, error } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true });
       if (!error && typeof count === 'number') {
@@ -630,21 +731,19 @@ textarea{min-height:80px;resize:vertical}
 
 <script>
 const DEFAULT_OWNER_PASS = "Hamdel@2026";
-const fakeUsers = [
-  {name:"سارا محمدی",gender:"زن",age:28,city:"تهران",job:"مهندس نرم‌افزار",emoji:"👩🏻‍💼",avatarUrl:"",bio:"آرام، اهل مطالعه و سفرهای کوتاه",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
-  {name:"آوا کاظمی",gender:"زن",age:26,city:"شیراز",job:"طراح گرافیک",emoji:"👩🏻‍🎨",avatarUrl:"",bio:"خلاق، خوش‌برخورد و علاقه‌مند به هنر",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
-  {name:"نگین رستمی",gender:"زن",age:30,city:"اصفهان",job:"پزشک عمومی",emoji:"👩🏻‍⚕️",avatarUrl:"",bio:"منظم، مسئولیت‌پذیر و خانواده‌دوست",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
-  {name:"مهسا مرادی",gender:"زن",age:27,city:"کرمانشاه",job:"مترجم زبان",emoji:"👩🏻‍🎓",avatarUrl:"",bio:"صادق، اهل گفتگو و طبیعت‌گردی",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
-  {name:"الهام شریفی",gender:"زن",age:29,city:"مشهد",job:"معلم",emoji:"👩🏻‍🏫",avatarUrl:"",bio:"صبور، مهربان و پایبند به آرامش",verified:false,goal:"ازدواج دائم",marital:"مطلقه / مطلق",children:"۱ فرزند"},
-  {name:"ترانه نادری",gender:"زن",age:25,city:"رشت",job:"عکاس",emoji:"👩🏻‍📸",avatarUrl:"",bio:"پرانرژی، خوش‌ذوق و اهل کشف جاهای جدید",verified:false,goal:"دوستیابی",marital:"مجرد",children:"خیر"},
-  {name:"پریا جلالی",gender:"زن",age:31,city:"تبریز",job:"حسابدار",emoji:"👩🏻‍💻",avatarUrl:"",bio:"دقیق، منطقی و اهل برنامه‌ریزی",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
-  {name:"یاسمن صفری",gender:"زن",age:28,city:"کرج",job:"مشاور تغذیه",emoji:"👩🏻‍🔬",avatarUrl:"",bio:"سالم‌زیست، خوش‌فکر و اهل ورزش",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
-  {name:"نازنین باقری",gender:"زن",age:33,city:"اهواز",job:"مدیر فروش",emoji:"👩🏻‍💼",avatarUrl:"",bio:"مستقل، باانگیزه و اهل تعامل سازنده",verified:false,goal:"ازدواج دائم",marital:"مطلقه / مطلق",children:"خیر"},
-  {name:"بهار رحیمی",gender:"زن",age:24,city:"یزد",job:"دانشجو",emoji:"👩🏻‍🎓",avatarUrl:"",bio:"خلاق، ساده و علاقه‌مند به فضای باز",verified:false,goal:"دوستیابی",marital:"مجرد",children:"خیر"},
-  {name:"علی رضایی",gender:"مرد",age:32,city:"اصفهان",job:"پزشک",emoji:"👨🏻‍⚕️",avatarUrl:"",bio:"دقیق، متعهد و اهل زندگی آرام",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
-  {name:"امیر حسینی",gender:"مرد",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨🏻‍💼",avatarUrl:"",bio:"هدف‌مند، پیگیر و اهل پیشرفت",verified:false,goal:"ازدواج دائم",marital:"مطلقه / مطلق",children:"۲ فرزند"}
+const fallbackUsers = [
+  {id:"demo-1",display_name:"سارا محمدی",gender:"زن",age:28,city:"تهران",job:"مهندس نرم‌افزار",bio:"آرام، اهل مطالعه و سفرهای کوتاه",is_verified:false,goal:"marriage",marital:"مجرد",children:"خیر",phone:"09120000001",email:"sara@example.com",full_address:"تهران، خیابان ولیعصر، پلاک ۱۲",media_url:""},
+  {id:"demo-2",display_name:"آوا کاظمی",gender:"زن",age:26,city:"شیراز",job:"طراح گرافیک",bio:"خلاق، خوش‌برخورد و علاقه‌مند به هنر",is_verified:false,goal:"both",marital:"مجرد",children:"خیر",phone:"09170000002",email:"ava@example.com",full_address:"شیراز، بلوار چمران، کوچه ۵",media_url:""},
+  {id:"demo-3",display_name:"علی رضایی",gender:"مرد",age:32,city:"اصفهان",job:"پزشک",bio:"دقیق، متعهد و اهل زندگی آرام",is_verified:false,goal:"marriage",marital:"مجرد",children:"خیر",phone:"09130000003",email:"ali@example.com",full_address:"اصفهان، خیابان نظر شرقی، پلاک ۸",media_url:""}
 ];
-let isOwner = false, tokens = 0, currentUser = null, userGoal = "", userMeta = "";
+
+let isOwner = false;
+let tokens = 0;
+let currentUser = null;
+let currentAuthId = null;
+let myProfileData = null;
+let dbUsers = [];
+let selectedPartnerId = null;
 let deferredInstallPrompt = null;
 
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -667,69 +766,50 @@ async function installPWA() {
 function getOwnerPass() {
   return localStorage.getItem("hh_owner_pass") || DEFAULT_OWNER_PASS;
 }
-
 function openOwnerModal() {
   const inp = document.getElementById("ownerPassInput");
   inp.value = "";
   document.getElementById("ownerPassModal").classList.remove("hidden");
   setTimeout(() => inp.focus(), 80);
 }
-
 function closeOwnerModal() {
   document.getElementById("ownerPassModal").classList.add("hidden");
 }
-
-function submitOwnerPass() {
+async function submitOwnerPass() {
   const entered = document.getElementById("ownerPassInput").value;
-  if (!entered) {
-    showToast("لطفاً رمز عبور مالک را وارد کنید");
-    return;
-  }
+  if (!entered) { showToast("لطفاً رمز عبور مالک را وارد کنید"); return; }
   if (entered === getOwnerPass()) {
     closeOwnerModal();
-    login(true);
+    await login(true);
   } else {
     showToast("رمز عبور مالک اشتباه است");
   }
 }
-
 function changeOwnerPass() {
-  if (!isOwner) {
-    showToast("فقط مالک می‌تواند رمز را تغییر دهد");
-    return;
-  }
+  if (!isOwner) { showToast("فقط مالک می‌تواند رمز را تغییر دهد"); return; }
   const nextPass = document.getElementById("newOwnerPass").value.trim();
-  if (nextPass.length < 6) {
-    showToast("رمز عبور جدید باید حداقل ۶ کاراکتر باشد");
-    return;
-  }
+  if (nextPass.length < 6) { showToast("رمز عبور جدید باید حداقل ۶ کاراکتر باشد"); return; }
   localStorage.setItem("hh_owner_pass", nextPass);
   document.getElementById("newOwnerPass").value = "";
   showToast("رمز عبور مالک با موفقیت تغییر کرد");
 }
-
 function toPersianDigits(num) {
   return String(num).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 }
-
 function getSuccessfulRegistrationsCount() {
   return Number(localStorage.getItem("hh_success_regs") || "0");
 }
-
 function renderOwnerRegistrationCount(count) {
   const safeCount = typeof count === "number" ? count : getSuccessfulRegistrationsCount();
   const adminEl = document.getElementById("adminRegSummary");
-  if (adminEl) {
-    adminEl.textContent = `تعداد کل ثبت‌نام‌های موفق: ${toPersianDigits(safeCount)}`;
-  }
+  if (adminEl) adminEl.textContent = `تعداد کل ثبت‌نام‌های موفق: ${toPersianDigits(safeCount)}`;
 }
-
 function showToast(m) {
   const t = document.getElementById("toast");
   t.textContent = m;
   t.style.display = "block";
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.style.display = "none", 3000);
+  window._toastTimer = setTimeout(() => t.style.display = "none", 3200);
 }
 function toggleDark() {
   document.body.classList.toggle("dark");
@@ -740,45 +820,119 @@ function toggleOtherJob() {
 }
 function setWelcomeMessage(msg) {
   const wb = document.getElementById("welcomeBanner");
-  if (!msg) {
-    wb.classList.add("hidden");
-    wb.textContent = "";
-    return;
-  }
+  if (!msg) { wb.classList.add("hidden"); wb.textContent = ""; return; }
   wb.textContent = msg;
   wb.classList.remove("hidden");
 }
-function login(owner) {
+function goalLabel(g) {
+  return g === "marriage" ? "ازدواج دائم" : g === "friendship" ? "دوستیابی" : g === "both" ? "هر دو" : (g || "");
+}
+function genderEmoji(gender) {
+  return gender === "مرد" ? "👨🏻‍💼" : "👩🏻‍💼";
+}
+
+async function refreshDirectoryAndWallet() {
+  const loaded = await window.sbFetchProfiles();
+  dbUsers = loaded.length ? loaded : fallbackUsers;
+
+  if (currentAuthId && !isOwner) {
+    const wTokens = await window.sbLoadWallet(currentAuthId);
+    if (typeof wTokens === "number") tokens = wTokens;
+    const mine = dbUsers.find(u => u.id === currentAuthId);
+    if (mine) myProfileData = mine;
+  }
+
+  renderMyProfile();
+  renderMatches();
+  populateChatPartners();
+  renderAdminConfidentialUsers();
+  updateUI();
+}
+
+function renderMyProfile() {
+  document.getElementById("myName").textContent = currentUser || "کاربر";
+  const g = myProfileData?.gender || (isOwner ? "مالک" : "");
+  document.getElementById("myGenderBadge").textContent = g ? `جنسیت: ${g}` : "";
+  document.getElementById("myMeta").textContent = myProfileData
+    ? `${myProfileData.age || ""} ساله • ${myProfileData.job || ""} • ${myProfileData.marital || ""}${myProfileData.city ? " • " + myProfileData.city : ""}`
+    : (isOwner ? "دسترسی کامل مدیریت" : "حساب آزمایشی");
+  document.getElementById("myGoal").textContent = goalLabel(myProfileData?.goal);
+
+  const privBox = document.getElementById("myPrivateBox");
+  if (myProfileData && (isOwner || currentAuthId)) {
+    privBox.classList.remove("hidden");
+    privBox.innerHTML = `
+      <strong>اطلاعات خصوصی شما (فقط خودتان و مدیر می‌بینید):</strong><br>
+      شماره موبایل: ${myProfileData.phone || "—"}<br>
+      ایمیل: ${myProfileData.email || "—"}<br>
+      آدرس دقیق: ${myProfileData.full_address || "—"}<br>
+      رسانه/عکس/فیلم: ${myProfileData.media_url || "ثبت نشده"}
+    `;
+  } else {
+    privBox.classList.add("hidden");
+  }
+}
+
+async function login(owner) {
   isOwner = owner;
+  currentAuthId = null;
+  myProfileData = null;
   tokens = owner ? 999999 : 0;
   currentUser = owner ? "مالک / مشاور" : "کاربر آزمایشی";
-  userGoal = owner ? "مدیریت" : "ازدواج دائم";
-  userMeta = owner ? "دسترسی کامل مدیریت" : "حساب آزمایشی";
-  document.getElementById("myName").textContent = currentUser;
-  document.getElementById("myMeta").textContent = userMeta;
-  document.getElementById("myGoal").textContent = userGoal;
   document.getElementById("ownerBadges").classList.toggle("hidden", !owner);
   setWelcomeMessage(owner
     ? "🌹 خوش آمدید مدیر گرامی؛ پنل مدیریت و دسترسی کامل برای شما فعال است."
     : "🌸 به همراه همدل خوش آمدید؛ در این حالت آزمایشی می‌توانید بخش‌های مختلف پلتفرم را ببینید."
   );
+  await refreshDirectoryAndWallet();
   if (owner) {
     renderOwnerRegistrationCount();
-    if (typeof window.syncSuccessfulRegistrationsCount === "function") {
-      window.syncSuccessfulRegistrationsCount();
-    }
+    if (typeof window.syncSuccessfulRegistrationsCount === "function") window.syncSuccessfulRegistrationsCount();
   }
-  updateUI();
   go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display = owner ? "block" : "none";
   showToast(owner ? "ورود مالک انجام شد" : "خوش آمدید! ورود آزمایشی انجام شد");
 }
+
+async function doAuthLogin() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!email || !password) { showToast("ایمیل و رمز عبور را وارد کنید"); return; }
+
+  const btn = document.getElementById("authLoginBtn");
+  btn.disabled = true;
+  const res = await window.sbSignIn(email, password);
+  btn.disabled = false;
+
+  if (res.error) {
+    showToast("خطا در ورود: " + res.error.message);
+    return;
+  }
+
+  isOwner = false;
+  currentAuthId = res.user.id;
+  const profiles = await window.sbFetchProfiles();
+  myProfileData = profiles.find(p => p.id === res.user.id) || null;
+  currentUser = myProfileData?.display_name || email;
+  tokens = (await window.sbLoadWallet(res.user.id)) ?? 10;
+
+  document.getElementById("ownerBadges").classList.add("hidden");
+  setWelcomeMessage(`🎉 خوش آمدید ${currentUser} عزیز!`);
+  await refreshDirectoryAndWallet();
+  go("home");
+  document.getElementById("bottomNav").classList.remove("hidden");
+  document.getElementById("adminBtn").style.display = "none";
+  showToast("ورود امن با موفقیت انجام شد");
+}
+
 async function doRegister() {
   const name = document.getElementById("regName").value.trim();
   const gender = document.getElementById("regGender").value;
   const countryCode = document.getElementById("regCountryCode").value;
   const rawPhone = document.getElementById("regPhone").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPassword").value;
   const age = document.getElementById("regAge").value.trim();
   const jobSelect = document.getElementById("regJob").value;
   const jobOther = document.getElementById("regJobOther").value.trim();
@@ -788,36 +942,38 @@ async function doRegister() {
   if (!name) { showToast("لطفاً نام نمایشی را وارد کنید"); return; }
   if (!gender) { showToast("لطفاً جنسیت را انتخاب کنید"); return; }
   if (!rawPhone) { showToast("لطفاً شماره موبایل را وارد کنید"); return; }
-  if (!age) { showToast("لطفاً سن را وارد کنید"); return; }
-  if (Number(age) < 18) { showToast("حداقل سن عضویت ۱۸ سال است"); return; }
+  if (!email) { showToast("لطفاً ایمیل را وارد کنید"); return; }
+  if (!password || password.length < 6) { showToast("رمز عبور باید حداقل ۶ کاراکتر باشد"); return; }
+  if (!age || Number(age) < 18) { showToast("حداقل سن عضویت ۱۸ سال است"); return; }
   if (!jobSelect) { showToast("انتخاب شغل اجباری است"); return; }
   if (jobSelect === "other" && !jobOther) { showToast("توضیح شغل اجباری است"); return; }
   if (!marital) { showToast("انتخاب وضعیت تأهل اجباری است"); return; }
   if (!goal) { showToast("انتخاب هدف عضویت اجباری است"); return; }
 
-  const fullPhone = `${countryCode} ${rawPhone}`;
-  const finalJob = jobSelect === "other" ? jobOther : jobSelect;
-  const city = document.getElementById("regCity").value.trim();
   const btn = document.getElementById("regSubmitBtn");
   btn.disabled = true;
 
-  if (window.hmrahSupabase) {
-    try {
-      const { error } = await window.hmrahSupabase
-        .from("profiles")
-        .insert([{
-          display_name: name,
-          gender: gender,
-          phone: fullPhone,
-          age: Number(age),
-          tokens: 10
-        }]);
-      if (error) {
-        console.warn("Supabase insert note:", error.message);
-      }
-    } catch (e) {
-      console.warn("Supabase network note:", e);
-    }
+  const fullPhone = `${countryCode} ${rawPhone}`;
+  const finalJob = jobSelect === "other" ? jobOther : jobSelect;
+  const country = document.getElementById("regCountry").value;
+  const province = document.getElementById("regProvince").value.trim();
+  const city = document.getElementById("regCity").value.trim();
+  const full_address = document.getElementById("regFullAddress").value.trim();
+  const media_url = document.getElementById("regMediaUrl").value.trim();
+  const education = document.getElementById("regEducation").value;
+  const children = document.getElementById("regChildren").value;
+  const bio = document.getElementById("regBio").value.trim();
+
+  const authRes = await window.sbSignUpAndCreateProfile({
+    email, password, display_name: name, gender, age: Number(age),
+    country, province, city, full_address, phone: fullPhone,
+    education, job: finalJob, marital, children, goal, bio, media_url
+  });
+
+  btn.disabled = false;
+  if (authRes.error) {
+    showToast("ثبت‌نام انجام نشد: " + authRes.error.message);
+    return;
   }
 
   const nextCount = getSuccessfulRegistrationsCount() + 1;
@@ -825,35 +981,32 @@ async function doRegister() {
   renderOwnerRegistrationCount(nextCount);
 
   if (window.umami && typeof window.umami.track === "function") {
-    try {
-      window.umami.track("successful_registration", {
-        gender: gender,
-        goal: goal
-      });
-    } catch (e) {}
+    try { window.umami.track("successful_registration", { gender, goal }); } catch (e) {}
   }
 
-  btn.disabled = false;
-  currentUser = name;
-  userGoal = goal === "marriage" ? "ازدواج دائم" : goal === "friendship" ? "دوستیابی" : "هر دو";
-  userMeta = `${gender} • ${age} ساله • ${finalJob} • ${marital}${city ? " • " + city : ""}`;
-  tokens = 10;
   isOwner = false;
+  currentAuthId = authRes.user.id;
+  currentUser = name;
+  tokens = authRes.tokens ?? 10;
+  myProfileData = {
+    id: authRes.user.id, display_name: name, gender, age: Number(age),
+    country, province, city, full_address, phone: fullPhone, email,
+    education, job: finalJob, marital, children, goal, bio, media_url
+  };
 
-  document.getElementById("myName").textContent = currentUser;
-  document.getElementById("myMeta").textContent = userMeta;
-  document.getElementById("myGoal").textContent = userGoal;
-  document.getElementById("ownerBadges").classList.add("hidden");
-
-  setWelcomeMessage(`🎉 خوش آمدید ${name} عزیز! به همراه همدل پیوستید و ۱۰ توکن «دل» هدیه ثبت‌نام به حساب شما واریز شد.`);
-  updateUI();
+  setWelcomeMessage(`🎉 خوش آمدید ${name} عزیز! حساب شما ساخته شد و ۱۰ توکن «دل» هدیه در کیف پول شما ثبت گردید.`);
+  await refreshDirectoryAndWallet();
   go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display = "none";
   showToast(`خوش آمدید ${name} عزیز! ۱۰ توکن هدیه دریافت کردید`);
 }
-function logout() {
+
+async function logout() {
+  try { await window.sbSignOut(); } catch (e) {}
   isOwner = false;
+  currentAuthId = null;
+  myProfileData = null;
   tokens = 0;
   currentUser = null;
   setWelcomeMessage("");
@@ -861,117 +1014,171 @@ function logout() {
   document.getElementById("bottomNav").classList.add("hidden");
   showToast("از حساب خارج شدید");
 }
-function go(s) {
-  if (s === "admin" && !isOwner) {
-    openOwnerModal();
-    return;
-  }
+
+async function go(s) {
+  if (s === "admin" && !isOwner) { openOwnerModal(); return; }
   document.querySelectorAll(".screen").forEach(e => e.classList.remove("active"));
   const el = document.getElementById("screen-" + s);
   if (el) el.classList.add("active");
-  if (s === "discover") renderProfiles();
-  if (s === "wallet") document.getElementById("walletBal").textContent = isOwner ? "∞" : tokens;
-  if (s === "chat") {
-    document.getElementById("chatLock").classList.toggle("hidden", isOwner || tokens >= 5);
-    document.getElementById("chatOpen").classList.toggle("hidden", !(isOwner || tokens >= 5));
+
+  if (s === "discover") {
+    await refreshDirectoryAndWallet();
+    renderProfiles();
   }
-}
-function updateUI() {
-  document.getElementById("balanceText").textContent = isOwner ? "∞" : tokens;
-  document.getElementById("ownerBadge").classList.toggle("hidden", !isOwner);
+  if (s === "matches") {
+    await refreshDirectoryAndWallet();
+    renderMatches();
+  }
+  if (s === "wallet") {
+    if (currentAuthId && !isOwner) {
+      const w = await window.sbLoadWallet(currentAuthId);
+      if (typeof w === "number") tokens = w;
+    }
+    document.getElementById("walletBal").textContent = isOwner ? "∞" : tokens;
+  }
+  if (s === "chat") {
+    await refreshDirectoryAndWallet();
+    await selectChatPartner();
+  }
+  if (s === "admin") {
+    renderOwnerRegistrationCount();
+    await refreshDirectoryAndWallet();
+  }
 }
 
-function getAvatarHTML(u, size = 60, fontSize = 28) {
-  const badge = u.verified ? '<div class="verified">✓</div>' : '';
-  if (u.avatarUrl) {
-    return `<div class="avatar photo-protect" style="width:${size}px;height:${size}px;overflow:hidden">
-      <img src="${u.avatarUrl}" alt="${u.name}" style="width:100%;height:100%;object-fit:cover;display:block">
-      ${badge}
-    </div>`;
-  }
-  return `<div class="avatar photo-protect" style="width:${size}px;height:${size}px;font-size:${fontSize}px">${u.emoji}${badge}</div>`;
+function updateUI() {
+  document.getElementById("balanceText").textContent = isOwner ? "∞" : tokens;
+  document.getElementById("walletBal").textContent = isOwner ? "∞" : tokens;
+  document.getElementById("ownerBadge").classList.toggle("hidden", !isOwner);
 }
 
 function renderProfiles() {
   const list = document.getElementById("profileList");
   list.innerHTML = "";
-  fakeUsers.forEach((u, i) => {
-    const avatarHtml = getAvatarHTML(u);
-    list.innerHTML += `<div class="profile" onclick="viewProfile(${i})">
-      ${avatarHtml}
-      <div style="flex:1"><strong>${u.name}</strong> • ${u.age} ساله (${u.gender})<br>
-      <span style="font-size:12px;opacity:.78">${u.city} • ${u.job} • ${u.marital}</span>
-      <div class="react-bar">
-        <span onclick="event.stopPropagation();showToast('❤️')">❤️</span>
-        <span onclick="event.stopPropagation();showToast('👋')">👋</span>
-      </div></div></div>`;
+  const others = dbUsers.filter(u => u.id !== currentAuthId);
+  others.forEach((u) => {
+    const idx = dbUsers.findIndex(item => item.id === u.id);
+    const badge = u.is_verified ? '<div class="verified">✓</div>' : '';
+    list.innerHTML += `<div class="profile" onclick="viewProfile(${idx})">
+      <div class="avatar photo-protect">${genderEmoji(u.gender)}${badge}</div>
+      <div style="flex:1">
+        <strong>${u.display_name}</strong> • ${u.age} ساله • <strong>جنسیت: ${u.gender}</strong><br>
+        <span style="font-size:12px;opacity:.78">${u.city || "—"} • ${u.job || "—"} • ${u.marital || "—"}</span>
+        <div class="react-bar">
+          <span onclick="event.stopPropagation();showToast('❤️')">❤️</span>
+          <span onclick="event.stopPropagation();showToast('👋')">👋</span>
+        </div>
+      </div>
+    </div>`;
   });
 }
+
 function viewProfile(i) {
-  const u = fakeUsers[i];
-  const canPrivate = isOwner || tokens >= 20;
-  const safeName = u.name.replace(/'/g, "\\'");
-  const avatarHtml = getAvatarHTML(u, 84, 40);
+  const u = dbUsers[i];
+  if (!u) return;
+
+  // جنسیت و اطلاعات عمومی برای همه قابل مشاهده است؛
+  // شماره موبایل، ایمیل، حریم خصوصی، عکس‌ها/فیلم‌ها و آدرس دقیق فقط برای مدیر قابل رویت است.
+  const privateSection = isOwner ? `
+    <div class="card" style="border-color:var(--red)">
+      <h3>اطلاعات محرمانه (فقط مدیر می‌بیند)</h3>
+      <div class="info-row"><span class="label">شماره موبایل</span><span>${u.phone || "—"}</span></div>
+      <div class="info-row"><span class="label">ایمیل</span><span>${u.email || "—"}</span></div>
+      <div class="info-row"><span class="label">آدرس دقیق و کامل</span><span>${u.full_address || "—"}</span></div>
+      <div class="info-row"><span class="label">عکس‌ها / فیلم‌ها</span><span>${u.media_url ? `<a href="${u.media_url}" target="_blank">مشاهده رسانه</a>` : "ثبت نشده"}</span></div>
+      <div class="info-row"><span class="label">حریم خصوصی</span><span>محفوظ و محرمانه</span></div>
+    </div>
+  ` : `
+    <div class="alert">شماره موبایل، ایمیل، حریم خصوصی، عکس‌ها/فیلم‌ها و آدرس دقیق فقط برای مدیر قابل رویت است.</div>
+  `;
+
   document.getElementById("viewProfileContent").innerHTML = `
     <div class="card" style="text-align:center">
-      ${avatarHtml}
-      <h3>${u.name} • ${u.age} ساله</h3>
-      <div style="font-size:12px;opacity:.8">${u.gender} • ${u.city} • ${u.job}</div>
+      <div class="avatar photo-protect" style="width:84px;height:84px;font-size:40px;margin:0 auto 8px">${genderEmoji(u.gender)}</div>
+      <h3>${u.display_name} • ${u.age} ساله</h3>
+      <div style="font-size:12px;opacity:.85">جنسیت: <strong>${u.gender}</strong> • ${u.city || "—"} • ${u.job || "—"}</div>
     </div>
-    <div class="card"><h3>اطلاعات</h3>
+    <div class="card">
+      <h3>اطلاعات عمومی</h3>
       <div class="info-row"><span class="label">جنسیت</span><span>${u.gender}</span></div>
-      <div class="info-row"><span class="label">شغل</span><span>${u.job}</span></div>
-      <div class="info-row"><span class="label">تأهل</span><span>${u.marital}</span></div>
-      <div class="info-row"><span class="label">فرزند</span><span>${u.children}</span></div>
-      <div class="info-row"><span class="label">هدف</span><span>${u.goal}</span></div>
+      <div class="info-row"><span class="label">سن</span><span>${u.age}</span></div>
+      <div class="info-row"><span class="label">شغل</span><span>${u.job || "—"}</span></div>
+      <div class="info-row"><span class="label">وضعیت تأهل</span><span>${u.marital || "—"}</span></div>
+      <div class="info-row"><span class="label">هدف عضویت</span><span>${goalLabel(u.goal)}</span></div>
     </div>
-    <div class="card"><h3>بیوگرافی</h3><p>${u.bio}</p></div>
-    <div class="card"><h3>عکس خصوصی</h3>
-      <div class="alert" style="${canPrivate ? 'display:none' : ''}">نیاز به توکن</div>
-      <div class="photo-protect" style="${canPrivate ? '' : 'display:none'};text-align:center;padding:16px;font-size:30px">📷 📷 📷</div>
-    </div>
-    <div class="consult-box">اگر این فرد را پسندیدید با مدیر هماهنگ کنید.</div>
-    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="tryChat()">شروع چت</button>
-    ${isOwner ? `<button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="giftFromProfile('${safeName}')">ارسال توکن به این کاربر</button>` : ''}
-    <button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="requestConsult('${safeName}')">درخواست مشاوره</button>
+    <div class="card"><h3>بیوگرافی</h3><p>${u.bio || "—"}</p></div>
+    ${privateSection}
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="openChatWith('${u.id}')">شروع چت دوطرفه</button>
   `;
   go("viewprofile");
 }
-function giftFromProfile(name) {
-  if (!isOwner) return;
-  const amount = prompt("مقدار توکن برای ارسال به " + name + ":", "100");
-  if (amount) showToast(amount + " توکن به «" + name + "» ارسال شد");
+
+function renderMatches() {
+  const box = document.getElementById("matchesList");
+  box.innerHTML = "";
+  const candidates = dbUsers.filter(u => u.id !== currentAuthId);
+  candidates.forEach(u => {
+    box.innerHTML += `<div class="profile" onclick="openChatWith('${u.id}')">
+      <div class="avatar photo-protect">${genderEmoji(u.gender)}</div>
+      <div>
+        <strong>${u.display_name}</strong> • <span>جنسیت: ${u.gender}</span> • ${u.city || "—"}<br>
+        <span style="font-size:12px;opacity:.8">برای شروع گفتگوی دوطرفه کلیک کنید</span>
+      </div>
+    </div>`;
+  });
 }
-function requestConsult(n) { showToast("درخواست مشاوره برای «" + n + "» ثبت شد"); }
-function tryChat() {
-  if (isOwner || tokens >= 5) go("chat");
-  else { showToast("حداقل ۵ توکن نیاز است"); go("wallet"); }
+
+function populateChatPartners() {
+  const sel = document.getElementById("chatPartnerSelect");
+  const partners = dbUsers.filter(u => u.id !== currentAuthId);
+  sel.innerHTML = partners.map(p =>
+    `<option value="${p.id}">${p.display_name} (${p.gender} • ${p.city || "—"})</option>`
+  ).join("");
+  if (!selectedPartnerId && partners.length) selectedPartnerId = partners[0].id;
+  if (selectedPartnerId) sel.value = selectedPartnerId;
 }
-function sendChat() {
+
+async function openChatWith(partnerId) {
+  selectedPartnerId = partnerId;
+  await go("chat");
+}
+
+async function selectChatPartner() {
+  const sel = document.getElementById("chatPartnerSelect");
+  selectedPartnerId = sel.value;
+  const canChat = isOwner || tokens >= 1;
+  document.getElementById("chatLock").classList.toggle("hidden", canChat);
+  document.getElementById("chatOpen").classList.toggle("hidden", !canChat);
+  if (!canChat) return;
+
+  const box = document.getElementById("chatMessages");
+  box.innerHTML = `<div style="font-size:12px;opacity:.75;margin-bottom:8px">گفتگوی دوطرفه زنده</div>`;
+
+  if (currentAuthId && selectedPartnerId && !String(selectedPartnerId).startsWith("demo-")) {
+    const msgs = await window.sbFetchConversation(currentAuthId, selectedPartnerId);
+    msgs.forEach(m => {
+      const mine = m.sender_id === currentAuthId;
+      box.innerHTML += `<div class="msg-bubble ${mine ? "msg-mine" : "msg-other"}">${escapeHtml(m.content)}</div>`;
+    });
+    window.sbSubscribeRealtimeMessages(currentAuthId, (newRow) => {
+      if (newRow.sender_id === selectedPartnerId || newRow.receiver_id === selectedPartnerId) {
+        const mine = newRow.sender_id === currentAuthId;
+        box.innerHTML += `<div class="msg-bubble ${mine ? "msg-mine" : "msg-other"}">${escapeHtml(newRow.content)}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }
+    });
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+}
+
+async function sendChat() {
   const inp = document.getElementById("chatInput");
   const txt = inp.value.trim();
   if (!txt) return;
-  const box = document.getElementById("chatMessages");
-  box.innerHTML += `<div style="background:rgba(196,30,58,.16);padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:13px;text-align:left">${txt}</div>`;
-  inp.value = "";
-  showToast("پیام ارسال شد");
-}
-function buyToken(a) {
-  if (isOwner) { showToast("مالک نیازی به خرید ندارد"); return; }
-  tokens += a;
-  updateUI();
-  showToast(a + " توکن اضافه شد");
-}
-function giftToken() {
-  if (!isOwner) { showToast("فقط مالک"); return; }
-  const u = document.getElementById("giftUser").value || "کاربر";
-  const a = document.getElementById("giftAmount").value || 100;
-  document.getElementById("giftResult").textContent = "✅ " + a + " توکن به «" + u + "» هدیه شد";
-  document.getElementById("giftResult").classList.remove("hidden");
-  showToast("ارسال شد");
-}
-renderOwnerRegistrationCount();
-if (localStorage.getItem("hh_dark") === "1") document.body.classList.add("dark");
-</script>
-</body>
-</html>
+  const cost = isOwner ? 0 : 1;
+
+  if (!isOwner && token
