@@ -35,6 +35,8 @@ header{background:var(--card);padding:12px 14px;display:flex;align-items:center;
 .profile{background:var(--card);border-radius:14px;padding:12px;border:1px solid var(--border);margin-bottom:11px;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
 .avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#ffe0e5,#ffc2cc);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;position:relative}
 .verified{position:absolute;bottom:-2px;left:-2px;background:#1da1f2;color:#fff;font-size:10px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.badge-gold{background:#f5a623}
+.badge-purple{background:#7b1fa2}
 .react-bar{display:flex;gap:8px;margin-top:6px;font-size:18px}
 .react-bar span{cursor:pointer;opacity:.75}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 14px;z-index:40;max-width:440px;margin:0 auto}
@@ -46,10 +48,6 @@ textarea{min-height:70px;resize:vertical}
 .success{background:#d4edda;color:#155724;padding:11px 13px;border-radius:11px;font-size:12px;margin:10px 0}
 .badge{display:inline-block;background:#ffeef0;color:var(--red);font-size:11px;padding:3px 10px;border-radius:999px}
 .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:12px 22px;border-radius:11px;font-size:13px;z-index:100;display:none}
-.tier{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600}
-.tier-normal{background:#eee;color:#555}
-.tier-gold{background:#fff3cd;color:#856404}
-.tier-diamond{background:#f3e5f5;color:#6a1b9a}
 .info-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--border);font-size:13px}
 .label{opacity:.7}
 .consult-box{background:linear-gradient(135deg,#fff0f0,#ffe8e8);border:1px solid #ffcdd2;border-radius:12px;padding:12px;margin-top:12px;font-size:12px}
@@ -71,7 +69,7 @@ textarea{min-height:70px;resize:vertical}
     <div class="stat-item"><div class="stat-num">۱۰,۰۰۰+</div>عضو</div>
     <div class="stat-item"><div class="stars">★★★★★</div>پرطرفدار</div>
   </div>
-  <button class="btn btn-primary" style="width:100%;max-width:300px;padding:13px;margin-bottom:8px" onclick="login(true)">ورود مالک (دسترسی کامل و رایگان)</button>
+  <button class="btn btn-primary" style="width:100%;max-width:300px;padding:13px;margin-bottom:8px" onclick="login(true)">ورود مالک (دسترسی کامل)</button>
   <button class="btn btn-outline" style="width:100%;max-width:300px;padding:13px;margin-bottom:8px" onclick="login(false)">ورود آزمایشی کاربر</button>
   <button class="btn btn-outline" style="width:100%;max-width:300px;padding:13px;margin-bottom:8px" onclick="go('register')">ثبت‌نام رایگان</button>
   <div style="margin-top:10px;font-size:12px">
@@ -87,8 +85,35 @@ textarea{min-height:70px;resize:vertical}
 <header><div class="brand">ثبت‌نام</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
 <div class="card">
   <input id="regName" placeholder="نام نمایشی *">
-  <input id="regPhone" placeholder="شماره موبایل (فقط برای شما و مدیر) *">
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+    <select id="regCountryCode" style="width:120px">
+      <option value="+98">🇮🇷 +98</option>
+      <option value="+1">🇺🇸 +1</option>
+      <option value="+44">🇬🇧 +44</option>
+      <option value="+49">🇩🇪 +49</option>
+      <option value="+33">🇫🇷 +33</option>
+      <option value="+90">🇹🇷 +90</option>
+      <option value="+971">🇦🇪 +971</option>
+      <option value="+966">🇸🇦 +966</option>
+      <option value="+964">🇮🇶 +964</option>
+      <option value="+93">🇦🇫 +93</option>
+      <option value="+7">🇷🇺 +7</option>
+      <option value="+91">🇮🇳 +91</option>
+      <option value="+86">🇨🇳 +86</option>
+      <option value="+61">🇦🇺 +61</option>
+      <option value="+1">🇨🇦 +1</option>
+    </select>
+    <input id="regPhone" placeholder="شماره موبایل *" style="flex:1">
+  </div>
+  <input id="regEmail" type="email" placeholder="ایمیل (اختیاری)">
   <input id="regAge" type="number" placeholder="سن *">
+  <select id="regCountry">
+    <option value="">کشور</option>
+    <option>ایران</option><option>ترکیه</option><option>آلمان</option><option>کانادا</option>
+    <option>آمریکا</option><option>انگلستان</option><option>امارات</option><option>سایر</option>
+  </select>
+  <input id="regProvince" placeholder="استان / ایالت">
+  <input id="regCity" placeholder="شهر یا روستا">
   <select id="regEducation">
     <option value="">تحصیلات</option>
     <option>زیر دیپلم</option><option>دیپلم</option><option>کاردانی</option>
@@ -98,7 +123,7 @@ textarea{min-height:70px;resize:vertical}
     <option value="">شغل</option>
     <option>مهندس</option><option>پزشک</option><option>معلم</option><option>کارمند</option>
     <option>خانه‌دار</option><option>کارآفرین</option><option>خیاط</option>
-    <option>آرایشگر / پیرایشگر</option><option>آزاد</option><option>دانشجو</option>
+    <option>آرایشگر</option><option>آزاد</option><option>دانشجو</option>
     <option value="other">سایر</option>
   </select>
   <input id="regJobOther" class="hidden" placeholder="توضیح شغل (اجباری)">
@@ -116,8 +141,8 @@ textarea{min-height:70px;resize:vertical}
     <option value="friendship">دوستیابی</option>
     <option value="both">هر دو</option>
   </select>
-  <textarea id="regBio" placeholder="بیوگرافی و روحیات..."></textarea>
-  <button class="btn btn-primary" style="width:100%" onclick="doRegister()">ثبت‌نام و ارسال کد تأیید</button>
+  <textarea id="regBio" placeholder="بیوگرافی..."></textarea>
+  <button class="btn btn-primary" style="width:100%" onclick="doRegister()">ثبت‌نام</button>
 </div>
 </div>
 
@@ -133,7 +158,7 @@ textarea{min-height:70px;resize:vertical}
 <div class="balance">
   <div class="label">موجودی توکن «دل»</div>
   <div class="amount" id="balanceText">—</div>
-  <div id="ownerBadge" class="owner-tag hidden">مالک • همه چیز رایگان</div>
+  <div id="ownerBadge" class="owner-tag hidden">مالک • دسترسی کامل</div>
 </div>
 <div class="grid">
   <div class="menu" onclick="go('discover')">پیشنهادات</div>
@@ -141,7 +166,7 @@ textarea{min-height:70px;resize:vertical}
   <div class="menu" onclick="go('chat')">چت</div>
   <div class="menu" onclick="go('wallet')">کیف پول</div>
   <div class="menu" onclick="go('profile')">پروفایل من</div>
-  <div class="menu" onclick="go('admin')" id="adminBtn">مدیریت مالک</div>
+  <div class="menu" onclick="go('admin')" id="adminBtn">مدیریت</div>
 </div>
 </div><!-- DISCOVER -->
 <div id="screen-discover" class="screen">
@@ -159,23 +184,16 @@ textarea{min-height:70px;resize:vertical}
 <!-- MATCHES -->
 <div id="screen-matches" class="screen">
 <header><div class="brand">Matchها</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-<div class="profile"><div class="avatar">👩</div><div><strong>سارا</strong><br><span style="font-size:12px">آخرین پیام: سلام 👋</span></div></div>
-<div class="profile"><div class="avatar">👨</div><div><strong>علی</strong><br><span style="font-size:12px">Match جدید</span></div></div>
+<div class="profile"><div class="avatar">👩</div><div><strong>سارا</strong><br><span style="font-size:12px">آخرین پیام: سلام</span></div></div>
 </div>
 
 <!-- CHAT -->
 <div id="screen-chat" class="screen">
 <header><div class="brand">چت</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-<div id="chatLock" class="alert">
-  چت با کاربران عادی نیاز به توکن دارد.<br>
-  چت با مالک / مشاور کاملاً رایگان است.
-  <br><br>
-  <button class="btn btn-primary btn-sm" onclick="go('wallet')">خرید توکن</button>
-</div>
+<div id="chatLock" class="alert">چت با کاربران عادی نیاز به توکن دارد. چت با مالک رایگان است.<br><br><button class="btn btn-primary btn-sm" onclick="go('wallet')">خرید توکن</button></div>
 <div id="chatOpen" class="hidden">
   <div class="card">
     <div style="background:#f5f5f5;padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:13px">سلام 👋</div>
-    <div style="background:#ffe0e5;padding:8px 12px;border-radius:10px;font-size:13px">سلام، ممنون 🌹</div>
   </div>
   <input placeholder="پیام...">
   <button class="btn btn-primary" style="width:100%" onclick="showToast('پیام ارسال شد')">ارسال</button>
@@ -184,20 +202,11 @@ textarea{min-height:70px;resize:vertical}
 
 <!-- WALLET -->
 <div id="screen-wallet" class="screen">
-<header><div class="brand">کیف پول و سطوح</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+<header><div class="brand">کیف پول</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
 <div class="balance"><div class="label">موجودی توکن «دل»</div><div class="amount" id="walletBal">—</div></div>
 <div class="card">
-  <h3>سطوح</h3>
-  <div style="font-size:12px">
-    <div style="margin-bottom:5px"><span class="tier tier-normal">عادی</span> رایگان</div>
-    <div style="margin-bottom:5px"><span class="tier tier-gold">طلایی</span> چت + عکس</div>
-    <div><span class="tier tier-diamond">الماس</span> ویژه</div>
-  </div>
-  <p class="cost-tag">عکس خصوصی: ۳ توکن | چت با کاربر عادی: ۵ توکن</p>
-  <p style="font-size:11px;margin-top:6px">چت و خرید از مالک برای همه رایگان است</p>
-</div>
-<div class="card">
   <h3>خرید توکن</h3>
+  <p style="font-size:12px;margin-bottom:8px">نرخ تقریبی: هر ۵۰ توکن ≈ ۱ دلار ≈ ۲۵۰ هزار تومان</p>
   <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(50)">۵۰ دل</button>
   <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(100)">۱۰۰ دل</button>
   <button class="btn btn-outline" style="width:100%" onclick="buyToken(500)">۵۰۰ دل</button>
@@ -205,23 +214,17 @@ textarea{min-height:70px;resize:vertical}
 </div><!-- ADMIN -->
 <div id="screen-admin" class="screen">
 <header><div class="brand">پنل مالک</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-<div class="success">شما مالک هستید • همه چیز رایگان و نامحدود</div>
+<div class="success">شما مالک هستید • تیک آبی + طلایی + بنفش</div>
 <div class="card">
   <h3>ارسال توکن هدیه</h3>
-  <input id="giftUser" placeholder="نام کاربر">
+  <input id="giftUser" placeholder="نام یا شناسه کاربر">
   <input id="giftAmount" type="number" value="100">
-  <button class="btn btn-primary" style="width:100%" onclick="giftToken()">ارسال</button>
+  <button class="btn btn-primary" style="width:100%" onclick="giftToken()">ارسال توکن</button>
   <div id="giftResult" class="hidden success" style="margin-top:10px"></div>
 </div>
 <div class="card">
-  <h3>گزارش کاربران مشکوک</h3>
-  <p style="font-size:12px">شناسه‌های مشکوک به شما گزارش می‌شوند.</p>
-  <div id="suspiciousList" class="alert" style="margin-top:8px">موردی ثبت نشده</div>
-</div>
-<div class="card">
-  <h3>۲FA (شبیه‌سازی)</h3>
-  <button class="btn btn-outline" style="width:100%" onclick="toggle2FA()">فعال / غیرفعال</button>
-  <div id="twoFAStatus" class="alert" style="margin-top:8px;display:none">۲FA فعال است</div>
+  <h3>تأیید کاربران (تیک آبی)</h3>
+  <p style="font-size:12px">فقط بعد از تأیید شما تیک آبی نمایش داده می‌شود.</p>
 </div>
 </div>
 
@@ -229,27 +232,32 @@ textarea{min-height:70px;resize:vertical}
 <div id="screen-profile" class="screen">
 <header><div class="brand">پروفایل من</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
 <div class="card" style="text-align:center">
-  <div class="avatar" style="width:80px;height:80px;font-size:36px;margin:0 auto 8px;position:relative">👤<div class="verified">✓</div></div>
+  <div class="avatar" style="width:84px;height:84px;font-size:40px;margin:0 auto 8px;position:relative">
+    👤
+    <div class="verified">✓</div>
+  </div>
   <div id="myName" style="font-weight:700">کاربر</div>
   <div id="myGoal" style="font-size:12px;opacity:.7;margin-top:4px"></div>
+  <div id="ownerBadges" class="hidden" style="margin-top:8px">
+    <span class="verified" style="position:static;display:inline-flex;margin:0 3px">✓</span>
+    <span class="verified badge-gold" style="position:static;display:inline-flex;margin:0 3px">★</span>
+    <span class="verified badge-purple" style="position:static;display:inline-flex;margin:0 3px">◆</span>
+  </div>
 </div>
 </div>
 
-<!-- ABOUT + RULES + PRIVACY -->
+<!-- ABOUT / RULES / PRIVACY -->
 <div id="screen-about" class="screen">
 <header><div class="brand">درباره ما</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
-<div class="card"><h3>همراه همدل</h3><p>پلتفرم همسریابی و دوستیابی امن بین‌المللی</p><div style="text-align:center;margin-top:10px"><div class="stars">★★★★★</div></div></div>
+<div class="card"><h3>همراه همدل</h3><p>پلتفرم همسریابی و دوستیابی امن بین‌المللی</p></div>
 </div>
 <div id="screen-rules" class="screen">
 <header><div class="brand">قوانین</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
-<div class="card"><h3>قوانین</h3><ul style="padding-right:18px;font-size:13px"><li>حداقل ۱۸ سال</li><li>شماره و آدرس فقط برای خود کاربر و مدیر</li><li>چت با مالک رایگان است</li></ul></div>
+<div class="card"><h3>قوانین</h3><ul style="padding-right:18px;font-size:13px"><li>حداقل ۱۸ سال</li><li>تیک آبی فقط بعد از تأیید مدیر</li><li>شماره و آدرس فقط برای خود کاربر و مدیر</li></ul></div>
 </div>
 <div id="screen-privacy" class="screen">
 <header><div class="brand">حریم خصوصی</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
-<div class="card">
-  <h3>حریم خصوصی</h3>
-  <p style="font-size:13px">شماره موبایل و آدرس فقط برای خودتان و مدیر قابل مشاهده است. در نسخه واقعی از Argon2 برای هش رمز و AES-256 استفاده می‌شود. حقوق GDPR (مشاهده، اصلاح، حذف داده) رعایت می‌شود.</p>
-</div>
+<div class="card"><h3>حریم خصوصی</h3><p style="font-size:13px">شماره موبایل و آدرس فقط برای شما و مدیر قابل مشاهده است.</p></div>
 </div>
 
 <div class="bottom-nav hidden" id="bottomNav">
@@ -261,14 +269,14 @@ textarea{min-height:70px;resize:vertical}
 
 <script>
 const fakeUsers = [
-  {name:"سارا محمدی",age:28,city:"تهران",job:"مهندس",emoji:"👩",bio:"آرام و خانواده‌دوست",verified:true,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"علی رضایی",age:32,city:"اصفهان",job:"پزشک",emoji:"👨",bio:"دقیق و آرام",verified:true,goal:"ازدواج",marital:"مجرد",children:"خیر"},
+  {name:"سارا محمدی",age:28,city:"تهران",job:"مهندس",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
+  {name:"علی رضایی",age:32,city:"اصفهان",job:"پزشک",emoji:"👨",bio:"دقیق",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
   {name:"مینا احمدی",age:26,city:"مشهد",job:"طراح",emoji:"👩",bio:"خلاق",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
-  {name:"حسین کریمی",age:30,city:"شیراز",job:"معمار",emoji:"👨",bio:"مسئولیت‌پذیر",verified:true,goal:"ازدواج",marital:"مطلق",children:"۱ فرزند"},
+  {name:"حسین کریمی",age:30,city:"شیراز",job:"معمار",emoji:"👨",bio:"مسئولیت‌پذیر",verified:false,goal:"ازدواج",marital:"مطلق",children:"۱ فرزند"},
   {name:"نرگس حسینی",age:27,city:"کرج",job:"معلم",emoji:"👩",bio:"صبور",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"زهرا موسوی",age:29,city:"اهواز",job:"پرستار",emoji:"👩",bio:"دلسوز",verified:true,goal:"ازدواج",marital:"مجرد",children:"خیر"},
+  {name:"زهرا موسوی",age:29,city:"اهواز",job:"پرستار",emoji:"👩",bio:"دلسوز",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
   {name:"فاطمه نوری",age:25,city:"رشت",job:"خانه‌دار",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"امیر حسینی",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨",bio:"هدف‌مند",verified:true,goal:"ازدواج",marital:"مطلق",children:"۲ فرزند"}
+  {name:"امیر حسینی",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨",bio:"هدف‌مند",verified:false,goal:"ازدواج",marital:"مطلق",children:"۲ فرزند"}
 ];
 let isOwner=false,tokens=0,currentUser=null,userGoal="";
 
@@ -282,10 +290,11 @@ function login(owner){
   localStorage.setItem("hh_owner",owner?"1":"0");
   document.getElementById("myName").textContent=currentUser;
   document.getElementById("myGoal").textContent=userGoal;
+  document.getElementById("ownerBadges").classList.toggle("hidden",!owner);
   updateUI();go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display=owner?"block":"none";
-  showToast(owner?"ورود مالک — همه چیز رایگان":"ورود موفق");
+  showToast(owner?"ورود مالک":"ورود موفق");
 }
 function doRegister(){
   const name=document.getElementById("regName").value.trim();
@@ -297,15 +306,16 @@ function doRegister(){
   isOwner=false;tokens=0;
   document.getElementById("myName").textContent=name;
   document.getElementById("myGoal").textContent=userGoal;
+  document.getElementById("ownerBadges").classList.add("hidden");
   localStorage.setItem("hh_owner","0");
   updateUI();go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display="none";
-  showToast("ثبت‌نام موفق • " + name);
+  showToast("ثبت‌نام موفق");
 }
-function logout(){localStorage.removeItem("hh_owner");isOwner=false;tokens=0;document.getElementById("bottomNav").classList.add("hidden");go("landing");showToast("خروج")}
+function logout(){localStorage.removeItem("hh_owner");isOwner=false;tokens=0;document.getElementById("bottomNav").classList.add("hidden");go("landing")}
 function updateUI(){
-  const text=isOwner?"∞ نامحدود و رایگان":tokens+" دل";
+  const text=isOwner?"∞ نامحدود":tokens+" دل";
   document.getElementById("balanceText").textContent=text;
   document.getElementById("walletBal").textContent=text;
   document.getElementById("ownerBadge").classList.toggle("hidden",!isOwner);
@@ -325,8 +335,7 @@ function renderProfiles(){
       <div class="avatar">${u.emoji}${u.verified?'<div class="verified">✓</div>':''}</div>
       <div style="flex:1">
         <strong>${u.name} • ${u.age}</strong><br>
-        <span style="font-size:12px;opacity:.8">${u.city} • ${u.job}</span><br>
-        <span style="font-size:11px;color:#999">${u.marital} • ${u.children}</span>
+        <span style="font-size:12px;opacity:.8">${u.city} • ${u.job}</span>
         <div class="react-bar" onclick="event.stopPropagation()">
           <span onclick="showToast('لایک')">👍</span>
           <span onclick="showToast('قلب')">❤️</span>
@@ -341,7 +350,9 @@ function showProfile(i){
   const canPrivate=isOwner||tokens>=3;
   document.getElementById("viewProfileContent").innerHTML=`
     <div class="card" style="text-align:center">
-      <div class="avatar photo-protect" style="width:84px;height:84px;font-size:40px;margin:0 auto 10px;position:relative">${u.emoji}${u.verified?'<div class="verified">✓</div>':''}</div>
+      <div class="avatar photo-protect" style="width:84px;height:84px;font-size:40px;margin:0 auto 10px;position:relative">
+        ${u.emoji}${u.verified?'<div class="verified">✓</div>':''}
+      </div>
       <h3>${u.name} • ${u.age}</h3>
       <div style="font-size:12px;opacity:.8">${u.city} • ${u.job}</div>
     </div>
@@ -350,21 +361,26 @@ function showProfile(i){
       <div class="info-row"><span class="label">فرزند</span><span>${u.children}</span></div>
     </div>
     <div class="card"><h3>بیوگرافی</h3><p>${u.bio}</p></div>
-    <div class="card"><h3>عکس خصوصی (۳ توکن)</h3>
+    <div class="card"><h3>عکس خصوصی</h3>
       <div class="alert" style="${canPrivate?'display:none':''}">نیاز به توکن</div>
       <div class="photo-protect" style="${canPrivate?'':'display:none'};text-align:center;padding:16px;font-size:30px">📷 📷 📷</div>
     </div>
-    <div class="consult-box">اگر این فرد را پسندیدید با <b>مدیر</b> هماهنگ کنید.</div>
+    <div class="consult-box">اگر این فرد را پسندیدید با مدیر هماهنگ کنید.</div>
     <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="tryChat()">شروع چت</button>
+    ${isOwner?`<button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="giftFromProfile('${u.name}')">ارسال توکن به این کاربر</button>`:''}
     <button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="requestConsult('${u.name}')">درخواست مشاوره</button>
   `;
   go("viewprofile");
+}
+function giftFromProfile(name){
+  if(!isOwner)return;
+  const amount=prompt("مقدار توکن برای ارسال به "+name+":","100");
+  if(amount)showToast(amount+" توکن به «"+name+"» ارسال شد");
 }
 function requestConsult(n){showToast("درخواست مشاوره برای «"+n+"» ثبت شد")}
 function tryChat(){if(isOwner||tokens>=5)go("chat");else{showToast("حداقل ۵ توکن نیاز است");go("wallet")}}
 function buyToken(a){if(isOwner){showToast("مالک نیازی به خرید ندارد");return}tokens+=a;updateUI();showToast(a+" توکن اضافه شد")}
 function giftToken(){if(!isOwner){showToast("فقط مالک");return}const u=document.getElementById("giftUser").value||"کاربر";const a=document.getElementById("giftAmount").value||100;document.getElementById("giftResult").textContent="✅ "+a+" توکن به «"+u+"» هدیه شد";document.getElementById("giftResult").classList.remove("hidden");showToast("ارسال شد")}
-function toggle2FA(){const e=document.getElementById("twoFAStatus");e.style.display=e.style.display==="none"?"block":"none";showToast(e.style.display==="none"?"۲FA خاموش":"۲FA روشن")}
 if(localStorage.getItem("hh_owner")==="1")login(true);
 if(localStorage.getItem("hh_dark")==="1")document.body.classList.add("dark");
 </script>
