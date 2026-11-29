@@ -4,52 +4,134 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <meta name="theme-color" content="#c41e3a"/>
-<title>همراه همدل | پلتفرم همسریابی و دوستیابی امن بین‌المللی</title>
+<title>همراه همدل | پلتفرم همسریابی/دوستیابی امن بین‌المللی</title>
 <style>
-:root{--red:#c41e3a;--red2:#9b1b30;--bg:#fff5f5;--text:#2c1a1a;--card:#fff;--border:#f0dede;--gold:#f5a623}
-body.dark{--bg:#1a1214;--text:#f5eaea;--card:#2a1f22;--border:#3d2c30}
+:root{
+  --red:#c41e3a;
+  --red2:#8e1428;
+  --rose:#ff5e7e;
+  --bg:#fff5f6;
+  --text:#29171a;
+  --card:#ffffff;
+  --border:#f2d8dd;
+  --gold:#f5a623;
+  --shadow:0 10px 28px rgba(196,30,58,.08)
+}
+body.dark{
+  --bg:#160f11;
+  --text:#f8ecee;
+  --card:#24191d;
+  --border:#3b282e;
+  --shadow:0 10px 28px rgba(0,0,0,.35)
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;padding-bottom:82px;transition:.25s;-webkit-user-select:none;user-select:none}
+body{
+  font-family:Tahoma,system-ui,sans-serif;
+  background:radial-gradient(circle at top right,rgba(196,30,58,.09),transparent 45%),var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  min-height:100vh;
+  padding-bottom:92px;
+  transition:.25s;
+  -webkit-user-select:none;
+  user-select:none
+}
 .photo-protect{-webkit-user-drag:none;pointer-events:none}
-header{background:var(--card);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;border-radius:12px;margin-bottom:12px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--red)}
-.logo{height:28px;width:auto;max-width:150px;object-fit:contain}
-.btn{border:none;border-radius:999px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer}
-.btn-primary{background:var(--red);color:#fff}
+header{
+  background:var(--card);
+  padding:12px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:50;
+  border-radius:16px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow)
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;color:var(--red)}
+.logo-header{height:42px;width:auto;max-width:170px;object-fit:contain;border-radius:10px}
+.logo-showcase{
+  width:100%;
+  max-height:240px;
+  object-fit:contain;
+  display:block;
+  margin:0 auto;
+  border-radius:14px;
+  background:#fff;
+  padding:8px
+}
+.btn{border:none;border-radius:999px;padding:11px 18px;font-weight:600;font-size:13px;cursor:pointer;transition:.2s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 6px 16px rgba(196,30,58,.24)}
 .btn-outline{background:transparent;border:2px solid var(--red);color:var(--red)}
 .btn-sm{padding:6px 12px;font-size:12px}
 .hidden{display:none!important}
 .screen{display:none;max-width:440px;margin:0 auto;padding:12px 14px}
-.screen.active{display:block}
-input,select,textarea{width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-family:inherit;font-size:13px}
-textarea{min-height:76px;resize:vertical}
-.hero-stats{display:flex;justify-content:center;gap:16px;margin:12px 0 16px;flex-wrap:wrap}
+.screen.active{display:block;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.field-label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;opacity:.9}
+input,select,textarea{
+  width:100%;
+  padding:11px 12px;
+  margin-bottom:11px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--card);
+  color:var(--text);
+  font-family:inherit;
+  font-size:13px
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
+textarea{min-height:80px;resize:vertical}
+.hero-banner{
+  background:linear-gradient(145deg,rgba(196,30,58,.12),rgba(245,166,35,.1));
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:14px;
+  margin-bottom:14px;
+  text-align:center
+}
+.promo-copy{font-size:12.5px;line-height:1.75;opacity:.92;margin-top:6px}
+.hero-stats{display:flex;justify-content:center;gap:20px;margin:14px 0 16px;flex-wrap:wrap}
 .stat-item{text-align:center;font-size:12px}
-.stat-num{font-size:17px;font-weight:700;color:var(--red)}
+.stat-num{font-size:18px;font-weight:700;color:var(--red)}
 .stars{color:var(--gold);font-size:15px}
-.balance{background:linear-gradient(135deg,#c41e3a,#8b1528);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
-.balance .label{font-size:12px;opacity:.9}
-.balance .amount{font-size:24px;font-weight:700;margin-top:2px}
-.owner-tag{display:inline-block;background:#fff3cd;color:#856404;font-size:11px;padding:3px 8px;border-radius:6px;margin-top:6px}
+.balance{background:linear-gradient(135deg,#c41e3a,#7d1124);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.balance .label{font-size:12px;opacity:.92}
+.balance .amount{font-size:26px;font-weight:700;margin-top:3px}
+.owner-tag{display:inline-block;background:#fff3cd;color:#856404;font-size:11px;padding:3px 9px;border-radius:8px;margin-top:8px;font-weight:700}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.menu{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px 8px;text-align:center;font-size:13px;font-weight:600;cursor:pointer}
-.card{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);margin-bottom:11px;font-size:13px}
-.card h3{color:var(--red);font-size:14px;margin-bottom:6px}
-.profile{background:var(--card);border-radius:14px;padding:12px;border:1px solid var(--border);margin-bottom:11px;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
-.avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#ffe0e5,#ffc2cc);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;position:relative}
+.menu{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 10px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+.menu:hover{border-color:var(--red)}
+.card{background:var(--card);border-radius:16px;padding:15px;border:1px solid var(--border);margin-bottom:12px;font-size:13px;box-shadow:var(--shadow)}
+.card h3{color:var(--red);font-size:14px;margin-bottom:8px}
+.welcome-box{
+  background:linear-gradient(135deg,rgba(46,125,50,.14),rgba(196,30,58,.12));
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:12px;
+  font-size:12.5px
+}
+.profile{background:var(--card);border-radius:16px;padding:12px;border:1px solid var(--border);margin-bottom:11px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;box-shadow:var(--shadow)}
+.avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#ffe0e6,#ffc2ce);color:#5c1120;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;position:relative}
 .verified{position:absolute;bottom:-2px;left:-2px;background:#1da1f2;color:#fff;font-size:10px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .badge-gold{background:#f5a623}
 .badge-purple{background:#7b1fa2}
-.react-bar{display:flex;gap:8px;margin-top:6px;font-size:18px}
-.react-bar span{cursor:pointer;opacity:.75}
-.info-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border)}
+.react-bar{display:flex;gap:10px;margin-top:7px;font-size:18px}
+.react-bar span{cursor:pointer;opacity:.8}
+.info-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border)}
 .info-row:last-child{border-bottom:none}
-.alert{background:#fff3cd;color:#856404;padding:12px;border-radius:10px;font-size:12px;text-align:center}
-.success{background:#e8f5e9;color:#2e7d32;padding:10px;border-radius:10px;font-size:12px}
-.consult-box{background:rgba(196,30,58,.08);border:1px solid var(--border);padding:10px 12px;border-radius:10px;font-size:12px;margin-top:8px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px;z-index:60}
-.nav-item{display:flex;flex-direction:column;align-items:center;font-size:11px;cursor:pointer;gap:2px}
-#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;z-index:100;display:none}
+.alert{background:#fff3cd;color:#856404;padding:12px;border-radius:12px;font-size:12px;text-align:center}
+.success{background:#e8f5e9;color:#2e7d32;padding:10px 12px;border-radius:12px;font-size:12px}
+.consult-box{background:rgba(196,30,58,.08);border:1px solid var(--border);padding:11px 12px;border-radius:12px;font-size:12px;margin-top:8px}
+.footer-logo-card{text-align:center;margin-top:16px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px;z-index:60;box-shadow:0 -4px 18px rgba(0,0,0,.06)}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;cursor:pointer;gap:2px}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:999px;font-size:12px;z-index:100;display:none;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
@@ -59,144 +141,177 @@ textarea{min-height:76px;resize:vertical}
 <!-- LANDING -->
 <div id="screen-landing" class="screen active">
   <header>
-    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> همراه همدل</div>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> همراه همدل</div>
     <button class="btn btn-sm btn-outline" onclick="toggleDark()">🌙</button>
   </header>
+
   <div class="card" style="text-align:center">
-    <h3>پلتفرم همسریابی و دوستیابی امن بین‌المللی</h3>
-    <p style="font-size:12px;opacity:.85;margin-top:4px">ارتباط محترمانه، هدفمند و امن</p>
+    <div class="hero-banner">
+      <h3>همراه همدل | پلتفرم همسریابی/دوستیابی امن بین‌المللی</h3>
+      <p class="promo-copy">
+        جایی که دل‌های هم‌مسیر، صادق و باهدف به هم می‌رسند. در فضای امن، محترمانه و صمیمی «همراه همدل»، هم‌صحبتی قابل اعتماد یا شریک زندگیِ هم‌فکر خود را در سراسر جهان پیدا کنید و با ثبت‌نام همین حالا <strong>۱۰ توکن «دل» هدیه</strong> بگیرید.
+      </p>
+    </div>
     <div class="hero-stats">
       <div class="stat-item"><div class="stat-num">+۱۰,۰۰۰</div><div>عضو فعال</div></div>
       <div class="stat-item"><div class="stars">★★★★★</div><div>رضایت کاربران</div></div>
     </div>
-    <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="go('register')">ساخت حساب کاربری</button>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:9px" onclick="go('register')">ساخت حساب کاربری و دریافت ۱۰ توکن هدیه</button>
     <div style="display:flex;gap:8px">
       <button class="btn btn-outline" style="flex:1" onclick="login(false)">ورود آزمایشی</button>
       <button class="btn btn-outline" style="flex:1" onclick="login(true)">ورود مالک</button>
     </div>
   </div>
+
   <div class="grid">
-    <div class="menu" onclick="go('about')">درباره ما</div>
+    <div class="menu" onclick="go('about')">معرفی و درباره ما</div>
     <div class="menu" onclick="go('rules')">قوانین</div>
     <div class="menu" onclick="go('privacy')">حریم خصوصی</div>
     <div class="menu" onclick="go('register')">ثبت‌نام سریع</div>
+  </div>
+
+  <div class="card footer-logo-card">
+    <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px">نشان رسمی همراه همدل</div>
+    <img src="logo.png" alt="لوگوی کامل همراه همدل" class="logo-showcase photo-protect">
   </div>
 </div>
 
 <!-- REGISTER -->
 <div id="screen-register" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> ثبت‌نام</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> ثبت‌نام</div>
+    <button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button>
+  </header>
   <div class="card">
+    <div class="success" style="margin-bottom:12px;text-align:center">
+      🎁 با تکمیل ثبت‌نام، پیام خوش‌آمدگویی و <strong>۱۰ توکن «دل» هدیه</strong> به حساب شما اضافه می‌شود.
+    </div>
+
+    <label class="field-label" for="regName">نام نمایشی *</label>
     <input id="regName" placeholder="نام نمایشی *">
+
+    <label class="field-label" for="regGender">جنسیت *</label>
+    <select id="regGender">
+      <option value="">انتخاب جنسیت *</option>
+      <option value="زن">زن</option>
+      <option value="مرد">مرد</option>
+    </select>
+
+    <label class="field-label" for="regPhone">شماره موبایل *</label>
     <div style="display:flex;gap:8px">
-      <select id="regCountryCode" style="width:140px">
-        <option value="+98">🇮🇷 +98 ایران</option>
-        <option value="+966">🇸🇦 +966 عربستان</option>
+      <select id="regCountryCode" style="width:155px">
+        <option value="+93">🇦🇫 +93 افغانستان</option>
         <option value="+971">🇦🇪 +971 امارات</option>
-        <option value="+974">🇶🇦 +974 قطر</option>
-        <option value="+965">🇰🇼 +965 کویت</option>
-        <option value="+968">🇴🇲 +968 عمان</option>
-        <option value="+973">🇧🇭 +973 بحرین</option>
-        <option value="+964">🇮🇶 +964 عراق</option>
-        <option value="+962">🇯🇴 +962 اردن</option>
-        <option value="+961">🇱🇧 +961 لبنان</option>
-        <option value="+963">🇸🇾 +963 سوریه</option>
-        <option value="+20">🇪🇬 +20 مصر</option>
-        <option value="+212">🇲🇦 +212 مراکش</option>
+        <option value="+44">🇬🇧 +44 انگلیس</option>
         <option value="+213">🇩🇿 +213 الجزایر</option>
-        <option value="+216">🇹🇳 +216 تونس</option>
-        <option value="+218">🇱🇾 +218 لیبی</option>
-        <option value="+7">🇷🇺 +7 روسیه</option>
-        <option value="+380">🇺🇦 +380 اوکراین</option>
-        <option value="+48">🇵🇱 +48 لهستان</option>
-        <option value="+358">🇫🇮 +358 فنلاند</option>
-        <option value="+81">🇯🇵 +81 ژاپن</option>
-        <option value="+86">🇨🇳 +86 چین</option>
-        <option value="+850">🇰🇵 +850 کره شمالی</option>
-        <option value="+82">🇰🇷 +82 کره جنوبی</option>
-        <option value="+886">🇹🇼 +886 تایوان</option>
+        <option value="+1">🇺🇸 +1 آمریکا</option>
         <option value="+998">🇺🇿 +998 ازبکستان</option>
-        <option value="+992">🇹🇯 +992 تاجیکستان</option>
-        <option value="+995">🇬🇪 +995 گرجستان</option>
-        <option value="+39">🇮🇹 +39 ایتالیا</option>
         <option value="+34">🇪🇸 +34 اسپانیا</option>
+        <option value="+61">🇦🇺 +61 استرالیا</option>
+        <option value="+39">🇮🇹 +39 ایتالیا</option>
+        <option value="+98" selected>🇮🇷 +98 ایران</option>
+        <option value="+962">🇯🇴 +962 اردن</option>
+        <option value="+380">🇺🇦 +380 اوکراین</option>
+        <option value="+973">🇧🇭 +973 بحرین</option>
+        <option value="+55">🇧🇷 +55 برزیل</option>
         <option value="+351">🇵🇹 +351 پرتغال</option>
-        <option value="+370">🇱🇹 +370 لیتوانی</option>
-        <option value="+31">🇳🇱 +31 هلند</option>
-        <option value="+36">🇭🇺 +36 مجارستان</option>
+        <option value="+992">🇹🇯 +992 تاجیکستان</option>
+        <option value="+886">🇹🇼 +886 تایوان</option>
+        <option value="+90">🇹🇷 +90 ترکیه</option>
+        <option value="+216">🇹🇳 +216 تونس</option>
+        <option value="+81">🇯🇵 +81 ژاپن</option>
+        <option value="+7">🇷🇺 +7 روسیه</option>
         <option value="+46">🇸🇪 +46 سوئد</option>
         <option value="+41">🇨🇭 +41 سوئیس</option>
-        <option value="+54">🇦🇷 +54 آرژانتین</option>
-        <option value="+55">🇧🇷 +55 برزیل</option>
-        <option value="+593">🇪🇨 +593 اکوادور</option>
-        <option value="+90">🇹🇷 +90 ترکیه</option>
-        <option value="+93">🇦🇫 +93 افغانستان</option>
-        <option value="+1">🇺🇸 +1 آمریکا</option>
-        <option value="+1">🇨🇦 +1 کانادا</option>
-        <option value="+44">🇬🇧 +44 انگلیس</option>
-        <option value="+49">🇩🇪 +49 آلمان</option>
+        <option value="+963">🇸🇾 +963 سوریه</option>
+        <option value="+964">🇮🇶 +964 عراق</option>
+        <option value="+966">🇸🇦 +966 عربستان</option>
+        <option value="+968">🇴🇲 +968 عمان</option>
         <option value="+33">🇫🇷 +33 فرانسه</option>
+        <option value="+358">🇫🇮 +358 فنلاند</option>
+        <option value="+974">🇶🇦 +974 قطر</option>
+        <option value="+1">🇨🇦 +1 کانادا</option>
+        <option value="+82">🇰🇷 +82 کره جنوبی</option>
+        <option value="+850">🇰🇵 +850 کره شمالی</option>
+        <option value="+965">🇰🇼 +965 کویت</option>
+        <option value="+995">🇬🇪 +995 گرجستان</option>
+        <option value="+961">🇱🇧 +961 لبنان</option>
+        <option value="+48">🇵🇱 +48 لهستان</option>
+        <option value="+218">🇱🇾 +218 لیبی</option>
+        <option value="+370">🇱🇹 +370 لیتوانی</option>
+        <option value="+36">🇭🇺 +36 مجارستان</option>
+        <option value="+212">🇲🇦 +212 مراکش</option>
+        <option value="+20">🇪🇬 +20 مصر</option>
+        <option value="+31">🇳🇱 +31 هلند</option>
         <option value="+91">🇮🇳 +91 هند</option>
-        <option value="+61">🇦🇺 +61 استرالیا</option>
       </select>
       <input id="regPhone" placeholder="شماره موبایل *" style="flex:1">
     </div>
+
+    <label class="field-label" for="regEmail">ایمیل (اختیاری)</label>
     <input id="regEmail" type="email" placeholder="ایمیل (اختیاری)">
+
+    <label class="field-label" for="regAge">سن *</label>
     <input id="regAge" type="number" placeholder="سن *">
+
+    <label class="field-label" for="regCountry">کشور</label>
     <select id="regCountry">
-      <option value="">کشور</option>
-      <option>ایران</option>
-      <option>عربستان سعودی</option>
+      <option value="">انتخاب کشور</option>
+      <option>افغانستان</option>
+      <option>آلمان</option>
       <option>امارات متحده عربی</option>
-      <option>قطر</option>
-      <option>کویت</option>
-      <option>عمان</option>
-      <option>بحرین</option>
-      <option>عراق</option>
-      <option>اردن</option>
-      <option>لبنان</option>
-      <option>سوریه</option>
-      <option>مصر</option>
-      <option>مراکش</option>
+      <option>انگلستان</option>
       <option>الجزایر</option>
-      <option>تونس</option>
-      <option>لیبی</option>
-      <option>روسیه</option>
-      <option>اوکراین</option>
-      <option>لهستان</option>
-      <option>فنلاند</option>
-      <option>ژاپن</option>
-      <option>چین</option>
-      <option>کره شمالی</option>
-      <option>کره جنوبی</option>
-      <option>تایوان</option>
+      <option>آمریکا</option>
       <option>ازبکستان</option>
-      <option>تاجیکستان</option>
-      <option>گرجستان</option>
-      <option>ایتالیا</option>
       <option>اسپانیا</option>
+      <option>استرالیا</option>
+      <option>ایتالیا</option>
+      <option>ایران</option>
+      <option>اردن</option>
+      <option>اوکراین</option>
+      <option>بحرین</option>
+      <option>برزیل</option>
       <option>پرتغال</option>
-      <option>لیتوانی</option>
-      <option>هلند</option>
-      <option>مجارستان</option>
+      <option>تاجیکستان</option>
+      <option>تایوان</option>
+      <option>ترکیه</option>
+      <option>تونس</option>
+      <option>ژاپن</option>
+      <option>روسیه</option>
       <option>سوئد</option>
       <option>سوئیس</option>
-      <option>آرژانتین</option>
-      <option>برزیل</option>
-      <option>اکوادور</option>
-      <option>ترکیه</option>
-      <option>افغانستان</option>
-      <option>آمریکا</option>
-      <option>کانادا</option>
-      <option>انگلستان</option>
-      <option>آلمان</option>
+      <option>سوریه</option>
+      <option>عراق</option>
+      <option>عربستان سعودی</option>
+      <option>عمان</option>
       <option>فرانسه</option>
+      <option>فنلاند</option>
+      <option>قطر</option>
+      <option>کانادا</option>
+      <option>کره جنوبی</option>
+      <option>کره شمالی</option>
+      <option>کویت</option>
+      <option>گرجستان</option>
+      <option>لبنان</option>
+      <option>لهستان</option>
+      <option>لیبی</option>
+      <option>لیتوانی</option>
+      <option>مجارستان</option>
+      <option>مراکش</option>
+      <option>مصر</option>
+      <option>هلند</option>
       <option>هند</option>
-      <option>استرالیا</option>
       <option>سایر</option>
     </select>
+
+    <label class="field-label" for="regProvince">استان / ایالت</label>
     <input id="regProvince" placeholder="استان / ایالت">
+
+    <label class="field-label" for="regCity">شهر یا روستا</label>
     <input id="regCity" placeholder="شهر یا روستا">
+
+    <label class="field-label" for="regEducation">تحصیلات</label>
     <select id="regEducation">
       <option value="">تحصیلات</option>
       <option>زیر دیپلم</option>
@@ -206,8 +321,10 @@ textarea{min-height:76px;resize:vertical}
       <option>کارشناسی ارشد</option>
       <option>دکترا</option>
     </select>
+
+    <label class="field-label" for="regJob">شغل *</label>
     <select id="regJob" onchange="toggleOtherJob()">
-      <option value="">شغل</option>
+      <option value="">انتخاب شغل *</option>
       <option>مهندس</option>
       <option>پزشک</option>
       <option>معلم</option>
@@ -220,13 +337,17 @@ textarea{min-height:76px;resize:vertical}
       <option>دانشجو</option>
       <option value="other">سایر</option>
     </select>
-    <input id="regJobOther" class="hidden" placeholder="توضیح شغل (اجباری)">
+    <input id="regJobOther" class="hidden" placeholder="توضیح شغل *">
+
+    <label class="field-label" for="regMarital">وضعیت تأهل *</label>
     <select id="regMarital">
-      <option value="">وضعیت تأهل</option>
+      <option value="">انتخاب وضعیت تأهل *</option>
       <option>مجرد</option>
       <option>مطلقه / مطلق</option>
       <option>بیوه</option>
     </select>
+
+    <label class="field-label" for="regChildren">فرزند</label>
     <select id="regChildren">
       <option value="">فرزند</option>
       <option>خیر</option>
@@ -234,31 +355,40 @@ textarea{min-height:76px;resize:vertical}
       <option>۲ فرزند</option>
       <option>۳ یا بیشتر</option>
     </select>
+
+    <label class="field-label" for="regGoal">هدف عضویت *</label>
     <select id="regGoal">
       <option value="">هدف عضویت *</option>
       <option value="marriage">ازدواج دائم</option>
       <option value="friendship">دوستیابی</option>
       <option value="both">هر دو</option>
     </select>
-    <textarea id="regBio" placeholder="بیوگرافی..."></textarea>
-    <button class="btn btn-primary" style="width:100%" onclick="doRegister()">ثبت‌نام</button>
+
+    <label class="field-label" for="regBio">بیوگرافی</label>
+    <textarea id="regBio" placeholder="کمی درباره خودتان، روحیات و علایقتان بنویسید..."></textarea>
+
+    <button class="btn btn-primary" style="width:100%" onclick="doRegister()">ثبت‌نام و دریافت ۱۰ توکن</button>
   </div>
 </div>
 
 <!-- HOME -->
 <div id="screen-home" class="screen">
   <header>
-    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> همراه همدل</div>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> همراه همدل</div>
     <div>
       <button class="btn btn-sm btn-outline" onclick="toggleDark()" style="margin-left:6px">🌙</button>
       <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
     </div>
   </header>
+
+  <div id="welcomeBanner" class="welcome-box hidden"></div>
+
   <div class="balance">
     <div class="label">موجودی توکن «دل»</div>
     <div class="amount" id="balanceText">—</div>
     <div id="ownerBadge" class="owner-tag hidden">مالک • دسترسی کامل</div>
   </div>
+
   <div class="grid">
     <div class="menu" onclick="go('discover')">پیشنهادات</div>
     <div class="menu" onclick="go('matches')">Matchها</div>
@@ -267,34 +397,58 @@ textarea{min-height:76px;resize:vertical}
     <div class="menu" onclick="go('profile')">پروفایل من</div>
     <div class="menu" onclick="go('admin')" id="adminBtn">مدیریت</div>
   </div>
+
+  <div class="card footer-logo-card">
+    <img src="logo.png" alt="لوگوی کامل همراه همدل" class="logo-showcase photo-protect">
+  </div>
 </div>
 
 <!-- DISCOVER -->
 <div id="screen-discover" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> پیشنهادات</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-  <div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center">۱۰,۰۰۰+ عضو • ★★★★★</div>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> پیشنهادات</div>
+    <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
+  <div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center;font-weight:700">
+    ۱۰,۰۰۰+ عضو • ★★★★★ • فضای امن همسریابی/دوستیابی
+  </div>
   <div id="profileList"></div>
 </div>
 
 <!-- VIEW PROFILE -->
 <div id="screen-viewprofile" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> پروفایل</div><button class="btn btn-outline btn-sm" onclick="go('discover')">بازگشت</button></header>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> پروفایل</div>
+    <button class="btn btn-outline btn-sm" onclick="go('discover')">بازگشت</button>
+  </header>
   <div id="viewProfileContent"></div>
 </div>
 
 <!-- MATCHES -->
 <div id="screen-matches" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> Matchها</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-  <div class="profile" onclick="go('chat')"><div class="avatar">👩</div><div><strong>سارا</strong><br><span style="font-size:12px">آخرین پیام: سلام</span></div></div>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> Matchها</div>
+    <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
+  <div class="profile" onclick="go('chat')">
+    <div class="avatar">👩🏻‍💼</div>
+    <div><strong>سارا محمدی</strong> • تهران<br><span style="font-size:12px;opacity:.8">آخرین پیام: سلام، خوشحالم آشنا شدیم</span></div>
+  </div>
 </div>
 
 <!-- CHAT -->
 <div id="screen-chat" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> چت</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-  <div id="chatLock" class="alert">چت با کاربران عادی نیاز به توکن دارد. چت با مالک رایگان است.<br><br><button class="btn btn-primary btn-sm" onclick="go('wallet')">خرید توکن</button></div>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> چت</div>
+    <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
+  <div id="chatLock" class="alert">
+    چت با کاربران عادی نیاز به توکن دارد. چت با مالک رایگان است.<br><br>
+    <button class="btn btn-primary btn-sm" onclick="go('wallet')">خرید توکن</button>
+  </div>
   <div id="chatOpen" class="hidden">
     <div class="card" id="chatMessages">
-      <div style="background:rgba(196,30,58,.08);padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:13px">سلام 👋</div>
+      <div style="background:rgba(196,30,58,.08);padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:13px">سلام 👋 به همراه همدل خوش آمدید</div>
     </div>
     <input id="chatInput" placeholder="پیام...">
     <button class="btn btn-primary" style="width:100%" onclick="sendChat()">ارسال</button>
@@ -303,7 +457,10 @@ textarea{min-height:76px;resize:vertical}
 
 <!-- WALLET -->
 <div id="screen-wallet" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> کیف پول</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> کیف پول</div>
+    <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
   <div class="balance"><div class="label">موجودی توکن «دل»</div><div class="amount" id="walletBal">—</div></div>
   <div class="card">
     <h3>خرید توکن</h3>
@@ -316,7 +473,10 @@ textarea{min-height:76px;resize:vertical}
 
 <!-- ADMIN -->
 <div id="screen-admin" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> پنل مالک</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> پنل مالک</div>
+    <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
   <div class="card">
     <h3>شما مالک هستید • تیک آبی + طلایی + بنفش</h3>
     <p style="font-size:12px;margin-bottom:10px">دسترسی کامل و نامحدود</p>
@@ -336,14 +496,18 @@ textarea{min-height:76px;resize:vertical}
 
 <!-- PROFILE -->
 <div id="screen-profile" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> پروفایل من</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> پروفایل من</div>
+    <button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
   <div class="card" style="text-align:center">
     <div class="avatar" style="width:84px;height:84px;font-size:40px;margin:0 auto 8px;position:relative">
       👤
       <div class="verified">✓</div>
     </div>
-    <div id="myName" style="font-weight:700">کاربر</div>
-    <div id="myGoal" style="font-size:12px;opacity:.7;margin-top:4px"></div>
+    <div id="myName" style="font-weight:700;font-size:15px">کاربر</div>
+    <div id="myMeta" style="font-size:12px;opacity:.75;margin-top:4px"></div>
+    <div id="myGoal" style="font-size:12px;color:var(--red);font-weight:700;margin-top:4px"></div>
     <div id="ownerBadges" class="hidden" style="margin-top:8px">
       <span class="verified" style="position:static;display:inline-flex;margin:0 3px">✓</span>
       <span class="verified badge-gold" style="position:static;display:inline-flex;margin:0 3px">★</span>
@@ -354,16 +518,43 @@ textarea{min-height:76px;resize:vertical}
 
 <!-- ABOUT / RULES / PRIVACY -->
 <div id="screen-about" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> درباره ما</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
-  <div class="card"><h3>همراه همدل</h3><p>پلتفرم همسریابی و دوستیابی امن بین‌المللی</p></div>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> درباره ما</div>
+    <button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button>
+  </header>
+  <div class="card">
+    <h3>همراه همدل | پلتفرم همسریابی/دوستیابی امن بین‌المللی</h3>
+    <p class="promo-copy">
+      «همراه همدل» با هدف ایجاد بستری امن، محترمانه و استاندارد برای آشنایی، دوستیابی سالم و همسریابی بین‌المللی شکل گرفته است. ما کنار شما هستیم تا در محیطی شفاف و صمیمی، ارتباطاتی ماندگار و ارزشمند بسازید.
+    </p>
+  </div>
 </div>
+
 <div id="screen-rules" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> قوانین</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
-  <div class="card"><h3>قوانین</h3><ul style="padding-right:18px;font-size:13px"><li>حداقل ۱۸ سال</li><li>تیک آبی فقط بعد از تأیید مدیر</li><li>شماره و آدرس فقط برای خود کاربر و مدیر</li></ul></div>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> قوانین</div>
+    <button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button>
+  </header>
+  <div class="card">
+    <h3>قوانین</h3>
+    <ul style="padding-right:18px;font-size:13px">
+      <li>حداقل سن عضویت ۱۸ سال است</li>
+      <li>تیک آبی فقط بعد از تأیید مدیر نمایش داده می‌شود</li>
+      <li>شماره و آدرس فقط برای خود کاربر و مدیر قابل مشاهده است</li>
+      <li>رعایت احترام متقابل در تمام تعاملات الزامی است</li>
+    </ul>
+  </div>
 </div>
+
 <div id="screen-privacy" class="screen">
-  <header><div class="brand"><img src="logo.png" alt="همراه همدل" class="logo photo-protect"> حریم خصوصی</div><button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button></header>
-  <div class="card"><h3>حریم خصوصی</h3><p style="font-size:13px">شماره موبایل و آدرس فقط برای شما و مدیر قابل مشاهده است.</p></div>
+  <header>
+    <div class="brand"><img src="logo.png" alt="همراه همدل" class="logo-header photo-protect"> حریم خصوصی</div>
+    <button class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button>
+  </header>
+  <div class="card">
+    <h3>حریم خصوصی</h3>
+    <p style="font-size:13px">شماره موبایل، جنسیت و اطلاعات تماس فقط برای شما و مدیریت قابل مشاهده است و حریم خصوصی کاربران در اولویت قرار دارد.</p>
+  </div>
 </div>
 
 <div class="bottom-nav hidden" id="bottomNav">
@@ -375,27 +566,27 @@ textarea{min-height:76px;resize:vertical}
 
 <script>
 const fakeUsers = [
-  {name:"سارا محمدی",age:28,city:"تهران",job:"مهندس نرم‌افزار",emoji:"👩🏻‍💼",avatarUrl:"",bio:"آرام، اهل مطالعه و سفرهای کوتاه",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
-  {name:"آوا کاظمی",age:26,city:"شیراز",job:"طراح گرافیک",emoji:"👩🏻‍🎨",avatarUrl:"",bio:"خلاق، خوش‌برخورد و علاقه‌مند به هنر",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
-  {name:"نگین رستمی",age:30,city:"اصفهان",job:"پزشک عمومی",emoji:"👩🏻‍⚕️",avatarUrl:"",bio:"منظم، مسئولیت‌پذیر و خانواده‌دوست",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
-  {name:"مهسا مرادی",age:27,city:"کرمانشاه",job:"مترجم زبان",emoji:"👩🏻‍🎓",avatarUrl:"",bio:"صادق، اهل گفتگو و طبیعت‌گردی",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
-  {name:"الهام شریفی",age:29,city:"مشهد",job:"معلم",emoji:"👩🏻‍🏫",avatarUrl:"",bio:"صبور، مهربان و پایبند به آرامش",verified:false,goal:"ازدواج دائم",marital:"مطلق",children:"۱ فرزند"},
-  {name:"ترانه نادری",age:25,city:"رشت",job:"عکاس و تولیدکننده محتوا",emoji:"👩🏻‍📸",avatarUrl:"",bio:"پرانرژی، خوش‌ذوق و اهل کشف جاهای جدید",verified:false,goal:"دوستیابی",marital:"مجرد",children:"خیر"},
-  {name:"پریا جلالی",age:31,city:"تبریز",job:"حسابدار ارشد",emoji:"👩🏻‍💻",avatarUrl:"",bio:"دقیق، منطقی و اهل برنامه‌ریزی",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
-  {name:"یاسمن صفری",age:28,city:"کرج",job:"مشاور تغذیه",emoji:"👩🏻‍🔬",avatarUrl:"",bio:"سالم‌زیست، خوش‌فکر و اهل ورزش",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
-  {name:"نازنین باقری",age:33,city:"اهواز",job:"مدیر فروش",emoji:"👩🏻‍💼",avatarUrl:"",bio:"مستقل، باانگیزه و اهل تعامل سازنده",verified:false,goal:"ازدواج دائم",marital:"مطلق",children:"خیر"},
-  {name:"بهار رحیمی",age:24,city:"یزد",job:"دانشجوی معماری",emoji:"👩🏻‍🎓",avatarUrl:"",bio:"خلاق، ساده و علاقه‌مند به فضای باز",verified:false,goal:"دوستیابی",marital:"مجرد",children:"خیر"},
-  {name:"علی رضایی",age:32,city:"اصفهان",job:"جراح و متخصص",emoji:"👨🏻‍⚕️",avatarUrl:"",bio:"دقیق، متعهد و اهل زندگی آرام",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
-  {name:"امیر حسینی",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨🏻‍💼",avatarUrl:"",bio:"هدف‌مند، پیگیر و اهل پیشرفت",verified:false,goal:"ازدواج دائم",marital:"مطلق",children:"۲ فرزند"}
+  {name:"سارا محمدی",gender:"زن",age:28,city:"تهران",job:"مهندس نرم‌افزار",emoji:"👩🏻‍💼",avatarUrl:"",bio:"آرام، اهل مطالعه و سفرهای کوتاه",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
+  {name:"آوا کاظمی",gender:"زن",age:26,city:"شیراز",job:"طراح گرافیک",emoji:"👩🏻‍🎨",avatarUrl:"",bio:"خلاق، خوش‌برخورد و علاقه‌مند به هنر",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
+  {name:"نگین رستمی",gender:"زن",age:30,city:"اصفهان",job:"پزشک عمومی",emoji:"👩🏻‍⚕️",avatarUrl:"",bio:"منظم، مسئولیت‌پذیر و خانواده‌دوست",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
+  {name:"مهسا مرادی",gender:"زن",age:27,city:"کرمانشاه",job:"مترجم زبان",emoji:"👩🏻‍🎓",avatarUrl:"",bio:"صادق، اهل گفتگو و طبیعت‌گردی",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
+  {name:"الهام شریفی",gender:"زن",age:29,city:"مشهد",job:"معلم",emoji:"👩🏻‍🏫",avatarUrl:"",bio:"صبور، مهربان و پایبند به آرامش",verified:false,goal:"ازدواج دائم",marital:"مطلقه / مطلق",children:"۱ فرزند"},
+  {name:"ترانه نادری",gender:"زن",age:25,city:"رشت",job:"عکاس",emoji:"👩🏻‍📸",avatarUrl:"",bio:"پرانرژی، خوش‌ذوق و اهل کشف جاهای جدید",verified:false,goal:"دوستیابی",marital:"مجرد",children:"خیر"},
+  {name:"پریا جلالی",gender:"زن",age:31,city:"تبریز",job:"حسابدار",emoji:"👩🏻‍💻",avatarUrl:"",bio:"دقیق، منطقی و اهل برنامه‌ریزی",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
+  {name:"یاسمن صفری",gender:"زن",age:28,city:"کرج",job:"مشاور تغذیه",emoji:"👩🏻‍🔬",avatarUrl:"",bio:"سالم‌زیست، خوش‌فکر و اهل ورزش",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
+  {name:"نازنین باقری",gender:"زن",age:33,city:"اهواز",job:"مدیر فروش",emoji:"👩🏻‍💼",avatarUrl:"",bio:"مستقل، باانگیزه و اهل تعامل سازنده",verified:false,goal:"ازدواج دائم",marital:"مطلقه / مطلق",children:"خیر"},
+  {name:"بهار رحیمی",gender:"زن",age:24,city:"یزد",job:"دانشجو",emoji:"👩🏻‍🎓",avatarUrl:"",bio:"خلاق، ساده و علاقه‌مند به فضای باز",verified:false,goal:"دوستیابی",marital:"مجرد",children:"خیر"},
+  {name:"علی رضایی",gender:"مرد",age:32,city:"اصفهان",job:"پزشک",emoji:"👨🏻‍⚕️",avatarUrl:"",bio:"دقیق، متعهد و اهل زندگی آرام",verified:false,goal:"ازدواج دائم",marital:"مجرد",children:"خیر"},
+  {name:"امیر حسینی",gender:"مرد",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨🏻‍💼",avatarUrl:"",bio:"هدف‌مند، پیگیر و اهل پیشرفت",verified:false,goal:"ازدواج دائم",marital:"مطلقه / مطلق",children:"۲ فرزند"}
 ];
-let isOwner = false, tokens = 0, currentUser = null, userGoal = "";
+let isOwner = false, tokens = 0, currentUser = null, userGoal = "", userMeta = "";
 
 function showToast(m) {
   const t = document.getElementById("toast");
   t.textContent = m;
   t.style.display = "block";
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.style.display = "none", 2800);
+  window._toastTimer = setTimeout(() => t.style.display = "none", 3000);
 }
 function toggleDark() {
   document.body.classList.toggle("dark");
@@ -404,51 +595,87 @@ function toggleDark() {
 function toggleOtherJob() {
   document.getElementById("regJobOther").classList.toggle("hidden", document.getElementById("regJob").value !== "other");
 }
+function setWelcomeMessage(msg) {
+  const wb = document.getElementById("welcomeBanner");
+  if (!msg) {
+    wb.classList.add("hidden");
+    wb.textContent = "";
+    return;
+  }
+  wb.textContent = msg;
+  wb.classList.remove("hidden");
+}
 function login(owner) {
   isOwner = owner;
   tokens = owner ? 999999 : 0;
   currentUser = owner ? "مالک / مشاور" : "کاربر آزمایشی";
-  userGoal = owner ? "مدیریت" : "ازدواج";
+  userGoal = owner ? "مدیریت" : "ازدواج دائم";
+  userMeta = owner ? "دسترسی کامل مدیریت" : "حساب آزمایشی";
   localStorage.setItem("hh_owner", owner ? "1" : "0");
   document.getElementById("myName").textContent = currentUser;
+  document.getElementById("myMeta").textContent = userMeta;
   document.getElementById("myGoal").textContent = userGoal;
   document.getElementById("ownerBadges").classList.toggle("hidden", !owner);
+  setWelcomeMessage(owner
+    ? "🌹 خوش آمدید مدیر گرامی؛ پنل مدیریت و دسترسی کامل برای شما فعال است."
+    : "🌸 به همراه همدل خوش آمدید؛ در این حالت آزمایشی می‌توانید بخش‌های مختلف پلتفرم را ببینید."
+  );
   updateUI();
   go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display = owner ? "block" : "none";
-  showToast(owner ? "ورود مالک" : "ورود موفق");
+  showToast(owner ? "ورود مالک انجام شد" : "خوش آمدید! ورود آزمایشی انجام شد");
 }
 function doRegister() {
   const name = document.getElementById("regName").value.trim();
+  const gender = document.getElementById("regGender").value;
+  const phone = document.getElementById("regPhone").value.trim();
+  const age = document.getElementById("regAge").value.trim();
+  const jobSelect = document.getElementById("regJob").value;
+  const jobOther = document.getElementById("regJobOther").value.trim();
+  const marital = document.getElementById("regMarital").value;
   const goal = document.getElementById("regGoal").value;
-  if (!name) { showToast("نام را وارد کنید"); return; }
-  if (!goal) { showToast("هدف را انتخاب کنید"); return; }
-  if (document.getElementById("regJob").value === "other" && !document.getElementById("regJobOther").value.trim()) {
-    showToast("توضیح شغل را بنویسید"); return;
-  }
+
+  if (!name) { showToast("لطفاً نام نمایشی را وارد کنید"); return; }
+  if (!gender) { showToast("لطفاً جنسیت را انتخاب کنید"); return; }
+  if (!phone) { showToast("لطفاً شماره موبایل را وارد کنید"); return; }
+  if (!age) { showToast("لطفاً سن را وارد کنید"); return; }
+  if (!jobSelect) { showToast("انتخاب شغل اجباری است"); return; }
+  if (jobSelect === "other" && !jobOther) { showToast("توضیح شغل اجباری است"); return; }
+  if (!marital) { showToast("انتخاب وضعیت تأهل اجباری است"); return; }
+  if (!goal) { showToast("انتخاب هدف عضویت اجباری است"); return; }
+
+  const finalJob = jobSelect === "other" ? jobOther : jobSelect;
+  const city = document.getElementById("regCity").value.trim();
+
   currentUser = name;
   userGoal = goal === "marriage" ? "ازدواج دائم" : goal === "friendship" ? "دوستیابی" : "هر دو";
+  userMeta = `${gender} • ${age} ساله • ${finalJob} • ${marital}${city ? " • " + city : ""}`;
   tokens = 10;
   isOwner = false;
   localStorage.setItem("hh_owner", "0");
+
   document.getElementById("myName").textContent = currentUser;
+  document.getElementById("myMeta").textContent = userMeta;
   document.getElementById("myGoal").textContent = userGoal;
   document.getElementById("ownerBadges").classList.add("hidden");
+
+  setWelcomeMessage(`🎉 خوش آمدید ${name} عزیز! به همراه همدل پیوستید و ۱۰ توکن «دل» هدیه ثبت‌نام به حساب شما واریز شد.`);
   updateUI();
   go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display = "none";
-  showToast("ثبت‌نام موفق — ۱۰ توکن هدیه");
+  showToast(`خوش آمدید ${name} عزیز! ۱۰ توکن هدیه دریافت کردید`);
 }
 function logout() {
   isOwner = false;
   tokens = 0;
   currentUser = null;
+  setWelcomeMessage("");
   localStorage.removeItem("hh_owner");
   go("landing");
   document.getElementById("bottomNav").classList.add("hidden");
-  showToast("خروج");
+  showToast("از حساب خارج شدید");
 }
 function go(s) {
   document.querySelectorAll(".screen").forEach(e => e.classList.remove("active"));
@@ -466,7 +693,7 @@ function updateUI() {
   document.getElementById("ownerBadge").classList.toggle("hidden", !isOwner);
 }
 
-function getAvatarHTML(u, size = 58, fontSize = 28) {
+function getAvatarHTML(u, size = 60, fontSize = 28) {
   const badge = u.verified ? '<div class="verified">✓</div>' : '';
   if (u.avatarUrl) {
     return `<div class="avatar photo-protect" style="width:${size}px;height:${size}px;overflow:hidden">
@@ -484,8 +711,8 @@ function renderProfiles() {
     const avatarHtml = getAvatarHTML(u);
     list.innerHTML += `<div class="profile" onclick="viewProfile(${i})">
       ${avatarHtml}
-      <div style="flex:1"><strong>${u.name}</strong> • ${u.age}<br>
-      <span style="font-size:12px;opacity:.75">${u.city} • ${u.job}</span>
+      <div style="flex:1"><strong>${u.name}</strong> • ${u.age} ساله (${u.gender})<br>
+      <span style="font-size:12px;opacity:.78">${u.city} • ${u.job} • ${u.marital}</span>
       <div class="react-bar">
         <span onclick="event.stopPropagation();showToast('❤️')">❤️</span>
         <span onclick="event.stopPropagation();showToast('👋')">👋</span>
@@ -500,12 +727,15 @@ function viewProfile(i) {
   document.getElementById("viewProfileContent").innerHTML = `
     <div class="card" style="text-align:center">
       ${avatarHtml}
-      <h3>${u.name} • ${u.age}</h3>
-      <div style="font-size:12px;opacity:.8">${u.city} • ${u.job}</div>
+      <h3>${u.name} • ${u.age} ساله</h3>
+      <div style="font-size:12px;opacity:.8">${u.gender} • ${u.city} • ${u.job}</div>
     </div>
     <div class="card"><h3>اطلاعات</h3>
+      <div class="info-row"><span class="label">جنسیت</span><span>${u.gender}</span></div>
+      <div class="info-row"><span class="label">شغل</span><span>${u.job}</span></div>
       <div class="info-row"><span class="label">تأهل</span><span>${u.marital}</span></div>
       <div class="info-row"><span class="label">فرزند</span><span>${u.children}</span></div>
+      <div class="info-row"><span class="label">هدف</span><span>${u.goal}</span></div>
     </div>
     <div class="card"><h3>بیوگرافی</h3><p>${u.bio}</p></div>
     <div class="card"><h3>عکس خصوصی</h3>
