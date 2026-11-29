@@ -19,8 +19,7 @@ header{background:var(--card);padding:12px 14px;display:flex;align-items:center;
 .btn-sm{padding:6px 12px;font-size:12px}
 .hidden{display:none!important}
 .screen{display:none;max-width:440px;margin:0 auto;padding:12px 14px}
-.screen.active{display:block}
-.hero-stats{display:flex;justify-content:center;gap:16px;margin:12px 0 16px;flex-wrap:wrap}
+.screen.active{display:block}.hero-stats{display:flex;justify-content:center;gap:16px;margin:12px 0 16px;flex-wrap:wrap}
 .stat-item{text-align:center;font-size:12px}
 .stat-num{font-size:17px;font-weight:700;color:var(--red)}
 .stars{color:var(--gold);font-size:15px}
@@ -38,47 +37,7 @@ header{background:var(--card);padding:12px 14px;display:flex;align-items:center;
 .badge-gold{background:#f5a623}
 .badge-purple{background:#7b1fa2}
 .react-bar{display:flex;gap:8px;margin-top:6px;font-size:18px}
-.react-bar span{cursor:pointer;opacity:.75}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 14px;z-index:40;max-width:440px;margin:0 auto}
-.nav-item{text-align:center;font-size:11px;color:#888;cursor:pointer}
-.nav-item span{display:block;font-size:20px;margin-bottom:2px}
-input,select,textarea{width:100%;padding:11px 13px;border:1px solid #e0c8c8;border-radius:11px;font-size:14px;margin-bottom:10px;font-family:inherit;background:var(--card);color:var(--text)}
-textarea{min-height:70px;resize:vertical}
-.alert{background:#fff3cd;color:#856404;padding:11px 13px;border-radius:11px;font-size:12px;margin:10px 0}
-.success{background:#d4edda;color:#155724;padding:11px 13px;border-radius:11px;font-size:12px;margin:10px 0}
-.badge{display:inline-block;background:#ffeef0;color:var(--red);font-size:11px;padding:3px 10px;border-radius:999px}
-.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:12px 22px;border-radius:11px;font-size:13px;z-index:100;display:none}
-.info-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--border);font-size:13px}
-.label{opacity:.7}
-.consult-box{background:linear-gradient(135deg,#fff0f0,#ffe8e8);border:1px solid #ffcdd2;border-radius:12px;padding:12px;margin-top:12px;font-size:12px}
-.cost-tag{font-size:11px;color:var(--red);margin-top:4px}
-</style>
-</head>
-<body oncontextmenu="return false">
-<div id="toast" class="toast"></div><!-- LANDING -->
-<div id="screen-landing" class="screen active">
-<header>
-  <div class="brand"><span style="font-size:24px">❤️🤍</span> همراه همدل</div>
-  <button class="btn btn-sm btn-outline" onclick="toggleDark()">🌙</button>
-</header>
-<div style="text-align:center;padding:20px 16px 8px">
-  <div class="badge" style="margin-bottom:8px">۱۸+ • ازدواج دائم • امن</div>
-  <h1 style="font-size:22px;color:var(--red2);margin-bottom:4px">همراه همدل</h1>
-  <p style="font-size:12px;opacity:.85;max-width:320px;margin:0 auto 10px">پلتفرم همسریابی / دوستیابی امن بین‌المللی</p>
-  <div class="hero-stats">
-    <div class="stat-item"><div class="stat-num">۱۰,۰۰۰+</div>عضو</div>
-    <div class="stat-item"><div class="stars">★★★★★</div>پرطرفدار</div>
-  </div>
-  <button class="btn btn-primary" style="width:100%;max-width:300px;padding:13px;margin-bottom:8px" onclick="login(true)">ورود مالک (دسترسی کامل)</button>
-  <button class="btn btn-outline" style="width:100%;max-width:300px;padding:13px;margin-bottom:8px" onclick="login(false)">ورود آزمایشی کاربر</button>
-  <button class="btn btn-outline" style="width:100%;max-width:300px;padding:13px;margin-bottom:8px" onclick="go('register')">ثبت‌نام رایگان</button>
-  <div style="margin-top:10px;font-size:12px">
-    <a href="#" onclick="go('about');return false" style="color:var(--red);margin-left:8px">درباره ما</a>
-    <a href="#" onclick="go('rules');return false" style="color:var(--red);margin-left:8px">قوانین</a>
-    <a href="#" onclick="go('privacy');return false" style="color:var(--red)">حریم خصوصی</a>
-  </div>
-</div>
-</div>
+.react-bar span{cursor:pointer;opacity:.75} </div>
 
 <!-- REGISTER -->
 <div id="screen-register" class="screen">
@@ -118,15 +77,15 @@ textarea{min-height:70px;resize:vertical}
       <option value="+39">🇮🇹 +39 ایتالیا</option>
       <option value="+34">🇪🇸 +34 اسپانیا</option>
       <option value="+351">🇵🇹 +351 پرتغال</option>
-      <option value="+370">🇱🇹 +370 لیتوانی</option>
-      <option value="+31">🇳🇱 +31 هلند</option>
+      <option value="+370">🇱🇹 +370 لیتوانی</option><option value="+31">🇳🇱 +31 هلند</option>
       <option value="+36">🇭🇺 +36 مجارستان</option>
       <option value="+46">🇸🇪 +46 سوئد</option>
       <option value="+41">🇨🇭 +41 سوئیس</option>
       <option value="+54">🇦🇷 +54 آرژانتین</option>
       <option value="+55">🇧🇷 +55 برزیل</option>
       <option value="+593">🇪🇨 +593 اکوادور</option>
-      <option value="+90">🇹🇷 +90 ترکیه</option><option value="+93">🇦🇫 +93 افغانستان</option>
+      <option value="+90">🇹🇷 +90 ترکیه</option>
+      <option value="+93">🇦🇫 +93 افغانستان</option>
       <option value="+1">🇺🇸 +1 آمریکا</option>
       <option value="+1">🇨🇦 +1 کانادا</option>
       <option value="+44">🇬🇧 +44 انگلیس</option>
@@ -157,8 +116,7 @@ textarea{min-height:70px;resize:vertical}
     <option>الجزایر</option>
     <option>تونس</option>
     <option>لیبی</option>
-    <option>روسیه</option>
-    <option>اوکراین</option>
+    <option>روسیه</option><option>اوکراین</option>
     <option>لهستان</option>
     <option>فنلاند</option>
     <option>ژاپن</option>
@@ -197,8 +155,7 @@ textarea{min-height:70px;resize:vertical}
     <option value="">تحصیلات</option>
     <option>زیر دیپلم</option><option>دیپلم</option><option>کاردانی</option>
     <option>کارشناسی</option><option>کارشناسی ارشد</option><option>دکترا</option>
-  </select>
-  <select id="regJob" onchange="toggleOtherJob()">
+  </select><select id="regJob" onchange="toggleOtherJob()">
     <option value="">شغل</option>
     <option>مهندس</option><option>پزشک</option><option>معلم</option><option>کارمند</option>
     <option>خانه‌دار</option><option>کارآفرین</option><option>خیاط</option>
@@ -237,8 +194,7 @@ textarea{min-height:70px;resize:vertical}
 <div class="balance">
   <div class="label">موجودی توکن «دل»</div>
   <div class="amount" id="balanceText">—</div>
-  <div id="ownerBadge" class="owner-tag hidden">مالک • دسترسی کامل</div>
-</div>
+  <div id="ownerBadge" class="owner-tag hidden">مالک • دسترسی کامل</div></div>
 <div class="grid">
   <div class="menu" onclick="go('discover')">پیشنهادات</div>
   <div class="menu" onclick="go('matches')">Matchها</div>
@@ -252,7 +208,9 @@ textarea{min-height:70px;resize:vertical}
 <header><div class="brand">پیشنهادات</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
 <div class="card" style="background:#e8f5e9;color:#2e7d32;font-size:12px;text-align:center">۱۰,۰۰۰+ عضو • ★★★★★</div>
 <div id="profileList"></div>
-          </div><!-- VIEW PROFILE -->
+</div>
+
+<!-- VIEW PROFILE -->
 <div id="screen-viewprofile" class="screen">
 <header><div class="brand">پروفایل</div><button class="btn btn-outline btn-sm" onclick="go('discover')">بازگشت</button></header>
 <div id="viewProfileContent"></div>
@@ -275,9 +233,7 @@ textarea{min-height:70px;resize:vertical}
   <input placeholder="پیام...">
   <button class="btn btn-primary" style="width:100%" onclick="showToast('پیام ارسال شد')">ارسال</button>
 </div>
-</div>
-
-<!-- WALLET -->
+</div><!-- WALLET -->
 <div id="screen-wallet" class="screen">
 <header><div class="brand">کیف پول</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
 <div class="balance"><div class="label">موجودی توکن «دل»</div><div class="amount" id="walletBal">—</div></div>
@@ -315,8 +271,7 @@ textarea{min-height:70px;resize:vertical}
     👤
     <div class="verified">✓</div>
   </div>
-  <div id="myName" style="font-weight:700">کاربر</div>
-  <div id="myGoal" style="font-size:12px;opacity:.7;margin-top:4px"></div>
+  <div id="myName" style="font-weight:700">کاربر</div><div id="myGoal" style="font-size:12px;opacity:.7;margin-top:4px"></div>
   <div id="ownerBadges" class="hidden" style="margin-top:8px">
     <span class="verified" style="position:static;display:inline-flex;margin:0 3px">✓</span>
     <span class="verified badge-gold" style="position:static;display:inline-flex;margin:0 3px">★</span>
@@ -344,7 +299,10 @@ textarea{min-height:70px;resize:vertical}
   <div class="nav-item" onclick="go('discover')"><span>🔍</span>پیدا کردن</div>
   <div class="nav-item" onclick="go('chat')"><span>💬</span>چت</div>
   <div class="nav-item" onclick="go('wallet')"><span>💰</span>کیف پول</div>
-</div><script>
+</div>
+
+
+<script>
 const fakeUsers = [
   {name:"سارا محمدی",age:28,city:"تهران",job:"مهندس",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
   {name:"علی رضایی",age:32,city:"اصفهان",job:"پزشک",emoji:"👨",bio:"دقیق",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
@@ -352,8 +310,7 @@ const fakeUsers = [
   {name:"حسین کریمی",age:30,city:"شیراز",job:"معمار",emoji:"👨",bio:"مسئولیت‌پذیر",verified:false,goal:"ازدواج",marital:"مطلق",children:"۱ فرزند"},
   {name:"نرگس حسینی",age:27,city:"کرج",job:"معلم",emoji:"👩",bio:"صبور",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
   {name:"زهرا موسوی",age:29,city:"اهواز",job:"پرستار",emoji:"👩",bio:"دلسوز",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"فاطمه نوری",age:25,city:"رشت",job:"خانه‌دار",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"امیر حسینی",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨",bio:"هدف‌مند",verified:false,goal:"ازدواج",marital:"مطلق",children:"۲ فرزند"}
+  {name:"فاطمه نوری",age:25,city:"رشت",job:"خانه‌دار",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},{name:"امیر حسینی",age:33,city:"کرمان",job:"کارآفرین",emoji:"👨",bio:"هدف‌مند",verified:false,goal:"ازدواج",marital:"مطلق",children:"۲ فرزند"}
 ];
 let isOwner = false, tokens = 0, currentUser = null, userGoal = "";
 
@@ -392,8 +349,7 @@ function doRegister() {
   if (!goal) { showToast("هدف را انتخاب کنید"); return; }
   if (document.getElementById("regJob").value === "other" && !document.getElementById("regJobOther").value.trim()) {
     showToast("توضیح شغل را بنویسید"); return;
-  }
-  currentUser = name;
+  }currentUser = name;
   userGoal = goal === "marriage" ? "ازدواج دائم" : goal === "friendship" ? "دوستیابی" : "هر دو";
   tokens = 10;
   isOwner = false;
@@ -432,8 +388,7 @@ function updateUI() {
   document.getElementById("ownerBadge").classList.toggle("hidden", !isOwner);
 }
 function renderProfiles() {
-  const list = document.getElementById("profileList");
-  list.innerHTML = "";
+  const list = document.getElementById("profileList");list.innerHTML = "";
   fakeUsers.forEach((u, i) => {
     list.innerHTML += `<div class="profile" onclick="viewProfile(${i})">
       <div class="avatar photo-protect">\( {u.emoji} \){u.verified ? '<div class="verified">✓</div>' : ''}</div>
@@ -472,8 +427,7 @@ function viewProfile(i) {
   `;
   go("viewprofile");
 }
-function giftFromProfile(name) {
-  if (!isOwner) return;
+function giftFromProfile(name) {if (!isOwner) return;
   const amount = prompt("مقدار توکن برای ارسال به " + name + ":", "100");
   if (amount) showToast(amount + " توکن به «" + name + "» ارسال شد");
 }
