@@ -58,7 +58,19 @@ textarea{min-height:70px;resize:vertical}
 <div id="toast" class="toast"></div><!-- LANDING -->
 <div id="screen-landing" class="screen active">
 <header>
-  <div class="brand"><span style="font-size:24px">❤️🤍</span> همراه همدل</div>
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+      <defs>
+        <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#c41e3a"/>
+          <stop offset="100%" style="stop-color:#9b1b30"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#heartGrad)" d="M50 88 C20 65, 5 45, 5 28 C5 15, 15 5, 28 5 C38 5, 46 12, 50 20 C54 12, 62 5, 72 5 C85 5, 95 15, 95 28 C95 45, 80 65, 50 88 Z"/>
+      <circle cx="35" cy="32" r="6" fill="#fff" opacity="0.9"/>
+    </svg>
+    همراه همدل
+  </div>
   <button class="btn btn-sm btn-outline" onclick="toggleDark()">🌙</button>
 </header>
 <div style="text-align:center;padding:20px 16px 8px">
@@ -86,22 +98,54 @@ textarea{min-height:70px;resize:vertical}
 <div class="card">
   <input id="regName" placeholder="نام نمایشی *">
   <div style="display:flex;gap:8px;margin-bottom:10px">
-    <select id="regCountryCode" style="width:120px">
-      <option value="+98">🇮🇷 +98</option>
-      <option value="+1">🇺🇸 +1</option>
-      <option value="+44">🇬🇧 +44</option>
-      <option value="+49">🇩🇪 +49</option>
-      <option value="+33">🇫🇷 +33</option>
-      <option value="+90">🇹🇷 +90</option>
-      <option value="+971">🇦🇪 +971</option>
-      <option value="+966">🇸🇦 +966</option>
-      <option value="+964">🇮🇶 +964</option>
-      <option value="+93">🇦🇫 +93</option>
-      <option value="+7">🇷🇺 +7</option>
-      <option value="+91">🇮🇳 +91</option>
-      <option value="+86">🇨🇳 +86</option>
-      <option value="+61">🇦🇺 +61</option>
-      <option value="+1">🇨🇦 +1</option>
+    <select id="regCountryCode" style="width:140px">
+      <option value="+98">🇮🇷 +98 ایران</option>
+      <option value="+966">🇸🇦 +966 عربستان</option>
+      <option value="+971">🇦🇪 +971 امارات</option>
+      <option value="+974">🇶🇦 +974 قطر</option>
+      <option value="+965">🇰🇼 +965 کویت</option>
+      <option value="+968">🇴🇲 +968 عمان</option>
+      <option value="+973">🇧🇭 +973 بحرین</option>
+      <option value="+964">🇮🇶 +964 عراق</option>
+      <option value="+962">🇯🇴 +962 اردن</option>
+      <option value="+961">🇱🇧 +961 لبنان</option>
+      <option value="+963">🇸🇾 +963 سوریه</option>
+      <option value="+20">🇪🇬 +20 مصر</option>
+      <option value="+212">🇲🇦 +212 مراکش</option>
+      <option value="+213">🇩🇿 +213 الجزایر</option>
+      <option value="+216">🇹🇳 +216 تونس</option>
+      <option value="+218">🇱🇾 +218 لیبی</option>
+      <option value="+7">🇷🇺 +7 روسیه</option>
+      <option value="+380">🇺🇦 +380 اوکراین</option>
+      <option value="+48">🇵🇱 +48 لهستان</option>
+      <option value="+358">🇫🇮 +358 فنلاند</option>
+      <option value="+81">🇯🇵 +81 ژاپن</option>
+      <option value="+86">🇨🇳 +86 چین</option>
+      <option value="+850">🇰🇵 +850 کره شمالی</option>
+      <option value="+82">🇰🇷 +82 کره جنوبی</option><option value="+886">🇹🇼 +886 تایوان</option>
+      <option value="+998">🇺🇿 +998 ازبکستان</option>
+      <option value="+992">🇹🇯 +992 تاجیکستان</option>
+      <option value="+995">🇬🇪 +995 گرجستان</option>
+      <option value="+39">🇮🇹 +39 ایتالیا</option>
+      <option value="+34">🇪🇸 +34 اسپانیا</option>
+      <option value="+351">🇵🇹 +351 پرتغال</option>
+      <option value="+370">🇱🇹 +370 لیتوانی</option>
+      <option value="+31">🇳🇱 +31 هلند</option>
+      <option value="+36">🇭🇺 +36 مجارستان</option>
+      <option value="+46">🇸🇪 +46 سوئد</option>
+      <option value="+41">🇨🇭 +41 سوئیس</option>
+      <option value="+54">🇦🇷 +54 آرژانتین</option>
+      <option value="+55">🇧🇷 +55 برزیل</option>
+      <option value="+593">🇪🇨 +593 اکوادور</option>
+      <option value="+90">🇹🇷 +90 ترکیه</option>
+      <option value="+93">🇦🇫 +93 افغانستان</option>
+      <option value="+1">🇺🇸 +1 آمریکا</option>
+      <option value="+1">🇨🇦 +1 کانادا</option>
+      <option value="+44">🇬🇧 +44 انگلیس</option>
+      <option value="+49">🇩🇪 +49 آلمان</option>
+      <option value="+33">🇫🇷 +33 فرانسه</option>
+      <option value="+91">🇮🇳 +91 هند</option>
+      <option value="+61">🇦🇺 +61 استرالیا</option>
     </select>
     <input id="regPhone" placeholder="شماره موبایل *" style="flex:1">
   </div>
@@ -109,8 +153,55 @@ textarea{min-height:70px;resize:vertical}
   <input id="regAge" type="number" placeholder="سن *">
   <select id="regCountry">
     <option value="">کشور</option>
-    <option>ایران</option><option>ترکیه</option><option>آلمان</option><option>کانادا</option>
-    <option>آمریکا</option><option>انگلستان</option><option>امارات</option><option>سایر</option>
+    <option>ایران</option>
+    <option>عربستان سعودی</option>
+    <option>امارات متحده عربی</option>
+    <option>قطر</option>
+    <option>کویت</option>
+    <option>عمان</option>
+    <option>بحرین</option>
+    <option>عراق</option>
+    <option>اردن</option>
+    <option>لبنان</option>
+    <option>سوریه</option>
+    <option>مصر</option>
+    <option>مراکش</option>
+    <option>الجزایر</option>
+    <option>تونس</option>
+    <option>لیبی</option>
+    <option>روسیه</option>
+    <option>اوکراین</option>
+    <option>لهستان</option>
+    <option>فنلاند</option>
+    <option>ژاپن</option>
+    <option>چین</option>
+    <option>کره شمالی</option>
+    <option>کره جنوبی</option>
+    <option>تایوان</option>
+    <option>ازبکستان</option>
+    <option>تاجیکستان</option>
+    <option>گرجستان</option>
+    <option>ایتالیا</option>
+    <option>اسپانیا</option>
+    <option>پرتغال</option>
+    <option>لیتوانی</option>
+    <option>هلند</option>
+    <option>مجارستان</option>
+    <option>سوئد</option>
+    <option>سوئیس</option>
+    <option>آرژانتین</option>
+    <option>برزیل</option>
+    <option>اکوادور</option>
+    <option>ترکیه</option>
+    <option>افغانستان</option>
+    <option>آمریکا</option>
+    <option>کانادا</option>
+    <option>انگلستان</option>
+    <option>آلمان</option>
+    <option>فرانسه</option>
+    <option>هند</option>
+    <option>استرالیا</option>
+    <option>سایر</option>
   </select>
   <input id="regProvince" placeholder="استان / ایالت">
   <input id="regCity" placeholder="شهر یا روستا">
@@ -149,7 +240,17 @@ textarea{min-height:70px;resize:vertical}
 <!-- HOME -->
 <div id="screen-home" class="screen">
 <header>
-  <div class="brand"><span style="font-size:20px">❤️🤍</span> همراه همدل</div>
+  <div class="brand">
+    <svg width="24" height="24" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+      <defs>
+        <linearGradient id="heartGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#c41e3a"/>
+          <stop offset="100%" style="stop-color:#9b1b30"/>
+        </linearGradient></defs>
+      <path fill="url(#heartGrad2)" d="M50 88 C20 65, 5 45, 5 28 C5 15, 15 5, 28 5 C38 5, 46 12, 50 20 C54 12, 62 5, 72 5 C85 5, 95 15, 95 28 C95 45, 80 65, 50 88 Z"/>
+    </svg>
+    همراه همدل
+  </div>
   <div>
     <button class="btn btn-sm btn-outline" onclick="toggleDark()" style="margin-left:6px">🌙</button>
     <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
@@ -214,18 +315,20 @@ textarea{min-height:70px;resize:vertical}
 </div><!-- ADMIN -->
 <div id="screen-admin" class="screen">
 <header><div class="brand">پنل مالک</div><button class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button></header>
-<div class="success">شما مالک هستید • تیک آبی + طلایی + بنفش</div>
 <div class="card">
-  <h3>ارسال توکن هدیه</h3>
-  <input id="giftUser" placeholder="نام یا شناسه کاربر">
-  <input id="giftAmount" type="number" value="100">
-  <button class="btn btn-primary" style="width:100%" onclick="giftToken()">ارسال توکن</button>
-  <div id="giftResult" class="hidden success" style="margin-top:10px"></div>
-</div>
-<div class="card">
-  <h3>تأیید کاربران (تیک آبی)</h3>
-  <p style="font-size:12px">فقط بعد از تأیید شما تیک آبی نمایش داده می‌شود.</p>
-</div>
+  <h3>شما مالک هستید • تیک آبی + طلایی + بنفش</h3>
+  <p style="font-size:12px;margin-bottom:10px">دسترسی کامل و نامحدود</p>
+  <div class="card">
+    <h3>ارسال توکن هدیه</h3>
+    <input id="giftUser" placeholder="نام کاربر">
+    <input id="giftAmount" type="number" placeholder="مقدار" value="100">
+    <button class="btn btn-primary" style="width:100%" onclick="giftToken()">ارسال توکن</button>
+    <div id="giftResult" class="success hidden" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h3>تأیید کاربران (تیک آبی)</h3>
+    <p style="font-size:12px">فقط بعد از تأیید شما تیک آبی نمایش داده می‌شود.</p>
+  </div>
 </div>
 
 <!-- PROFILE -->
@@ -269,8 +372,7 @@ textarea{min-height:70px;resize:vertical}
 
 <script>
 const fakeUsers = [
-  {name:"سارا محمدی",age:28,city:"تهران",job:"مهندس",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
-  {name:"علی رضایی",age:32,city:"اصفهان",job:"پزشک",emoji:"👨",bio:"دقیق",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
+  {name:"سارا محمدی",age:28,city:"تهران",job:"مهندس",emoji:"👩",bio:"آرام",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},{name:"علی رضایی",age:32,city:"اصفهان",job:"پزشک",emoji:"👨",bio:"دقیق",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
   {name:"مینا احمدی",age:26,city:"مشهد",job:"طراح",emoji:"👩",bio:"خلاق",verified:false,goal:"هر دو",marital:"مجرد",children:"خیر"},
   {name:"حسین کریمی",age:30,city:"شیراز",job:"معمار",emoji:"👨",bio:"مسئولیت‌پذیر",verified:false,goal:"ازدواج",marital:"مطلق",children:"۱ فرزند"},
   {name:"نرگس حسینی",age:27,city:"کرج",job:"معلم",emoji:"👩",bio:"صبور",verified:false,goal:"ازدواج",marital:"مجرد",children:"خیر"},
@@ -303,55 +405,24 @@ function doRegister(){
   if(!goal){showToast("هدف را انتخاب کنید");return}
   if(document.getElementById("regJob").value==="other"&&!document.getElementById("regJobOther").value.trim()){showToast("توضیح شغل را بنویسید");return}
   currentUser=name;userGoal=goal==="marriage"?"ازدواج دائم":goal==="friendship"?"دوستیابی":"هر دو";
-  isOwner=false;tokens=0;
-  document.getElementById("myName").textContent=name;
+  tokens=10;isOwner=false;
+  localStorage.setItem("hh_owner","0");
+  document.getElementById("myName").textContent=currentUser;
   document.getElementById("myGoal").textContent=userGoal;
   document.getElementById("ownerBadges").classList.add("hidden");
-  localStorage.setItem("hh_owner","0");
   updateUI();go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display="none";
-  showToast("ثبت‌نام موفق");
+  showToast("ثبت‌نام موفق — ۱۰ توکن هدیه");
 }
-function logout(){localStorage.removeItem("hh_owner");isOwner=false;tokens=0;document.getElementById("bottomNav").classList.add("hidden");go("landing")}
-function updateUI(){
-  const text=isOwner?"∞ نامحدود":tokens+" دل";
-  document.getElementById("balanceText").textContent=text;
-  document.getElementById("walletBal").textContent=text;
-  document.getElementById("ownerBadge").classList.toggle("hidden",!isOwner);
-  const can=isOwner||tokens>=5;
-  const c=document.getElementById("chatLock"),d=document.getElementById("chatOpen");
-  if(c)c.classList.toggle("hidden",can);if(d)d.classList.toggle("hidden",!can);
-}
-function go(name){
-  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-  document.getElementById("screen-"+name).classList.add("active");
-  if(name==="discover")renderProfiles();
-  updateUI();window.scrollTo(0,0);
-}
-function renderProfiles(){
-  document.getElementById("profileList").innerHTML=fakeUsers.map((u,i)=>`
-    <div class="profile" onclick="showProfile(${i})">
-      <div class="avatar">${u.emoji}${u.verified?'<div class="verified">✓</div>':''}</div>
-      <div style="flex:1">
-        <strong>${u.name} • ${u.age}</strong><br>
-        <span style="font-size:12px;opacity:.8">${u.city} • ${u.job}</span>
-        <div class="react-bar" onclick="event.stopPropagation()">
-          <span onclick="showToast('لایک')">👍</span>
-          <span onclick="showToast('قلب')">❤️</span>
-          <span onclick="showToast('سلام')">👋</span>
-          <span onclick="showToast('گل')">🌹</span>
-        </div>
-      </div>
-    </div>`).join("");
-}
-function showProfile(i){
-  const u=fakeUsers[i];
-  const canPrivate=isOwner||tokens>=3;
-  document.getElementById("viewProfileContent").innerHTML=`
+function logout(){isOwner=false;tokens=0;currentUser=null;localStorage.removeItem("hh_owner");go("landing");document.getElementById("bottomNav").classList.add("hidden");showToast("خروج")}
+function go(s){document.querySelectorAll(".screen").forEach(e=>e.classList.remove("active"));document.getElementById("screen-"+s).classList.add("active");if(s==="discover")renderProfiles();if(s==="wallet")document.getElementById("walletBal").textContent=isOwner?"∞":tokens;if(s==="chat"){document.getElementById("chatLock").classList.toggle("hidden",isOwner||tokens>=5);document.getElementById("chatOpen").classList.toggle("hidden",!(isOwner||tokens>=5))}}
+function updateUI(){document.getElementById("balanceText").textContent=isOwner?"∞":tokens;document.getElementById("ownerBadge").classList.toggle("hidden",!isOwner)}
+function renderProfiles(){const list=document.getElementById("profileList");list.innerHTML="";fakeUsers.forEach((u,i)=>{list.innerHTML+=`<div class="profile" onclick="viewProfile(\( {i})"><div class="avatar photo-protect"> \){u.emoji}\( {u.verified?'<div class="verified">✓</div>':''}</div><div style="flex:1"><strong> \){u.name}</strong> • \( {u.age}<br><span style="font-size:12px;opacity:.75"> \){u.city} • ${u.job}</span><div class="react-bar"><span onclick="event.stopPropagation();showToast('❤️')">❤️</span><span onclick="event.stopPropagation();showToast('👋')">👋</span></div></div></div>`})}
+function viewProfile(i){const u=fakeUsers[i];const canPrivate=isOwner||tokens>=20;document.getElementById("viewProfileContent").innerHTML=`
     <div class="card" style="text-align:center">
       <div class="avatar photo-protect" style="width:84px;height:84px;font-size:40px;margin:0 auto 10px;position:relative">
-        ${u.emoji}${u.verified?'<div class="verified">✓</div>':''}
+        \( {u.emoji} \){u.verified?'<div class="verified">✓</div>':''}
       </div>
       <h3>${u.name} • ${u.age}</h3>
       <div style="font-size:12px;opacity:.8">${u.city} • ${u.job}</div>
@@ -367,7 +438,7 @@ function showProfile(i){
     </div>
     <div class="consult-box">اگر این فرد را پسندیدید با مدیر هماهنگ کنید.</div>
     <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="tryChat()">شروع چت</button>
-    ${isOwner?`<button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="giftFromProfile('${u.name}')">ارسال توکن به این کاربر</button>`:''}
+    \( {isOwner?`<button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="giftFromProfile(' \){u.name}')">ارسال توکن به این کاربر</button>`:''}
     <button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="requestConsult('${u.name}')">درخواست مشاوره</button>
   `;
   go("viewprofile");
@@ -385,4 +456,4 @@ if(localStorage.getItem("hh_owner")==="1")login(true);
 if(localStorage.getItem("hh_dark")==="1")document.body.classList.add("dark");
 </script>
 </body>
-</html><img src="logo.png" alt="همراه همدل" style="width:36px;height:36px;border-radius:8px;">
+</html>
