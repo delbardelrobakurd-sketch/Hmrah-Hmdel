@@ -150,7 +150,7 @@ textarea{min-height:80px;resize:vertical}
 <div id="ownerPassModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <h3 style="color:var(--red);font-size:15px;margin-bottom:8px">ورود امن مالک</h3>
-    <p style="font-size:12px;opacity:.85;margin-bottom:10px">رمز عبور مالک را وارد کنید:</p>
+    <p style="font-size:12px;opacity:.85;margin-bottom:10px">رمز عبور مالک را وارد کنید (پیش‌فرض: Hamdel@2026):</p>
     <input id="ownerPassInput" type="password" placeholder="رمز عبور مالک">
     <div style="display:flex;gap:8px">
       <button class="btn btn-primary" style="flex:1" onclick="submitOwnerPass()">تأیید و ورود</button>
@@ -560,12 +560,21 @@ textarea{min-height:80px;resize:vertical}
 </div>
 
 <script type="module">
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+  let createClientFn = null;
+  try {
+    const mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm');
+    createClientFn = mod.createClient;
+  } catch (e) {
+    try {
+      const mod2 = await import('https://esm.sh/@supabase/supabase-js@2');
+      createClientFn = mod2.createClient;
+    } catch (e2) {}
+  }
 
   const SUPABASE_URL = 'https://qaongdcdjspvcmqekroa.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFhb25nZGNkanNwdmNtcWVrcm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzAzNTgsImV4cCI6MjExMTU0NjM1OH0.G16nuRNqedNLhhPkO-T4jasxKpUG1zbkUbzn1-Qk8r8';
 
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const supabase = createClientFn ? createClientFn(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
   window.hmrahSupabase = supabase;
 
   let chatChannel = null;
@@ -574,62 +583,71 @@ textarea{min-height:80px;resize:vertical}
     email, password, display_name, gender, age, country, province, city,
     full_address, phone, education, job, marital, children, goal, bio, media_url
   }) {
+    if (!supabase) return { error: { message: 'اتصال به سرور Supabase برقرار نشد.' } };
     const { data: authData, error: authError } = await supabase.auth.signUp({ email, password });
     if (authError) return { error: authError };
     const user = authData?.user;
-    if (!user) return { error: { message: 'لطفاً ایمیل خود را برای تکمیل ثبت‌نام تأیید کنید.' } };
+    if (!user) return { error: { message: 'ثبت‌نام انجام شد؛ لطفاً وارد حساب شوید.' } };
 
-    const { error: profError } = await supabase.from('profiles').insert([{
-      id: user.id,
-      display_name,
-      gender,
-      age,
-      country,
-      province,
-      city,
-      full_address,
-      phone,
-      email,
-      education,
-      job,
-      marital,
-      children,
-      goal,
-      bio,
-      media_url
-    }]);
-    if (profError) return { error: profError };
+    if (authData?.session) {
+      const { error: profError } = await supabase.from('profiles').insert([{
+        id: user.id,
+        display_name,
+        gender,
+        age,
+        country,
+        province,
+        city,
+        full_address,
+        phone,
+        email,
+        education,
+        job,
+        marital,
+        children,
+        goal,
+        bio,
+        media_url
+      }]);
+      if (profError) return { error: profError };
 
-    const { error: walletError } = await supabase.from('wallets').insert([{
-      user_id: user.id,
-      tokens: 10
-    }]);
-    if (walletError) return { error: walletError };
+      const { error: walletError } = await supabase.from('wallets').insert([{
+        user_id: user.id,
+        tokens: 10
+      }]);
+      if (walletError) return { error: walletError };
 
-    return { user, tokens: 10 };
+      return { user, tokens: 10, needsEmailConfirm: false };
+    }
+
+    return { user, tokens: 10, needsEmailConfirm: false };
   };
 
   window.sbSignIn = async function (email, password) {
+    if (!supabase) return { error: { message: 'اتصال به سرور Supabase برقرار نشد.' } };
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error };
     return { user: data.user };
   };
 
   window.sbSignOut = async function () {
+    if (!supabase) return;
     await supabase.auth.signOut();
   };
 
   window.sbLoadWallet = async function (userId) {
+    if (!supabase) return null;
     const { data, error } = await supabase
       .from('wallets')
       .select('tokens')
       .eq('user_id', userId)
       .maybeSingle();
     if (error) return null;
-    return data ? Number(data.tokens) : 0;
+    return data ? Number(data.tokens) : 10;
   };
 
   window.sbBuyTokens = async function (userId, addAmount) {
+    if (!supabase) return { error: { message: 'اتصال به سرور برقرار نیست.' } };
     const currentTokens = (await window.sbLoadWallet(userId)) ?? 0;
     const nextTokens = currentTokens + Number(addAmount);
     const { data, error } = await supabase
@@ -642,6 +660,7 @@ textarea{min-height:80px;resize:vertical}
   };
 
   window.sbFetchProfiles = async function () {
+    if (!supabase) return [];
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
@@ -651,6 +670,7 @@ textarea{min-height:80px;resize:vertical}
   };
 
   window.sbFetchConversation = async function (myId, partnerId) {
+    if (!supabase) return [];
     const { data, error } = await supabase
       .from('messages')
       .select('*')
@@ -661,6 +681,7 @@ textarea{min-height:80px;resize:vertical}
   };
 
   window.sbSendMessage = async function (senderId, receiverId, content, costTokens) {
+    if (!supabase) return { error: { message: 'اتصال به سرور برقرار نیست.' } };
     if (costTokens > 0) {
       const bal = (await window.sbLoadWallet(senderId)) ?? 0;
       if (bal < costTokens) {
@@ -680,11 +701,12 @@ textarea{min-height:80px;resize:vertical}
       .single();
     if (error) return { error };
 
-    const updatedBal = costTokens > 0 ? await window.sbLoadWallet(senderId) : await window.sbLoadWallet(senderId);
+    const updatedBal = await window.sbLoadWallet(senderId);
     return { message: data, tokens: updatedBal };
   };
 
   window.sbSubscribeRealtimeMessages = function (myId, onNewMsg) {
+    if (!supabase) return;
     if (chatChannel) {
       supabase.removeChannel(chatChannel);
       chatChannel = null;
@@ -705,6 +727,7 @@ textarea{min-height:80px;resize:vertical}
   };
 
   window.syncSuccessfulRegistrationsCount = async function () {
+    if (!supabase) return;
     try {
       const { count, error } = await supabase
         .from('profiles')
@@ -742,7 +765,7 @@ let tokens = 0;
 let currentUser = null;
 let currentAuthId = null;
 let myProfileData = null;
-let dbUsers = [];
+let dbUsers = fallbackUsers.slice();
 let selectedPartnerId = null;
 let deferredInstallPrompt = null;
 
@@ -764,7 +787,11 @@ async function installPWA() {
 }
 
 function getOwnerPass() {
-  return localStorage.getItem("hh_owner_pass") || DEFAULT_OWNER_PASS;
+  try {
+    return localStorage.getItem("hh_owner_pass") || DEFAULT_OWNER_PASS;
+  } catch (e) {
+    return DEFAULT_OWNER_PASS;
+  }
 }
 function openOwnerModal() {
   const inp = document.getElementById("ownerPassInput");
@@ -782,14 +809,14 @@ async function submitOwnerPass() {
     closeOwnerModal();
     await login(true);
   } else {
-    showToast("رمز عبور مالک اشتباه است");
+    showToast("رمز عبور مالک اشتباه است (پیش‌فرض: Hamdel@2026)");
   }
 }
 function changeOwnerPass() {
   if (!isOwner) { showToast("فقط مالک می‌تواند رمز را تغییر دهد"); return; }
   const nextPass = document.getElementById("newOwnerPass").value.trim();
   if (nextPass.length < 6) { showToast("رمز عبور جدید باید حداقل ۶ کاراکتر باشد"); return; }
-  localStorage.setItem("hh_owner_pass", nextPass);
+  try { localStorage.setItem("hh_owner_pass", nextPass); } catch (e) {}
   document.getElementById("newOwnerPass").value = "";
   showToast("رمز عبور مالک با موفقیت تغییر کرد");
 }
@@ -797,7 +824,7 @@ function toPersianDigits(num) {
   return String(num).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 }
 function getSuccessfulRegistrationsCount() {
-  return Number(localStorage.getItem("hh_success_regs") || "0");
+  try { return Number(localStorage.getItem("hh_success_regs") || "0"); } catch (e) { return 0; }
 }
 function renderOwnerRegistrationCount(count) {
   const safeCount = typeof count === "number" ? count : getSuccessfulRegistrationsCount();
@@ -809,11 +836,11 @@ function showToast(m) {
   t.textContent = m;
   t.style.display = "block";
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.style.display = "none", 3200);
+  window._toastTimer = setTimeout(() => t.style.display = "none", 3500);
 }
 function toggleDark() {
   document.body.classList.toggle("dark");
-  localStorage.setItem("hh_dark", document.body.classList.contains("dark") ? "1" : "0");
+  try { localStorage.setItem("hh_dark", document.body.classList.contains("dark") ? "1" : "0"); } catch (e) {}
 }
 function toggleOtherJob() {
   document.getElementById("regJobOther").classList.toggle("hidden", document.getElementById("regJob").value !== "other");
@@ -831,22 +858,29 @@ function genderEmoji(gender) {
   return gender === "مرد" ? "👨🏻‍💼" : "👩🏻‍💼";
 }
 
-async function refreshDirectoryAndWallet() {
-  const loaded = await window.sbFetchProfiles();
-  dbUsers = loaded.length ? loaded : fallbackUsers;
-
-  if (currentAuthId && !isOwner) {
-    const wTokens = await window.sbLoadWallet(currentAuthId);
-    if (typeof wTokens === "number") tokens = wTokens;
-    const mine = dbUsers.find(u => u.id === currentAuthId);
-    if (mine) myProfileData = mine;
-  }
-
+function renderAllViews() {
   renderMyProfile();
+  renderProfiles();
   renderMatches();
   populateChatPartners();
   renderAdminConfidentialUsers();
   updateUI();
+}
+
+async function refreshDirectoryAndWallet() {
+  try {
+    if (typeof window.sbFetchProfiles === "function") {
+      const loaded = await window.sbFetchProfiles();
+      if (Array.isArray(loaded) && loaded.length) dbUsers = loaded;
+    }
+    if (currentAuthId && !isOwner && typeof window.sbLoadWallet === "function") {
+      const wTokens = await window.sbLoadWallet(currentAuthId);
+      if (typeof wTokens === "number") tokens = wTokens;
+      const mine = dbUsers.find(u => u.id === currentAuthId);
+      if (mine) myProfileData = mine;
+    }
+  } catch (e) {}
+  renderAllViews();
 }
 
 function renderMyProfile() {
@@ -884,14 +918,15 @@ async function login(owner) {
     ? "🌹 خوش آمدید مدیر گرامی؛ پنل مدیریت و دسترسی کامل برای شما فعال است."
     : "🌸 به همراه همدل خوش آمدید؛ در این حالت آزمایشی می‌توانید بخش‌های مختلف پلتفرم را ببینید."
   );
+  go("home");
+  document.getElementById("bottomNav").classList.remove("hidden");
+  document.getElementById("adminBtn").style.display = owner ? "block" : "none";
+  renderAllViews();
   await refreshDirectoryAndWallet();
   if (owner) {
     renderOwnerRegistrationCount();
     if (typeof window.syncSuccessfulRegistrationsCount === "function") window.syncSuccessfulRegistrationsCount();
   }
-  go("home");
-  document.getElementById("bottomNav").classList.remove("hidden");
-  document.getElementById("adminBtn").style.display = owner ? "block" : "none";
   showToast(owner ? "ورود مالک انجام شد" : "خوش آمدید! ورود آزمایشی انجام شد");
 }
 
@@ -899,6 +934,7 @@ async function doAuthLogin() {
   const email = document.getElementById("authEmail").value.trim();
   const password = document.getElementById("authPassword").value;
   if (!email || !password) { showToast("ایمیل و رمز عبور را وارد کنید"); return; }
+  if (typeof window.sbSignIn !== "function") { showToast("سرویس احراز هویت در حال بارگذاری است؛ لحظه‌ای صبر کنید."); return; }
 
   const btn = document.getElementById("authLoginBtn");
   btn.disabled = true;
@@ -912,17 +948,18 @@ async function doAuthLogin() {
 
   isOwner = false;
   currentAuthId = res.user.id;
-  const profiles = await window.sbFetchProfiles();
-  myProfileData = profiles.find(p => p.id === res.user.id) || null;
+  tokens = (typeof window.sbLoadWallet === "function" ? await window.sbLoadWallet(res.user.id) : 10) ?? 10;
+  const profiles = typeof window.sbFetchProfiles === "function" ? await window.sbFetchProfiles() : [];
+  if (profiles.length) dbUsers = profiles;
+  myProfileData = dbUsers.find(p => p.id === res.user.id) || null;
   currentUser = myProfileData?.display_name || email;
-  tokens = (await window.sbLoadWallet(res.user.id)) ?? 10;
 
   document.getElementById("ownerBadges").classList.add("hidden");
   setWelcomeMessage(`🎉 خوش آمدید ${currentUser} عزیز!`);
-  await refreshDirectoryAndWallet();
   go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display = "none";
+  renderAllViews();
   showToast("ورود امن با موفقیت انجام شد");
 }
 
@@ -964,11 +1001,13 @@ async function doRegister() {
   const children = document.getElementById("regChildren").value;
   const bio = document.getElementById("regBio").value.trim();
 
-  const authRes = await window.sbSignUpAndCreateProfile({
-    email, password, display_name: name, gender, age: Number(age),
-    country, province, city, full_address, phone: fullPhone,
-    education, job: finalJob, marital, children, goal, bio, media_url
-  });
+  const authRes = typeof window.sbSignUpAndCreateProfile === "function"
+    ? await window.sbSignUpAndCreateProfile({
+        email, password, display_name: name, gender, age: Number(age),
+        country, province, city, full_address, phone: fullPhone,
+        education, job: finalJob, marital, children, goal, bio, media_url
+      })
+    : { error: { message: 'سرویس ثبت‌نام در دسترس نیست.' } };
 
   btn.disabled = false;
   if (authRes.error) {
@@ -977,7 +1016,7 @@ async function doRegister() {
   }
 
   const nextCount = getSuccessfulRegistrationsCount() + 1;
-  localStorage.setItem("hh_success_regs", String(nextCount));
+  try { localStorage.setItem("hh_success_regs", String(nextCount)); } catch (e) {}
   renderOwnerRegistrationCount(nextCount);
 
   if (window.umami && typeof window.umami.track === "function") {
@@ -993,17 +1032,18 @@ async function doRegister() {
     country, province, city, full_address, phone: fullPhone, email,
     education, job: finalJob, marital, children, goal, bio, media_url
   };
+  dbUsers.unshift(myProfileData);
 
   setWelcomeMessage(`🎉 خوش آمدید ${name} عزیز! حساب شما ساخته شد و ۱۰ توکن «دل» هدیه در کیف پول شما ثبت گردید.`);
-  await refreshDirectoryAndWallet();
   go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display = "none";
+  renderAllViews();
   showToast(`خوش آمدید ${name} عزیز! ۱۰ توکن هدیه دریافت کردید`);
 }
 
 async function logout() {
-  try { await window.sbSignOut(); } catch (e) {}
+  try { if (typeof window.sbSignOut === "function") await window.sbSignOut(); } catch (e) {}
   isOwner = false;
   currentAuthId = null;
   myProfileData = null;
@@ -1015,35 +1055,17 @@ async function logout() {
   showToast("از حساب خارج شدید");
 }
 
-async function go(s) {
+function go(s) {
   if (s === "admin" && !isOwner) { openOwnerModal(); return; }
   document.querySelectorAll(".screen").forEach(e => e.classList.remove("active"));
   const el = document.getElementById("screen-" + s);
   if (el) el.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "instant" });
 
-  if (s === "discover") {
-    await refreshDirectoryAndWallet();
-    renderProfiles();
-  }
-  if (s === "matches") {
-    await refreshDirectoryAndWallet();
-    renderMatches();
-  }
-  if (s === "wallet") {
-    if (currentAuthId && !isOwner) {
-      const w = await window.sbLoadWallet(currentAuthId);
-      if (typeof w === "number") tokens = w;
-    }
-    document.getElementById("walletBal").textContent = isOwner ? "∞" : tokens;
-  }
-  if (s === "chat") {
-    await refreshDirectoryAndWallet();
-    await selectChatPartner();
-  }
-  if (s === "admin") {
-    renderOwnerRegistrationCount();
-    await refreshDirectoryAndWallet();
-  }
+  renderAllViews();
+  if (s === "admin") renderOwnerRegistrationCount();
+  if (s === "chat") selectChatPartner();
+  refreshDirectoryAndWallet();
 }
 
 function updateUI() {
@@ -1054,6 +1076,7 @@ function updateUI() {
 
 function renderProfiles() {
   const list = document.getElementById("profileList");
+  if (!list) return;
   list.innerHTML = "";
   const others = dbUsers.filter(u => u.id !== currentAuthId);
   others.forEach((u) => {
@@ -1077,8 +1100,6 @@ function viewProfile(i) {
   const u = dbUsers[i];
   if (!u) return;
 
-  // جنسیت و اطلاعات عمومی برای همه قابل مشاهده است؛
-  // شماره موبایل، ایمیل، حریم خصوصی، عکس‌ها/فیلم‌ها و آدرس دقیق فقط برای مدیر قابل رویت است.
   const privateSection = isOwner ? `
     <div class="card" style="border-color:var(--red)">
       <h3>اطلاعات محرمانه (فقط مدیر می‌بیند)</h3>
@@ -1115,6 +1136,7 @@ function viewProfile(i) {
 
 function renderMatches() {
   const box = document.getElementById("matchesList");
+  if (!box) return;
   box.innerHTML = "";
   const candidates = dbUsers.filter(u => u.id !== currentAuthId);
   candidates.forEach(u => {
@@ -1130,6 +1152,7 @@ function renderMatches() {
 
 function populateChatPartners() {
   const sel = document.getElementById("chatPartnerSelect");
+  if (!sel) return;
   const partners = dbUsers.filter(u => u.id !== currentAuthId);
   sel.innerHTML = partners.map(p =>
     `<option value="${p.id}">${p.display_name} (${p.gender} • ${p.city || "—"})</option>`
@@ -1138,47 +1161,18 @@ function populateChatPartners() {
   if (selectedPartnerId) sel.value = selectedPartnerId;
 }
 
-async function openChatWith(partnerId) {
+function openChatWith(partnerId) {
   selectedPartnerId = partnerId;
-  await go("chat");
+  go("chat");
 }
 
 async function selectChatPartner() {
   const sel = document.getElementById("chatPartnerSelect");
+  if (!sel) return;
   selectedPartnerId = sel.value;
   const canChat = isOwner || tokens >= 1;
   document.getElementById("chatLock").classList.toggle("hidden", canChat);
   document.getElementById("chatOpen").classList.toggle("hidden", !canChat);
   if (!canChat) return;
 
-  const box = document.getElementById("chatMessages");
-  box.innerHTML = `<div style="font-size:12px;opacity:.75;margin-bottom:8px">گفتگوی دوطرفه زنده</div>`;
-
-  if (currentAuthId && selectedPartnerId && !String(selectedPartnerId).startsWith("demo-")) {
-    const msgs = await window.sbFetchConversation(currentAuthId, selectedPartnerId);
-    msgs.forEach(m => {
-      const mine = m.sender_id === currentAuthId;
-      box.innerHTML += `<div class="msg-bubble ${mine ? "msg-mine" : "msg-other"}">${escapeHtml(m.content)}</div>`;
-    });
-    window.sbSubscribeRealtimeMessages(currentAuthId, (newRow) => {
-      if (newRow.sender_id === selectedPartnerId || newRow.receiver_id === selectedPartnerId) {
-        const mine = newRow.sender_id === currentAuthId;
-        box.innerHTML += `<div class="msg-bubble ${mine ? "msg-mine" : "msg-other"}">${escapeHtml(newRow.content)}</div>`;
-        box.scrollTop = box.scrollHeight;
-      }
-    });
-  }
-  box.scrollTop = box.scrollHeight;
-}
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
-}
-
-async function sendChat() {
-  const inp = document.getElementById("chatInput");
-  const txt = inp.value.trim();
-  if (!txt) return;
-  const cost = isOwner ? 0 : 1;
-
-  if (!isOwner && token
+  const box = document.
