@@ -804,15 +804,17 @@ function getOwnerPass() {
 }
 function openOwnerModal() {
   const inp = document.getElementById("ownerPassInput");
-  inp.value = "";
-  document.getElementById("ownerPassModal").classList.remove("hidden");
-  setTimeout(() => inp.focus(), 80);
+  if (inp) inp.value = "";
+  const modal = document.getElementById("ownerPassModal");
+  if (modal) modal.classList.remove("hidden");
+  setTimeout(() => { if (inp) inp.focus(); }, 80);
 }
 function closeOwnerModal() {
-  document.getElementById("ownerPassModal").classList.add("hidden");
+  const modal = document.getElementById("ownerPassModal");
+  if (modal) modal.classList.add("hidden");
 }
 async function submitOwnerPass() {
-  const entered = document.getElementById("ownerPassInput").value;
+  const entered = (document.getElementById("ownerPassInput") || {}).value || "";
   if (!entered) { showToast("لطفاً رمز عبور مالک را وارد کنید"); return; }
   if (entered === getOwnerPass()) {
     closeOwnerModal();
@@ -823,7 +825,7 @@ async function submitOwnerPass() {
 }
 function changeOwnerPass() {
   if (!isOwner) { showToast("فقط مالک می‌تواند رمز را تغییر دهد"); return; }
-  const nextPass = document.getElementById("newOwnerPass").value.trim();
+  const nextPass = ((document.getElementById("newOwnerPass") || {}).value || "").trim();
   if (nextPass.length < 6) { showToast("رمز عبور جدید باید حداقل ۶ کاراکتر باشد"); return; }
   try { localStorage.setItem("hh_owner_pass", nextPass); } catch (e) {}
   document.getElementById("newOwnerPass").value = "";
@@ -842,20 +844,24 @@ function renderOwnerRegistrationCount(count) {
 }
 function showToast(m) {
   const t = document.getElementById("toast");
+  if (!t) return;
   t.textContent = m;
   t.style.display = "block";
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.style.display = "none", 3200);
+  window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3200);
 }
 function toggleDark() {
   document.body.classList.toggle("dark");
   try { localStorage.setItem("hh_dark", document.body.classList.contains("dark") ? "1" : "0"); } catch (e) {}
 }
 function toggleOtherJob() {
-  document.getElementById("regJobOther").classList.toggle("hidden", document.getElementById("regJob").value !== "other");
+  const jobEl = document.getElementById("regJob");
+  const otherEl = document.getElementById("regJobOther");
+  if (jobEl && otherEl) otherEl.classList.toggle("hidden", jobEl.value !== "other");
 }
 function setWelcomeMessage(msg) {
   const wb = document.getElementById("welcomeBanner");
+  if (!wb) return;
   if (!msg) { wb.classList.add("hidden"); wb.textContent = ""; return; }
   wb.textContent = msg;
   wb.classList.remove("hidden");
@@ -893,15 +899,21 @@ async function refreshDirectoryAndWallet() {
 }
 
 function renderMyProfile() {
-  document.getElementById("myName").textContent = currentUser || "کاربر";
+  const nameEl = document.getElementById("myName");
+  const genderEl = document.getElementById("myGenderBadge");
+  const metaEl = document.getElementById("myMeta");
+  const goalEl = document.getElementById("myGoal");
+  const privBox = document.getElementById("myPrivateBox");
+  if (!nameEl || !genderEl || !metaEl || !goalEl || !privBox) return;
+
+  nameEl.textContent = currentUser || "کاربر";
   const g = myProfileData?.gender || (isOwner ? "مالک" : "");
-  document.getElementById("myGenderBadge").textContent = g ? `جنسیت: ${g}` : "";
-  document.getElementById("myMeta").textContent = myProfileData
+  genderEl.textContent = g ? `جنسیت: ${g}` : "";
+  metaEl.textContent = myProfileData
     ? `${myProfileData.age || ""} ساله • ${myProfileData.job || ""} • ${myProfileData.marital || ""}${myProfileData.city ? " • " + myProfileData.city : ""}`
     : (isOwner ? "دسترسی کامل مدیریت" : "حساب آزمایشی");
-  document.getElementById("myGoal").textContent = goalLabel(myProfileData?.goal);
+  goalEl.textContent = goalLabel(myProfileData?.goal);
 
-  const privBox = document.getElementById("myPrivateBox");
   if (myProfileData && (isOwner || currentAuthId)) {
     privBox.classList.remove("hidden");
     privBox.innerHTML = `
@@ -917,31 +929,34 @@ function renderMyProfile() {
 }
 
 async function login(owner) {
-  isOwner = owner;
+  isOwner = !!owner;
   currentAuthId = null;
   myProfileData = null;
   tokens = owner ? 999999 : 0;
   currentUser = owner ? "مالک / مشاور" : "کاربر آزمایشی";
-  document.getElementById("ownerBadges").classList.toggle("hidden", !owner);
+  const badges = document.getElementById("ownerBadges");
+  if (badges) badges.classList.toggle("hidden", !owner);
   setWelcomeMessage(owner
     ? "🌹 خوش آمدید مدیر گرامی؛ پنل مدیریت و دسترسی کامل برای شما فعال است."
     : "🌸 به همراه همدل خوش آمدید؛ در این حالت آزمایشی می‌توانید بخش‌های مختلف پلتفرم را ببینید."
   );
   go("home");
-  document.getElementById("bottomNav").classList.remove("hidden");
-  document.getElementById("adminBtn").style.display = owner ? "block" : "none";
-  renderAllViews();
-  refreshDirectoryAndWallet();
+  const nav = document.getElementById("bottomNav");
+  if (nav) nav.classList.remove("hidden");
+  const adminBtn = document.getElementById("adminBtn");
+  if (adminBtn) adminBtn.style.display = owner ? "block" : "none";
   if (owner) {
     renderOwnerRegistrationCount();
-    if (typeof window.syncSuccessfulRegistrationsCount === "function") window.syncSuccessfulRegistrationsCount();
+    if (typeof window.syncSuccessfulRegistrationsCount === "function") {
+      window.syncSuccessfulRegistrationsCount().catch(() => {});
+    }
   }
   showToast(owner ? "ورود مالک انجام شد" : "خوش آمدید! ورود آزمایشی انجام شد");
 }
 
 async function doAuthLogin() {
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
+  const email = (document.getElementById("authEmail").value || "").trim();
+  const password = document.getElementById("authPassword").value || "";
   if (!email || !password) { showToast("ایمیل و رمز عبور را وارد کنید"); return; }
   if (typeof window.sbSignIn !== "function") { showToast("سرویس احراز هویت در حال بارگذاری است؛ لحظه‌ای صبر کنید."); return; }
 
@@ -965,20 +980,19 @@ async function doAuthLogin() {
   go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display = "none";
-  renderAllViews();
   showToast("ورود امن با موفقیت انجام شد");
 }
 
 async function doRegister() {
-  const name = document.getElementById("regName").value.trim();
+  const name = (document.getElementById("regName").value || "").trim();
   const gender = document.getElementById("regGender").value;
   const countryCode = document.getElementById("regCountryCode").value;
-  const rawPhone = document.getElementById("regPhone").value.trim();
-  const email = document.getElementById("regEmail").value.trim();
-  const password = document.getElementById("regPassword").value;
-  const age = document.getElementById("regAge").value.trim();
+  const rawPhone = (document.getElementById("regPhone").value || "").trim();
+  const email = (document.getElementById("regEmail").value || "").trim();
+  const password = document.getElementById("regPassword").value || "";
+  const age = (document.getElementById("regAge").value || "").trim();
   const jobSelect = document.getElementById("regJob").value;
-  const jobOther = document.getElementById("regJobOther").value.trim();
+  const jobOther = (document.getElementById("regJobOther").value || "").trim();
   const marital = document.getElementById("regMarital").value;
   const goal = document.getElementById("regGoal").value;
 
@@ -999,13 +1013,13 @@ async function doRegister() {
   const fullPhone = `${countryCode} ${rawPhone}`;
   const finalJob = jobSelect === "other" ? jobOther : jobSelect;
   const country = document.getElementById("regCountry").value;
-  const province = document.getElementById("regProvince").value.trim();
-  const city = document.getElementById("regCity").value.trim();
-  const full_address = document.getElementById("regFullAddress").value.trim();
-  const media_url = document.getElementById("regMediaUrl").value.trim();
+  const province = (document.getElementById("regProvince").value || "").trim();
+  const city = (document.getElementById("regCity").value || "").trim();
+  const full_address = (document.getElementById("regFullAddress").value || "").trim();
+  const media_url = (document.getElementById("regMediaUrl").value || "").trim();
   const education = document.getElementById("regEducation").value;
   const children = document.getElementById("regChildren").value;
-  const bio = document.getElementById("regBio").value.trim();
+  const bio = (document.getElementById("regBio").value || "").trim();
 
   const authRes = typeof window.sbSignUpAndCreateProfile === "function"
     ? await window.sbSignUpAndCreateProfile({
@@ -1041,7 +1055,6 @@ async function doRegister() {
   go("home");
   document.getElementById("bottomNav").classList.remove("hidden");
   document.getElementById("adminBtn").style.display = "none";
-  renderAllViews();
   showToast(`خوش آمدید ${name} عزیز! ۱۰ توکن هدیه دریافت کردید`);
 }
 
@@ -1063,18 +1076,24 @@ function go(s) {
   document.querySelectorAll(".screen").forEach(e => e.classList.remove("active"));
   const el = document.getElementById("screen-" + s);
   if (el) el.classList.add("active");
-  window.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo({ top: 0, behavior: "auto" });
 
   renderAllViews();
   if (s === "admin") renderOwnerRegistrationCount();
   if (s === "chat") selectChatPartner();
-  refreshDirectoryAndWallet();
+
+  if (["discover", "matches", "chat", "wallet", "profile", "admin"].includes(s)) {
+    refreshDirectoryAndWallet().catch(() => {});
+  }
 }
 
 function updateUI() {
-  document.getElementById("balanceText").textContent = isOwner ? "∞" : tokens;
-  document.getElementById("walletBal").textContent = isOwner ? "∞" : tokens;
-  document.getElementById("ownerBadge").classList.toggle("hidden", !isOwner);
+  const b1 = document.getElementById("balanceText");
+  const b2 = document.getElementById("walletBal");
+  const badge = document.getElementById("ownerBadge");
+  if (b1) b1.textContent = isOwner ? "∞" : tokens;
+  if (b2) b2.textContent = isOwner ? "∞" : tokens;
+  if (badge) badge.classList.toggle("hidden", !isOwner);
 }
 
 function renderProfiles() {
@@ -1126,21 +1145,4 @@ function viewProfile(i) {
       <h3>اطلاعات عمومی</h3>
       <div class="info-row"><span class="label">جنسیت</span><span>${u.gender}</span></div>
       <div class="info-row"><span class="label">سن</span><span>${u.age}</span></div>
-      <div class="info-row"><span class="label">شغل</span><span>${u.job || "—"}</span></div>
-      <div class="info-row"><span class="label">وضعیت تأهل</span><span>${u.marital || "—"}</span></div>
-      <div class="info-row"><span class="label">هدف عضویت</span><span>${goalLabel(u.goal)}</span></div>
-    </div>
-    <div class="card"><h3>بیوگرافی</h3><p>${u.bio || "—"}</p></div>
-    ${privateSection}
-    <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px" onclick="openChatWith('${u.id}')">شروع چت دوطرفه</button>
-  `;
-  go("viewprofile");
-}
-
-function renderMatches() {
-  const box = document.getElementById("matchesList");
-  if (!box) return;
-  box.innerHTML = "";
-  const candidates = dbUsers.filter(u => u.id !== currentAuthId);
-  candidates.forEach(u => {
-    box.innerHTML += `<div class
+      <div class="info-row"><span class="label">شغل</span><span>${u.job || "—
