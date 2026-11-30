@@ -73,7 +73,7 @@ header{
 .btn-sm{padding:6px 12px;font-size:12px}
 .hidden{display:none!important}
 .screen{display:none;max-width:440px;margin:0 auto;padding:12px 14px}
-.screen.active{display:block;animation:fadeIn .2s ease}
+.screen.active{display:block;animation:fadeIn .22s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .field-label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;opacity:.9}
 input,select,textarea{
@@ -139,7 +139,7 @@ textarea{min-height:80px;resize:vertical}
 .msg-bubble{padding:8px 12px;border-radius:12px;margin-bottom:8px;font-size:13px;max-width:85%}
 .msg-mine{background:rgba(196,30,58,.16);margin-right:auto;text-align:left}
 .msg-other{background:rgba(120,120,120,.14);margin-left:auto;text-align:right}
-#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:12px;z-index:100;display:none;max-width:92vw;text-align:center}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:999px;font-size:12px;z-index:100;display:none;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
@@ -150,7 +150,7 @@ textarea{min-height:80px;resize:vertical}
 <div id="ownerPassModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <h3 style="color:var(--red);font-size:15px;margin-bottom:8px">ورود امن مالک</h3>
-    <p style="font-size:12px;opacity:.85;margin-bottom:10px">رمز عبور مالک را وارد کنید (پیش‌فرض: Hamdel@2026):</p>
+    <p style="font-size:12px;opacity:.85;margin-bottom:10px">رمز عبور مالک را وارد کنید:</p>
     <input id="ownerPassInput" type="password" placeholder="رمز عبور مالک">
     <div style="display:flex;gap:8px">
       <button type="button" class="btn btn-primary" style="flex:1" onclick="submitOwnerPass()">تأیید و ورود</button>
@@ -751,14 +751,6 @@ textarea{min-height:80px;resize:vertical}
 </script>
 
 <script>
-window.onerror = function(msg, src, line) {
-  var t = document.getElementById("toast");
-  if (t) {
-    t.textContent = "خطای برنامه (خط " + line + "): " + msg;
-    t.style.display = "block";
-  }
-};
-
 const DEFAULT_OWNER_PASS = "Hamdel@2026";
 const fallbackUsers = [
   {id:"demo-1",display_name:"سارا محمدی",gender:"زن",age:28,city:"تهران",job:"مهندس نرم‌افزار",bio:"آرام، اهل مطالعه و سفرهای کوتاه",is_verified:false,goal:"marriage",marital:"مجرد",children:"خیر",phone:"09120000001",email:"sara@example.com",full_address:"تهران، خیابان ولیعصر، پلاک ۱۲",media_url:""},
@@ -812,7 +804,7 @@ async function submitOwnerPass() {
     closeOwnerModal();
     await login(true);
   } else {
-    showToast("رمز عبور مالک اشتباه است (پیش‌فرض: Hamdel@2026)");
+    showToast("رمز عبور مالک اشتباه است");
   }
 }
 function changeOwnerPass() {
@@ -839,7 +831,7 @@ function showToast(m) {
   t.textContent = m;
   t.style.display = "block";
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.style.display = "none", 3500);
+  window._toastTimer = setTimeout(() => t.style.display = "none", 3200);
 }
 function toggleDark() {
   document.body.classList.toggle("dark");
@@ -1097,6 +1089,8 @@ function viewProfile(i) {
   const u = dbUsers[i];
   if (!u) return;
 
+  // جنسیت و اطلاعات عمومی برای همه قابل مشاهده است؛
+  // شماره موبایل، ایمیل، حریم خصوصی، عکس‌ها/فیلم‌ها و آدرس دقیق فقط برای مدیر قابل رویت است.
   const privateSection = isOwner ? `
     <div class="card" style="border-color:var(--red)">
       <h3>اطلاعات محرمانه (فقط مدیر می‌بیند)</h3>
@@ -1140,4 +1134,5 @@ function renderMatches() {
     box.innerHTML += `<div class="profile" onclick="openChatWith('${u.id}')">
       <div class="avatar photo-protect">${genderEmoji(u.gender)}</div>
       <div>
-        <strong>${u.display_name}</strong> • <span>جنسی
+        <strong>${u.display_name}</strong> • <span>جنسیت: ${u.gender}</span> • ${u.city || "—"}<br>
+        <span style="font-size:12px;opacity:.8">برا
