@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#c41e3a"/>
+<link rel="manifest" href="./manifest.json"/>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="c460ccd1-579a-4ce1-996a-ba1f25db0675"></script>
+<title>همراه همدل | پلتفرم همسریابی/دوستیابی امن بین‌المللی</title>
+<style>
+:root{
+  --red:#c41e3a;
+  --red2:#8e1428;
+  --rose:#ff5e7e;
+  --bg:#fff5f6;
+  --text:#29171a;
+  --card:#ffffff;
+  --border:#f2d8dd;
+  --gold:#f5a623;
+  --shadow:0 10px 28px rgba(196,30,58,.08)
+}
+body.dark{
+  --bg:#160f11;
+  --text:#f8ecee;
+  --card:#24191d;
+  --border:#3b282e;
+  --shadow:0 10px 28px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Tahoma,system-ui,sans-serif;
+  background:radial-gradient(circle at top right,rgba(196,30,58,.09),transparent 45%),var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  min-height:100vh;
+  padding-bottom:92px;
+  transition:.25s
+}
+.photo-protect{-webkit-user-drag:none}
+.photo-blurred{filter:blur(12px);transform:scale(1.14)}
+header{
+  background:var(--card);
+  padding:11px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:50;
+  border-radius:16px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow)
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;color:var(--red)}
+.twin-hearts-badge{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  background:linear-gradient(145deg,#fff0f3,#ffe0e6);
+  border:1px solid rgba(196,30,58,.18);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  box-shadow:0 6px 14px rgba(196,30,58,.14)
+}
+body.dark .twin-hearts-badge{
+  background:linear-gradient(145deg,#381c23,#261419);
+  border-color:rgba(255,94,126,.28)
+}
+.logo-showcase{
+  width:100%;
+  max-height:220px;
+  object-fit:contain;
+  object-position:center;
+  display:block;
+  margin:0 auto;
+  border-radius:14px;
+  background:#fff;
+  padding:8px
+}
+.btn{border:none;border-radius:999px;padding:11px 18px;font-weight:600;font-size:13px;cursor:pointer;transition:.2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 6px 16px rgba(196,30,58,.24)}
+.btn-outline{background:transparent;border:2px solid var(--red);color:var(--red)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.hidden{display:none!important}
+.screen{display:none;max-width:440px;margin:0 auto;padding:12px 14px}
+.screen.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.field-label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;opacity:.9}
+input,select,textarea{
+  width:100%;
+  padding:11px 12px;
+  margin-bottom:11px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--card);
+  color:var(--text);
+  font-family:inherit;
+  font-size:13px
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
+textarea{min-height:80px;resize:vertical}
+.hero-banner{
+  background:linear-gradient(145deg,rgba(196,30,58,.12),rgba(245,166,35,.1));
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:14px;
+  margin-bottom:14px;
+  text-align:center
+}
+.promo-copy{font-size:12.5px;line-height:1.75;opacity:.92;margin-top:6px}
+.hero-stats{display:flex;justify-content:center;gap:20px;margin:14px 0 16px;flex-wrap:wrap}
+.stat-item{text-align:center;font-size:12px}
+.stat-num{font-size:18px;font-weight:700;color:var(--red)}
+.stars{color:var(--gold);font-size:15px}
+.balance{background:linear-gradient(135deg,#c41e3a,#7d1124);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.balance .label{font-size:12px;opacity:.92}
+.balance .amount{font-size:26px;font-weight:700;margin-top:3px}
+.owner-tag{display:inline-block;background:#fff3cd;color:#856404;font-size:11px;padding:3px 9px;border-radius:8px;margin-top:8px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 10px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+.menu:hover{border-color:var(--red)}
+.card{background:var(--card);border-radius:16px;padding:15px;border:1px solid var(--border);margin-bottom:12px;font-size:13px;box-shadow:var(--shadow)}
+.card h3{color:var(--red);font-size:14px;margin-bottom:8px}
+.welcome-box{
+  background:linear-gradient(145deg,rgba(46,125,50,.14),rgba(196,30,58,.12));
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:12px;
+  font-size:12.5px
+}
+.profile{background:var(--card);border-radius:16px;padding:12px;border:1px solid var(--border);margin-bottom:11px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;box-shadow:var(--shadow)}
+.avatar{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ffe0e6,#ffc2ce);
+  color:#5c1120;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  line-height:1;
+  flex-shrink:0;
+  position:relative;
+  overflow:hidden
+}
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center top;
+  display:block
+}
+.badges-row{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.verified{background:#1da1f2;color:#fff;font-size:10px;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:700}
+.badge-gold{background:#f5a623;color:#fff}
+.badge-purple{background:#7b1fa2;color:#fff}
+.react-bar{display:flex;gap:10px;margin-top:7px;font-size:16px;align-items:center}
+.react-bar span{cursor:pointer;opacity:.85;padding:2px 6px;border-radius:8px;background:rgba(196,30,58,.06)}
+.info-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border)}
+.info-row:last-child{border-bottom:none}
+.alert{background:#fff3cd;color:#856404;padding:12px;border-radius:12px;font-size:12px;text-align:center}
+.success{background:#e8f5e9;color:#2e7d32;padding:10px 12px;border-radius:12px;font-size:12px}
+.consult-box{background:rgba(196,30,58,.08);border:1px solid var(--border);padding:11px 12px;border-radius:12px;font-size:12px;margin-top:8px}
+.footer-logo-card{text-align:center;margin-top:16px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px;z-index:60;box-shadow:0 -4px 18px rgba(0,0,0,.06)}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;cursor:pointer;gap:2px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;width:100%;max-width:360px;box-shadow:var(--shadow)}
+.msg-bubble{padding:8px 12px;border-radius:12px;margin-bottom:8px;font-size:13px;max-width:85%}
+.msg-mine{background:rgba(196,30,58,.16);margin-right:auto;text-align:left}
+.msg-other{background:rgba(120,120,120,.14);margin-left:auto;text-align:right}
+.chat-media-frame{width:170px;height:170px;border-radius:12px;overflow:hidden;position:relative;margin-top:6px;background:rgba(0,0,0,.08)}
+.chat-media-frame img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filter-grid input,.filter-grid select{margin-bottom:8px;padding:8px 10px;font-size:12px}
+.tag-pill{display:inline-block;background:rgba(196,30,58,.1);color:var(--red);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;margin-top:4px}
+.admin-badge-actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.upload-box{border:1px dashed var(--red);border-radius:14px;padding:10px;margin-bottom:11px;background:rgba(196,30,58,.04);text-align:center}
+.upload-preview{width:86px;height:86px;border-radius:50%;object-fit:cover;object-position:center top;margin:8px auto 0;display:block;border:2px solid var(--red)}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:12px;z-index:100;display:none;max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<template id="twinHeartsTemplate">
+  <span class="twin-hearts-badge" aria-hidden="true">
+    <svg width="26" height="24" viewBox="0 0 36 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="heartRedGrad" x1="4" y1="4" x2="26" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ff4d6d"/>
+          <stop offset="100%" stop-color="#9e1128"/>
+        </linearGradient>
+        <linearGradient id="heartGoldGrad" x1="12" y1="6" x2="33" y2="29" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffd166"/>
+          <stop offset="100%" stop-color="#e07a16"/>
+        </linearGradient>
+      </defs>
+      <path d="M13.5 27.5C13.5 27.5 4 21.3 4 13.4C4 9.7 6.9 7 10.3 7C12.3 7 13.9 8 14.7 9.4C15.5 8 17.1 7 19.1 7C20.2 7 21.2 7.3 22 7.8C19.6 9.5 18.2 12.1 18.2 15.1C18.2 19.9 16.5 24.4 13.5 27.5Z" fill="url(#heartRedGrad)"/>
+      <path d="M22.5 28.5C22.5 28.5 13 22.3 13 14.4C13 10.7 15.9 8 19.3 8C21.3 8 22.9 9 23.7 10.4C24.5 9 26.1 8 28.1 8C31.5 8 34 10.7 34 14.4C34 22.3 22.5 28.5 22.5 28.5Z" fill="url(#heartGoldGrad)" stroke="#fff" stroke-width="1.2"/>
+    </svg>
+  </span>
+</template>
+
+<!-- OWNER AUTH MODAL (OTP / EMAIL CODE) -->
+<div id="ownerPassModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3 style="color:var(--red);font-size:15px;margin-bottom:8px">ورود امن مدیر با کد جیمیل</h3>
+    <p style="font-size:12px;opacity:.85;margin-bottom:10px">ایمیل مدیر را وارد کنید تا کد تأیید به جیمیل شما ارسال شود:</p>
+
+    <label class="field-label" for="ownerEmailInput">ایمیل مدیر</label>
+    <input id="ownerEmailInput" type="email" placeholder="ایمیل خود را وارد کنید" autocomplete="off">
+
+    <button id="sendOwnerOtpBtn" type="button" class="btn btn-outline" style="width:100%;margin-bottom:10px" onclick="sendOwnerOtpCode()">ارسال کد به جیمیل</button>
+
+    <div id="ownerOtpStatus" class="success hidden" style="margin-bottom:10px"></div>
+
+    <label class="field-label" for="ownerOtpInput">کد تأیید ارسال‌شده به جیمیل</label>
+    <input id="ownerOtpInput" type="text" inputmode="numeric" placeholder="کد ۶ رقمی را وارد کنید" autocomplete="one-time-code" onkeydown="if(event.key==='Enter')verifyOwnerOtpCode()">
+
+    <div style="display:flex;gap:8px">
+      <button id="ownerSubmitBtn" type="button" class="btn btn-primary" style="flex:1" onclick="verifyOwnerOtpCode()">تأیید کد و ورود</button>
+      <button type="button" class="btn btn-outline" style="flex:1" onclick="closeOwnerModal()">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- LANDING -->
+<div id="screen-landing" class="screen active">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      همراه همدل
+    </div>
+    <button type="button" class="btn btn-sm btn-outline" onclick="toggleDark()">🌙</button>
+  </header>
+
+  <div class="card" style="text-align:center">
+    <div class="hero-banner">
+      <h3>همراه همدل | پلتفرم همسریابی/دوستیابی امن بین‌المللی</h3>
+      <p class="promo-copy">
+        جایی که دل‌های هم‌مسیر، صادق و باهدف به هم می‌رسند. در فضای امن، محترمانه و صمیمی «همراه همدل»، هم‌صحبتی قابل اعتماد یا شریک زندگیِ هم‌فکر خود را در سراسر جهان پیدا کنید و با ثبت‌نام همین حالا <strong>۱۰ توکن «دل» هدیه</strong> بگیرید.
+      </p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">+۱۰,۰۰۰</div><div>عضو فعال</div></div>
+      <div class="stat-item"><div class="stars">★★★★★</div><div>رضایت کاربران</div></div>
+    </div>
+    <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:9px" onclick="go('register')">ساخت حساب کاربری و دریافت ۱۰ توکن هدیه</button>
+    <button id="installAppBtn" type="button" class="btn btn-outline hidden" style="width:100%;margin-bottom:9px" onclick="installPWA()">📲 نصب برنامه همراه همدل</button>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button type="button" class="btn btn-outline" style="flex:1" onclick="go('login')">ورود اعضا</button>
+      <button id="ownerLoginBtn" type="button" class="btn btn-outline" style="flex:1" onclick="openOwnerModal()">ورود مدیر</button>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline" style="width:100%" onclick="login(false)">ورود آزمایشی (نمایشی)</button>
+  </div>
+
+  <div class="grid">
+    <div class="menu" onclick="go('about')">معرفی و درباره ما</div>
+    <div class="menu" onclick="go('rules')">قوانین</div>
+    <div class="menu" onclick="go('privacy')">حریم خصوصی</div>
+    <div class="menu" onclick="go('register')">ثبت‌نام سریع</div>
+  </div>
+
+  <div class="card footer-logo-card">
+    <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px">نشان رسمی همراه همدل</div>
+    <img src="./logo.png" alt="لوگوی کامل همراه همدل" class="logo-showcase photo-protect" onerror="handleBrandImageError(this)">
+  </div>
+</div>
+
+<!-- LOGIN AUTH -->
+<div id="screen-login" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      ورود امن اعضا
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button>
+  </header>
+  <div class="card">
+    <h3>ورود به حساب کاربری (Supabase Auth)</h3>
+    <label class="field-label" for="authEmail">ایمیل *</label>
+    <input id="authEmail" type="email" placeholder="example@mail.com">
+
+    <label class="field-label" for="authPassword">رمز عبور *</label>
+    <input id="authPassword" type="password" placeholder="حداقل ۶ کاراکتر" onkeydown="if(event.key==='Enter')doAuthLogin()">
+
+    <button id="authLoginBtn" type="button" class="btn btn-primary" style="width:100%" onclick="doAuthLogin()">ورود به حساب</button>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="screen-register" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      ثبت‌نام
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button>
+  </header>
+  <div class="card">
+    <div class="success" style="margin-bottom:12px;text-align:center">
+      🎁 با تکمیل ثبت‌نام، پیام خوش‌آمدگویی و <strong>۱۰ توکن «دل» هدیه</strong> به حساب شما اضافه می‌شود.
+    </div>
+
+    <label class="field-label" for="regName">نام نمایشی *</label>
+    <input id="regName" placeholder="نام نمایشی *">
+
+    <label class="field-label" for="regGender">جنسیت *</label>
+    <select id="regGender">
+      <option value="">انتخاب جنسیت *</option>
+      <option value="زن">زن</option>
+      <option value="مرد">مرد</option>
+    </select>
+
+    <label class="field-label" for="regPhone">شماره موبایل *</label>
+    <div style="display:flex;gap:8px">
+      <select id="regCountryCode" style="width:155px">
+        <option value="+98" selected>🇮🇷 +98 ایران</option>
+        <option value="+971">🇦🇪 +971 امارات</option>
+        <option value="+44">🇬🇧 +44 انگلیس</option>
+        <option value="+1">🇺🇸 +1 آمریکا</option>
+        <option value="+49">🇩🇪 +49 آلمان</option>
+        <option value="+90">🇹🇷 +90 ترکیه</option>
+        <option value="+964">🇮🇶 +964 عراق</option>
+        <option value="+1">🇨🇦 +1 کانادا</option>
+        <option value="+380">🇺🇦 +380 اوکراین</option>
+        <option value="+7">🇷🇺 +7 روسیه</option>
+        <option value="+48">🇵🇱 +48 لهستان</option>
+        <option value="+358">🇫🇮 +358 فنلاند</option>
+        <option value="+34">🇪🇸 +34 اسپانیا</option>
+        <option value="+39">🇮🇹 +39 ایتالیا</option>
+        <option value="+370">🇱🇹 +370 لیتوانی</option>
+        <option value="+41">🇨🇭 +41 سوئیس</option>
+        <option value="+43">🇦🇹 +43 اتریش</option>
+        <option value="+47">🇳🇴 +47 نروژ</option>
+        <option value="+31">🇳🇱 +31 هلند</option>
+        <option value="+36">🇭🇺 +36 مجارستان</option>
+        <option value="+33">🇫🇷 +33 فرانسه</option>
+        <option value="+46">🇸🇪 +46 سوئد</option>
+        <option value="+966">🇸🇦 +966 عربستان سعودی</option>
+        <option value="+974">🇶🇦 +974 قطر</option>
+        <option value="+965">🇰🇼 +965 کویت</option>
+        <option value="+968">🇴🇲 +968 عمان</option>
+        <option value="+973">🇧🇭 +973 بحرین</option>
+        <option value="+962">🇯🇴 +962 اردن</option>
+        <option value="+961">🇱🇧 +961 لبنان</option>
+        <option value="+20">🇪🇬 +20 مصر</option>
+        <option value="+212">🇲🇦 +212 مراکش</option>
+      </select>
+      <input id="regPhone" placeholder="شماره موبایل *" style="flex:1">
+    </div>
+
+    <label class="field-label" for="regEmail">ایمیل *</label>
+    <input id="regEmail" type="email" placeholder="ایمیل برای احراز هویت *">
+
+    <label class="field-label" for="regPassword">رمز عبور حساب *</label>
+    <input id="regPassword" type="password" placeholder="رمز عبور (حداقل ۶ کاراکتر) *">
+
+    <label class="field-label" for="regAge">سن *</label>
+    <input id="regAge" type="number" placeholder="سن *">
+
+    <label class="field-label" for="regCountry">کشور</label>
+    <select id="regCountry">
+      <option value="">انتخاب کشور</option>
+      <option value="ایران">ایران</option>
+      <option value="آلمان">آلمان</option>
+      <option value="امارات متحده عربی">امارات متحده عربی</option>
+      <option value="انگلستان">انگلستان</option>
+      <option value="آمریکا">آمریکا</option>
+      <option value="ترکیه">ترکیه</option>
+      <option value="عراق">عراق</option>
+      <option value="کانادا">کانادا</option>
+      <option value="هلند">هلند</option>
+      <option value="اوکراین">اوکراین</option>
+      <option value="روسیه">روسیه</option>
+      <option value="لهستان">لهستان</option>
+      <option value="فنلاند">فنلاند</option>
+      <option value="اسپانیا">اسپانیا</option>
+      <option value="ایتالیا">ایتالیا</option>
+      <option value="لیتوانی">لیتوانی</option>
+      <option value="سوئیس">سوئیس</option>
+      <option value="اتریش">اتریش</option>
+      <option value="نروژ">نروژ</option>
+      <option value="مجارستان">مجارستان</option>
+      <option value="عربستان سعودی">عربستان سعودی</option>
+      <option value="قطر">قطر</option>
+      <option value="کویت">کویت</option>
+      <option value="عمان">عمان</option>
+      <option value="بحرین">بحرین</option>
+      <option value="اردن">اردن</option>
+      <option value="لبنان">لبنان</option>
+      <option value="مصر">مصر</option>
+      <option value="مراکش">مراکش</option>
+      <option value="سایر">سایر</option>
+    </select>
+
+    <label class="field-label" for="regProvince">استان / ایالت</label>
+    <input id="regProvince" placeholder="استان / ایالت">
+
+    <label class="field-label" for="regCity">شهر یا روستا</label>
+    <input id="regCity" placeholder="شهر یا روستا">
+
+    <label class="field-label" for="regFullAddress">آدرس دقیق و کامل (محرمانه - فقط مدیر و خود فرد)</label>
+    <input id="regFullAddress" placeholder="آدرس دقیق و کامل">
+
+    <label class="field-label" for="regGalleryInput">انتخاب مستقیم عکس پروفایل از گالری</label>
+    <div class="upload-box">
+      <input id="regGalleryInput" type="file" accept="image/*" style="margin-bottom:4px" onchange="handleGallerySelection(event, 'reg')">
+      <div style="font-size:11px;opacity:.78">عکس پروفایل برای اعضا قابل مشاهده است؛ عکس‌های خصوصی در چت با ۱۰ توکن دل باز می‌شوند</div>
+      <img id="regPhotoPreview" class="upload-preview hidden" alt="پیش‌نمایش عکس">
+    </div>
+
+    <label class="field-label" for="regMediaUrl">یا لینک عکس پروفایل (اختیاری)</label>
+    <input id="regMediaUrl" placeholder="https://...">
+
+    <label class="field-label" for="regEducation">تحصیلات</label>
+    <select id="regEducation">
+      <option value="">تحصیلات</option>
+      <option>زیر دیپلم</option>
+      <option>دیپلم</option>
+      <option>کاردانی</option>
+      <option>کارشناسی</option>
+      <option>کارشناسی ارشد</option>
+      <option>دکترا</option>
+    </select>
+
+    <label class="field-label" for="regJob">شغل *</label>
+    <select id="regJob" onchange="toggleOtherJob()">
+      <option value="">انتخاب شغل *</option>
+      <option>مهندس</option>
+      <option>پزشک</option>
+      <option>معلم</option>
+      <option>کارمند</option>
+      <option>خانه‌دار</option>
+      <option>کارآفرین</option>
+      <option>خیاط</option>
+      <option>آرایشگر</option>
+      <option>آزاد</option>
+      <option>دانشجو</option>
+      <option value="other">سایر</option>
+    </select>
+    <input id="regJobOther" class="hidden" placeholder="توضیح شغل *">
+
+    <label class="field-label" for="regMarital">وضعیت تأهل *</label>
+    <select id="regMarital">
+      <option value="">انتخاب وضعیت تأهل *</option>
+      <option>مجرد</option>
+      <option>مطلقه / مطلق</option>
+      <option>بیوه</option>
+    </select>
+
+    <label class="field-label" for="regChildren">فرزند</label>
+    <select id="regChildren">
+      <option value="">فرزند</option>
+      <option>خیر</option>
+      <option>۱ فرزند</option>
+      <option>۲ فرزند</option>
+      <option>۳ یا بیشتر</option>
+    </select>
+
+    <label class="field-label" for="regGoal">هدف عضویت *</label>
+    <select id="regGoal">
+      <option value="">هدف عضویت *</option>
+      <option value="marriage">ازدواج دائم</option>
+      <option value="friendship">دوستیابی</option>
+      <option value="both">هر دو</option>
+    </select>
+
+    <label class="field-label" for="regBio">بیوگرافی</label>
+    <textarea id="regBio" placeholder="کمی درباره خودتان، روحیات و علایقتان بنویسید..."></textarea>
+
+    <button id="regSubmitBtn" type="button" class="btn btn-primary" style="width:100%" onclick="doRegister()">ثبت‌نام و دریافت ۱۰ توکن</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="screen-home" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      همراه همدل
+    </div>
+    <div>
+      <button type="button" class="btn btn-sm btn-outline" onclick="toggleDark()" style="margin-left:6px">🌙</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
+    </div>
+  </header>
+
+  <div id="welcomeBanner" class="welcome-box hidden"></div>
+
+  <div class="balance">
+    <div class="label">موجودی کیف پول «دل» (جدول wallets)</div>
+    <div class="amount" id="balanceText">—</div>
+    <div id="ownerBadge" class="owner-tag hidden">مدیر • دسترسی کامل</div>
+  </div>
+
+  <div class="grid">
+    <div class="menu" onclick="go('discover')">پیشنهادات</div>
+    <div class="menu" onclick="go('matches')">Matchها و منتخب‌ها</div>
+    <div class="menu" onclick="go('chat')">چت دوطرفه</div>
+    <div class="menu" onclick="go('wallet')">کیف پول و خرید</div>
+    <div class="menu" onclick="go('profile')">پروفایل من</div>
+    <div class="menu" onclick="go('admin')" id="adminBtn">مدیریت</div>
+  </div>
+
+  <div class="card footer-logo-card">
+    <img src="./logo.png" alt="لوگوی کامل همراه همدل" class="logo-showcase photo-protect" onerror="handleBrandImageError(this)">
+  </div>
+</div>
+
+<!-- DISCOVER -->
+<div id="screen-discover" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      پیشنهادات
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
+  <div class="card">
+    <h3>جستجو و فیلتر هوشمند اعضا</h3>
+    <div class="filter-grid">
+      <input id="filterQuery" placeholder="جستجوی نام، شهر یا شغل..." oninput="renderProfiles()">
+      <select id="filterGender" onchange="renderProfiles()">
+        <option value="">همه جنسیت‌ها</option>
+        <option value="زن">فقط خانم‌ها</option>
+        <option value="مرد">فقط آقایان</option>
+      </select>
+      <select id="filterCountry" onchange="renderProfiles()">
+        <option value="">همه کشورها</option>
+      </select>
+      <select id="filterGoal" onchange="renderProfiles()">
+        <option value="">همه اهداف</option>
+        <option value="ازدواج دائم">ازدواج دائم</option>
+        <option value="دوستیابی">دوستیابی</option>
+        <option value="هر دو">هر دو</option>
+      </select>
+      <input id="filterMinAge" type="number" min="18" max="99" placeholder="حداقل سن (مثلاً ۲۰)" oninput="renderProfiles()">
+      <input id="filterMaxAge" type="number" min="18" max="99" placeholder="حداکثر سن (مثلاً ۴۰)" oninput="renderProfiles()">
+    </div>
+    <div id="discoverCountText" style="font-size:11.5px;opacity:.8;text-align:left"></div>
+  </div>
+  <div id="profileList"></div>
+</div>
+
+<!-- VIEW PROFILE -->
+<div id="screen-viewprofile" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      پروفایل
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('discover')">بازگشت</button>
+  </header>
+  <div id="viewProfileContent"></div>
+</div>
+
+<!-- MATCHES -->
+<div id="screen-matches" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      Matchها و منتخب‌ها
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
+  <div id="favoritesSection"></div>
+  <div class="card" style="padding:10px 14px;font-weight:700;color:var(--red)">پیشنهادات آماده گفتگو</div>
+  <div id="matchesList"></div>
+</div>
+
+<!-- CHAT -->
+<div id="screen-chat" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      چت دوطرفه
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
+  <div class="card">
+    <label class="field-label" for="chatPartnerSelect">انتخاب مخاطب برای گفتگوی دوطرفه:</label>
+    <select id="chatPartnerSelect" onchange="selectChatPartner()"></select>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button type="button" class="btn btn-outline btn-sm" style="flex:1" onclick="requestCallWithTokens()">📞 تماس (۵۰ توکن دل)</button>
+      <label class="btn btn-outline btn-sm" style="flex:1;text-align:center;margin:0">
+        🖼️ عکس خصوصی
+        <input id="chatPrivatePhotoInput" type="file" accept="image/*" class="hidden" onchange="handleChatPrivatePhoto(event)">
+      </label>
+    </div>
+    <div style="font-size:11px;opacity:.78;margin-top:6px">
+      هر پیام: <strong>۳ توکن دل</strong> • باز کردن عکس خصوصی دیگران: <strong>۱۰ توکن دل</strong> • تماس: <strong>۵۰ توکن دل</strong> • ارسال لینک، آدرس، شماره تماس و آیدی برای همه رتبه‌ها ممنوع است.
+    </div>
+  </div>
+
+  <div id="chatLock" class="alert">
+    برای ارسال پیام (هر پیام ۳ توکن دل) یا تماس/عکس خصوصی به توکن «دل» نیاز دارید.<br><br>
+    <button type="button" class="btn btn-primary btn-sm" onclick="go('wallet')">شارژ کیف پول</button>
+  </div>
+
+  <div id="chatOpen" class="hidden">
+    <div class="card" id="chatMessages" style="max-height:300px;overflow-y:auto"></div>
+    <input id="chatInput" placeholder="پیام خود را بنویسید (بدون لینک، آدرس، شماره یا آیدی)..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button id="sendChatBtn" type="button" class="btn btn-primary" style="width:100%" onclick="sendChat()">ارسال پیام (۳ توکن دل)</button>
+  </div>
+</div>
+
+<!-- WALLET -->
+<div id="screen-wallet" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      کیف پول
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
+  <div class="balance"><div class="label">موجودی کیف پول «دل»</div><div class="amount" id="walletBal">—</div></div>
+  <div class="card">
+    <h3>شارژ / خرید توکن در جدول wallets</h3>
+    <p style="font-size:12px;margin-bottom:8px">نرخ تقریبی: هر ۵۰ توکن ≈ ۱ دلار ≈ ۲۵۰ هزار تومان</p>
+    <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(50)">خرید ۵۰ توکن</button>
+    <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="buyToken(100)">خرید ۱۰۰ توکن</button>
+    <button type="button" class="btn btn-outline" style="width:100%" onclick="buyToken(500)">خرید ۵۰۰ توکن</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="screen-admin" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      پنل مدیر
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
+  <div class="card">
+    <h3>شما مدیر هستید • تیک آبی + طلایی + بنفش</h3>
+    <p style="font-size:12px;margin-bottom:10px">دسترسی کامل به اطلاعات محرمانه (موبایل، ایمیل، حریم خصوصی، عکس‌ها/فیلم‌ها، آدرس دقیق)</p>
+
+    <div class="card" style="background:rgba(46,125,50,.08)">
+      <h3>آمار ثبت‌نام‌های موفق (مخصوص مدیر)</h3>
+      <div id="adminRegSummary" style="font-size:13px;font-weight:700">تعداد کل ثبت‌نام‌های موفق: ۰</div>
+    </div>
+
+    <div class="card">
+      <h3>ارسال توکن هدیه</h3>
+      <input id="giftUser" placeholder="نام کاربر">
+      <input id="giftAmount" type="number" placeholder="مقدار" value="100">
+      <button type="button" class="btn btn-primary" style="width:100%" onclick="giftToken()">ارسال توکن</button>
+      <div id="giftResult" class="success hidden" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h3>فهرست کامل کاربران، مدیریت تیک‌ها و اطلاعات محرمانه (فقط مدیر)</h3>
+      <div id="adminUsersConfidentialList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="screen-profile" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      پروفایل من
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('home')">بازگشت</button>
+  </header>
+  <div class="card" style="text-align:center">
+    <div id="myAvatarBox" class="avatar" style="width:84px;height:84px;font-size:40px;margin:0 auto 8px;position:relative">
+      👤
+    </div>
+    <div id="myName" style="font-weight:700;font-size:15px">کاربر</div>
+    <div id="myGenderBadge" style="font-size:12px;font-weight:700;color:var(--red);margin-top:3px"></div>
+    <div id="myMeta" style="font-size:12px;opacity:.75;margin-top:4px"></div>
+    <div id="myGoal" style="font-size:12px;color:var(--red);font-weight:700;margin-top:4px"></div>
+    <div id="myPrivateBox" class="consult-box hidden" style="text-align:right;margin-top:10px"></div>
+    <div id="ownerBadges" class="hidden" style="margin-top:8px">
+      <span class="verified" title="تیک آبی">✓</span>
+      <span class="verified badge-gold" title="تیک طلایی">★</span>
+      <span class="verified badge-purple" title="تیک بنفش">◆</span>
+    </div>
+  </div>
+
+  <div id="editMyProfileCard" class="card hidden">
+    <h3>ویرایش سریع اطلاعات و عکس پروفایل</h3>
+    <label class="field-label" for="editGalleryInput">تغییر عکس پروفایل از گالری</label>
+    <div class="upload-box">
+      <input id="editGalleryInput" type="file" accept="image/*" style="margin-bottom:4px" onchange="handleGallerySelection(event, 'edit')">
+      <img id="editPhotoPreview" class="upload-preview hidden" alt="پیش‌نمایش عکس جدید">
+    </div>
+    <label class="field-label" for="editMyCity">شهر</label>
+    <input id="editMyCity" placeholder="شهر">
+    <label class="field-label" for="editMyJob">شغل</label>
+    <input id="editMyJob" placeholder="شغل">
+    <label class="field-label" for="editMyBio">بیوگرافی</label>
+    <textarea id="editMyBio" placeholder="بیوگرافی..."></textarea>
+    <button type="button" class="btn btn-primary" style="width:100%" onclick="saveMyProfileEdits()">ذخیره تغییرات پروفایل</button>
+  </div>
+</div>
+
+<!-- ABOUT / RULES / PRIVACY -->
+<div id="screen-about" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      درباره ما
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button>
+  </header>
+  <div class="card">
+    <h3>همراه همدل | پلتفرم همسریابی/دوستیابی امن بین‌المللی</h3>
+    <p class="promo-copy">
+      «همراه همدل» با هدف ایجاد بستری امن، محترمانه و استاندارد برای آشنایی، دوستیابی سالم و همسریابی بین‌المللی شکل گرفته است. ما کنار شما هستیم تا در محیطی شفاف و صمیمی، ارتباطاتی ماندگار و ارزشمند بسازید.
+    </p>
+  </div>
+</div>
+
+<div id="screen-rules" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      قوانین
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button>
+  </header>
+  <div class="card">
+    <h3>قوانین</h3>
+    <ul style="padding-right:18px;font-size:13px">
+      <li>حداقل سن عضویت ۱۸ سال است</li>
+      <li>هزینه هر پیام در چت ۳ توکن دل، باز کردن عکس خصوصی ۱۰ توکن دل و درخواست تماس ۵۰ توکن دل است</li>
+      <li>ارسال هرگونه لینک، آدرس، شماره تماس و آیدی در چت برای همه کاربران با هر رتبه‌ای کاملاً ممنوع است</li>
+      <li>عکس پروفایل کاربران نمایان است و عکس‌های خصوصی تا زمان صرف توکن تار نمایش داده می‌شوند</li>
+    </ul>
+  </div>
+</div>
+
+<div id="screen-privacy" class="screen">
+  <header>
+    <div class="brand">
+      <span class="brand-slot"></span>
+      حریم خصوصی
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="go('landing')">بازگشت</button>
+  </header>
+  <div class="card">
+    <h3>حریم خصوصی</h3>
+    <p style="font-size:13px">عکس پروفایل کاربران قابل مشاهده است؛ عکس‌های خصوصی در گفتگوها تا زمان پرداخت ۱۰ توکن دل به‌صورت تار نمایش داده می‌شوند و ارسال لینک، آدرس، شماره تماس و آیدی برای همه رتبه‌ها ممنوع است.</p>
+  </div>
+</div>
+
+<div class="bottom-nav hidden" id="bottomNav">
+  <div class="nav-item" onclick="go('home')"><span class="nav-icon-slot" data-icon="home"></span>خانه</div>
+  <div class="nav-item" onclick="go('discover')"><span class="nav-icon-slot" data-icon="discover"></span>پیدا کردن</div>
+  <div class="nav-item" onclick="go('chat')"><span class="nav-icon-slot" data-icon="chat"></span>چت</div>
+  <div class="nav-item" onclick="go('wallet')"><span class="nav-icon-slot" data-icon="wallet"></span>کیف پول</div>
+</div>
+
+<script type="module">
+  let createClientFn = null;
+  try {
+    const mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm');
+    createClientFn = mod.createClient;
+  } catch (e) {
+    try {
+      const mod2 = await import('https://esm.sh/@supabase/supabase-js@2');
+      createClientFn = mod2.createClient;
+    } catch (e2) {}
+  }
+
+  const SUPABASE_URL = 'https://qaongdcdjspvcmqekroa.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFhb25nZGNkanNwdmNtcWVrcm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzAzNTgsImV4cCI6MjExMTU0NjM1OH0.G16nuRNqedNLhhPkO-T4jasxKpUG1zbkUbzn1-Qk8r8';
+
+  const supabase = createClientFn ? createClientFn(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  window.hmrahSupabase = supabase;
+
+  let chatChannel = null;
+
+  window.sbSendOwnerOtp = async function (email) {
+    if (!supabase) return { error: { message: 'اتصال به سرور Supabase برقرار نشد.' } };
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false }
+    });
+    return { error };
+  };
+
+  window.sbVerifyOwnerOtp = async function (email, token) {
+    if (!supabase) return { error: { message: 'اتصال به سرور Supabase برقرار نشد.' } };
+    const { data, error } = await supabase.auth.verifyOtp({
+      email,
+      token,
+      type: 'email'
+    });
+    return { user: data?.user || null, error };
+  };
+
+  window.sbSendAtomicChatOrCall = async function (senderId, receiverId, content, costTokens, isOwnerFlag) {
+    if (!supabase) return { error: { message: 'اتصال به سرور برقرار نیست.' } };
+    try {
+      const { data, error } = await supabase.rpc('send_chat_with_tokens', {
+        p_sender_id: senderId,
+        p_receiver_id: receiverId,
+        p_content: content,
+        p_cost: Number(costTokens || 0),
+        p_is_owner: Boolean(isOwnerFlag)
+      });
+      if (!error) {
+        return {
+          message: data?.message || null,
+          tokens: typeof data?.tokens === 'number' ? data.tokens : null
+        };
+      }
+      if (error.code === 'PGRST202' || /function public\.send_chat_with_tokens/i.test(error.message || '')) {
+        const bal = (await window.sbLoadWallet(senderId)) ?? 0;
+        if (!isOwnerFlag && costTokens > 0 && bal < costTokens) {
+          return { error: { message: 'موجودی توکن کافی نیست.' } };
+        }
+        const { data: inserted, error: insErr } = await supabase
+          .from('messages')
+          .insert([{ sender_id: senderId, receiver_id: receiverId, content }])
+          .select()
+          .single();
+        if (insErr) return { error: { message: insErr.message || 'پیام ارسال نشد.' } };
+        let nextTokens = bal;
+        if (!isOwnerFlag && costTokens > 0) {
+          nextTokens = Math.max(0, bal - Number(costTokens));
+          await supabase
+            .from('wallets')
+            .update({ tokens: nextTokens, updated_at: new Date().toISOString() })
+            .eq('user_id', senderId);
+        }
+        return { message: inserted, tokens: nextTokens };
+      }
+      return { error: { message: error.message || 'عملیات انجام نشد.' } };
+    } catch (e) {
+      return { error: { message: 'خطا در ارتباط با سرور.' } };
+    }
+  };
+
+  window.sbUnlockMediaAtomic = async function (userId, costTokens, isOwnerFlag) {
+    if (!supabase || !userId) return { ok: true, tokens: null };
+    try {
+      const { data, error } = await supabase.rpc('unlock_private_media_with_tokens', {
+        p_user_id: userId,
+        p_cost: Number(costTokens || 0),
+        p_is_owner: Boolean(isOwnerFlag)
+      });
+      if (!error) {
+        return { ok: true, tokens: typeof data?.tokens === 'number' ? data.tokens : null };
+      }
+      if (error.code === 'PGRST202' || /function public\.unlock_private_media_with_tokens/i.test(error.message || '')) {
+        const bal = (await window.sbLoadWallet(userId)) ?? 0;
+        if (!isOwnerFlag && costTokens > 0 && bal < costTokens) {
+          return { ok: false, error: 'موجودی توکن کافی نیست' };
+        }
+        const nextTokens = isOwnerFlag ? bal : Math.max(0, bal - Number(costTokens));
+        if (!isOwnerFlag && costTokens > 0) {
+          const { error: wErr } = await supabase
+            .from('wallets')
+            .upsert({ user_id: userId, tokens: nextTokens, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+          if (wErr) return { ok: false, error: wErr.message };
+        }
+        return { ok: true, tokens: nextTokens };
+      }
+      return { ok: false, error: error.message || 'خطا در باز کردن عکس خصوصی' };
+    } catch (e) {
+      return { ok: false, error: 'خطا در کسر توکن' };
+    }
+  };
+
+  window.sbUploadPhoto = async function (userId, dataUrl) {
+    if (!dataUrl || !dataUrl.startsWith('data:image')) return dataUrl;
+    if (!supabase) return dataUrl;
+    try {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const filePath = `${userId || 'guest'}/${Date.now()}.jpg`;
+      const { error } = await supabase.storage.from('avatars').upload(filePath, blob, {
+        contentType: 'image/jpeg',
+        upsert: true
+      });
+      if (error) return dataUrl;
+      const { data } = supabase.storage.from('avatars').getPublicUrl(filePath);
+      return data?.publicUrl || dataUrl;
+    } catch (e) {
+      return dataUrl;
+    }
+  };
+
+  window.sbGiftTokensByName = async function (displayName, addAmount) {
+    if (!supabase) return false;
+    try {
+      const { data: prof, error: pErr } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('display_name', displayName)
+        .maybeSingle();
+      if (pErr || !prof?.id) return false;
+      const current = (await window.sbLoadWallet(prof.id)) ?? 0;
+      const { error: wErr } = await supabase
+        .from('wallets')
+        .upsert({ user_id: prof.id, tokens: current + Number(addAmount), updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      return !wErr;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  window.sbSignUpAndCreateProfile = async function ({
+    email, password, display_name, gender, age, country, province, city,
+    full_address, phone, education, job, marital, children, goal, bio, media_url
+  }) {
+    if (!supabase) return { error: { message: 'اتصال به سرور Supabase برقرار نشد.' } };
+    const { data: authData, error: authError } = await supabase.auth.signUp({ email, password });
+    if (authError) return { error: authError };
+    const user = authData?.user;
+    if (!user) return { error: { message: 'ثبت‌نام انجام شد؛ لطفاً وارد حساب شوید.' } };
+
+    const finalMedia = media_url ? await window.sbUploadPhoto(user.id, media_url) : '';
+
+    if (authData?.session) {
+      const { error: profError } = await supabase.from('profiles').insert([{
+        id: user.id,
+        display_name,
+        gender,
+        age,
+        country,
+        province,
+        city,
+        full_address,
+        phone,
+        email,
+        education,
+        job,
+        marital,
+        children,
+        goal,
+        bio,
+        media_url: finalMedia
+      }]);
+      if (profError) return { error: profError };
+
+      const { error: walletError } = await supabase.from('wallets').insert([{
+        user_id: user.id,
+        tokens: 10
+      }]);
+      if (walletError) return { error: walletError };
+    }
+
+    return { user, tokens: 10, media_url: finalMedia };
+  };
+
+  window.sbSignIn = async function (email, password) {
+    if (!supabase) return { error: { message: 'اتصال به سرور Supabase برقرار نشد.' } };
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { error };
+    return { user: data.user };
+  };
+
+  window.sbSignOut = async function () {
+    if (!supabase) return;
+    try { await supabase.auth.signOut(); } catch (e) {}
+  };
+
+  window.sbLoadWallet = async function (userId) {
+    if (!supabase) return null;
+    try {
+      const { data, error } = await supabase
+        .from('wallets')
+        .select('tokens')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (error) return null;
+      return data ? Number(data.tokens) : 10;
+    } catch (e) { return null; }
+  };
+
+  window.sbBuyTokens = async function (userId, addAmount) {
+    if (!supabase) return { error: { message: 'اتصال به سرور برقرار نیست.' } };
+    const currentTokens = (await window.sbLoadWallet(userId)) ?? 0;
+    const nextTokens = currentTokens + Number(addAmount);
+    const { data, error } = await supabase
+      .from('wallets')
+      .upsert({ user_id: userId, tokens: nextTokens, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+      .select('tokens')
+      .single();
+    if (error) return { error };
+    return { tokens: Number(data.tokens) };
+  };
+
+  window.sbFetchProfiles = async function () {
+    if (!supabase) return [];
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) return [];
+      return data || [];
+    } catch (e) { return []; }
+  };
+
+  window.sbUpdateProfile = async function (userId, fields) {
+    if (!supabase) return { error: { message: 'اتصال به سرور برقرار نیست.' } };
+    const { error } = await supabase.from('profiles').update(fields).eq('id', userId);
+    return { error };
+  };
+
+  window.sbFetchConversation = async function (myId, partnerId) {
+    if (!supabase) return [];
+    try {
+      const { data, error } = await supabase
+        .from('messages')
+        .select('*')
+        .or(`and(sender_id.eq.${myId},receiver_id.eq.${partnerId}),and(sender_id.eq.${partnerId},receiver_id.eq.${myId})`)
+        .order('created_at', { ascending: true });
+      if (error) return [];
+      return data || [];
+    } catch (e) { return []; }
+  };
+
+  window.sbSubscribeRealtimeMessages = function (myId, onNewMsg) {
+    if (!supabase) return;
+    try {
+      if (chatChannel) {
+        supabase.removeChannel(chatChannel);
+        chatChannel = null;
+      }
+      chatChannel = supabase
+        .channel('hmrah-realtime-messages')
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'messages' },
+          (payload) => {
+            const row = payload.new;
+            if (row && (row.sender_id === myId || row.receiver_id === myId)) {
+              onNewMsg(row);
+            }
+          }
+        )
+        .subscribe();
+    } catch (e) {}
+  };
+
+  window.syncSuccessfulRegistrationsCount = async function () {
+    if (!supabase) return;
+    try {
+      const { count, error } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+      if (!error && typeof count === 'number') {
+        const localCount = Number(localStorage.getItem('hh_success_regs') || '0');
+        const bestCount = Math.max(count, localCount);
+        localStorage.setItem('hh_success_regs', String(bestCount));
+        if (typeof window.renderOwnerRegistrationCount === 'function') {
+          window.renderOwnerRegistrationCount(bestCount);
+        }
+      }
+    } catch (e) {}
+  };
+
+  window.syncSuccessfulRegistrationsCount();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+
+<script>
+window.onerror = function(msg, src, line) {
+  var t = document.getElementById("toast");
+  if (t) {
+    t.textContent = "خطای برنامه (خط " + line + "): " + msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(function() { t.style.display = "none"; }, 4500);
+  }
+};
+
+function mountTwinHeartsAndNavIcons() {
+  const tpl = document.getElementById("twinHeartsTemplate");
+  if (tpl) {
+    document.querySelectorAll(".brand-slot").forEach(slot => {
+      slot.innerHTML = "";
+      slot.appendChild(tpl.content.cloneNode(true));
+    });
+  }
+  const navIcons = {
+    home: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
+    discover: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>',
+    chat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    wallet: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M16 12h4v2h-4a1 1 0 0 1 0-2z"/></svg>'
+  };
+  document.querySelectorAll(".nav-icon-slot").forEach(el => {
+    const key = el.getAttribute("data-icon");
+    if (navIcons[key]) el.innerHTML = navIcons[key];
+  });
+}
+
+const OWNER_EMAIL = "delbardelrobakurd@gmail.com";
+const CHAT_MESSAGE_COST = 3;
+const PRIVATE_MEDIA_UNLOCK_COST = 10;
+const CALL_REQUEST_COST = 50;
+
+function handleBrandImageError(img) {
+  if (!img) return;
+  if (!img.dataset.fallbackTried) {
+    img.dataset.fallbackTried = "1";
+    img.src = "./app-logo-for-hamrah.jpg";
+    return;
+  }
+  img.style.display = "none";
+}
+
+function handleAvatarImageError(img, fallbackEmoji) {
+  if (!img) return;
+  const box = img.parentElement;
+  img.remove();
+  if (box && !box.textContent.trim()) {
+    box.textContent = fallbackEmoji || "👤";
+  }
+}
+
+const sampleUsers = [
+  { id: 101, name: "سارا محمدی", gender: "زن", age: 27, country: "ایران", city: "تهران", education: "کارشناسی ارشد", job: "مهندس", marital: "مجرد", children: "خیر", goal: "ازدواج دائم", bio: "علاقه‌مند به کتاب، سفر و زندگی آرام." },
+  { id: 102, name: "النا کووالنکو", gender: "زن", age: 29, country: "اوکراین", city: "کی‌یف", education: "کارشناسی", job: "معلم", marital: "مجرد", children: "خیر", goal: "هر دو", bio: "معلم زبان، عاشق طبیعت و فرهنگ‌های جدید." },
+  { id: 103, name: "طارق المنصور", gender: "مرد", age: 34, country: "امارات متحده عربی", city: "دبی", education: "کارشناسی ارشد", job: "کارآفرین", marital: "مجرد", children: "خیر", goal: "ازدواج دائم", bio: "فعال در حوزه تجارت بین‌الملل، به دنبال شریک زندگی صادق." },
+  { id: 104, name: "مارکو روسی", gender: "مرد", age: 31, country: "ایتالیا", city: "رم", education: "دکترا", job: "پزشک", marital: "مجرد", children: "خیر", goal: "ازدواج دائم", bio: "عاشق هنر، آشپزی ایتالیایی و گفتگوهای عمیق." },
+  { id: 105, name: "آنا نواک", gender: "زن", age: 26, country: "لهستان", city: "ورشو", education: "کارشناسی", job: "کارمند", marital: "مجرد", children: "خیر", goal: "دوستیابی", bio: "علاقه‌مند به عکاسی و یادگیری زبان‌های جدید." },
+  { id: 106, name: "دیمیتری ایوانف", gender: "مرد", age: 35, country: "روسیه", city: "مسکو", education: "کارشناسی ارشد", job: "مهندس", marital: "مطلقه / مطلق", children: "۱ فرزند", goal: "ازدواج دائم", bio: "مهندس نرم‌افزار، آرام و خانواده‌دوست." },
+  { id: 107, name: "ليلى الحسن", gender: "زن", age: 28, country: "قطر", city: "دوحه", education: "کارشناسی", job: "آرایشگر", marital: "مجرد", children: "خیر", goal: "ازدواج دائم", bio: "علاقه‌مند به مد، زیبایی و سفر." },
+  { id: 108, name: "کارلوس گارسیا", gender: "مرد", age: 32, country: "اسپانیا", city: "مادرید", education: "کارشناسی", job: "آزاد", marital: "مجرد", children: "خیر", goal: "هر دو", bio: "ورزشکار و علاقه‌مند به موسیقی و سینما." },
+  { id: 109, name: "سوفیا لیند", gender: "زن", age: 30, country: "فنلاند", city: "هلسینکی", education: "دکترا", job: "پزشک", marital: 
