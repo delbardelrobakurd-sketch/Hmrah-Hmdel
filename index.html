@@ -244,6 +244,25 @@ textarea{min-height:80px;resize:vertical}
       <span class="brand-slot"></span>
       همراه همدل
     </div>
+    <!-- بخش ۱: گزینه‌های انتخاب زبان در منوی بالای صفحه -->
+<select id="langSwitcher" class="lang-select" aria-label="Language" onchange="setAppLanguage(this.value, true)">
+  <option value="fa">🇮🇷 فارسی</option>
+  <option value="ku-sorani">کوردی سۆرانی (Kurdish Sorani)</option>
+  <option value="ku-kurmanji">Kurdî Kurmancî (کوردی کورمانجی)</option>
+  <option value="ku-southern">کوردی خوارین / کەڵهوڕی</option>
+  <option value="en">🇬🇧 English</option>
+  <option value="ar">🇸🇦 العربية</option>
+  <option value="tr">🇹🇷 Türkçe</option>
+  <option value="de">🇩🇪 Deutsch</option>
+  <option value="fr">🇫🇷 Français</option>
+  <option value="ru">🇷🇺 Русский</option>
+  <option value="es">🇪🇸 Español</option>
+  <option value="it">🇮🇹 Italiano</option>
+  <option value="uk">🇺🇦 Українська</option>
+  <option value="ja">🇯🇵 日本語</option>
+  <option value="ko">🇰🇷 한국어</option>
+  <option value="zh">🇨🇳 中文 (简体)</option>
+</select>
     <button type="button" class="btn btn-sm btn-outline" onclick="toggleDark()">🌙</button>
   </header>
 
@@ -3457,5 +3476,719 @@ renderOwnerRegistrationCount();
 restoreSessionOnLoad();
 try { if (localStorage.getItem("hh_dark") === "1") document.body.classList.add("dark"); } catch (e) {}
 </script>
+  // بخش ۲: دیکشنری کامل زبان‌ها، تشخیص خودکار زبان گوشی و اعمال ترجمه روی صفحه
+const APP_I18N = {
+  fa: {
+    dir: "rtl", lang: "fa",
+    brandName: "همراه همدل",
+    heroTitle: "همراه همدل | پلتفرم همسریابی/دوستیابی امن بین‌المللی",
+    heroCopy: "جایی که دل‌های هم‌مسیر، صادق و باهدف به هم می‌رسند. در فضای امن، محترمانه و صمیمی «همراه همدل»، هم‌صحبتی قابل اعتماد یا شریک زندگیِ هم‌فکر خود را در سراسر جهان پیدا کنید و با ثبت‌نام همین حالا ۱۰ توکن «دل» هدیه بگیرید.",
+    activeMembers: "عضو فعال",
+    userSatisfaction: "رضایت کاربران",
+    createAccBtn: "ساخت حساب کاربری و دریافت ۱۰ توکن هدیه",
+    installBtn: "📲 نصب برنامه همراه همدل",
+    memberLoginBtn: "ورود اعضا",
+    ownerLoginBtn: "ورود مدیریت",
+    demoLoginBtn: "ورود آزمایشی (نمایشی)",
+    aboutMenu: "معرفی و درباره ما",
+    rulesMenu: "قوانین و امنیت",
+    privacyMenu: "حریم خصوصی",
+    quickRegMenu: "ثبت‌نام سریع",
+    officialLogoLabel: "نشان رسمی همراه همدل",
+    navHome: "خانه",
+    navDiscover: "پیدا کردن",
+    navChat: "چت",
+    navWallet: "کیف پول",
+    backBtn: "بازگشت",
+    logoutBtn: "خروج",
+    walletLabel: "موجودی کیف پول «دل» (جدول wallets)",
+    menuDiscover: "پیشنهادات",
+    menuMatches: "Matchها و منتخب‌ها",
+    menuChat: "چت دوطرفه",
+    menuWallet: "کیف پول و خرید",
+    menuProfile: "پروفایل من",
+    menuAdmin: "مدیریت",
+    regGiftBanner: "🎁 با تکمیل ثبت‌نام، پیام خوش‌آمدگویی و ۱۰ توکن «دل» هدیه به حساب شما اضافه می‌شود.",
+    regSubmitBtn: "ثبت‌نام و دریافت ۱۰ توکن",
+    authLoginTitle: "ورود به حساب کاربری",
+    authIdLabel: "ایمیل یا شماره موبایل *",
+    authPassLabel: "رمز عبور *",
+    authLoginSubmit: "ورود به حساب"
+  },
+  "ku-sorani": {
+    dir: "rtl", lang: "ckb",
+    brandName: "ھەمڕاھ ھەمدەڵ",
+    heroTitle: "ھەمڕاھ ھەمدەڵ | پلاتفۆرمی نێودەوڵەتی ئارام بۆ ھاوژیانی و دۆستایەتی",
+    heroCopy: "شوێنێک کە دڵە ھاوڕێ و ڕاستگۆ و بەئامانجەکان پێکدەگەن. لە کەشێکی ئارام، ڕێزدارانە و دۆستانەدا لە سەرانسەری جیھان ھاوڕێی جێی متمانە یان ھاوبەشی ژیان بدۆزەرەوە و ھەر ئێستا بە تۆمارکردن ١٠ تۆکنی «دڵ» بە دیاری وەربگرە.",
+    activeMembers: "ئەندامی چالاک",
+    userSatisfaction: "ڕەزامەندی بەکارھێنەران",
+    createAccBtn: "دروستکردنی ھەژمار و وەرگرتنی ١٠ تۆکنی دیاری",
+    installBtn: "📲 دامەزراندنی ئەپڵیکەیشنی ھەمڕاھ ھەمدەڵ",
+    memberLoginBtn: "چوونەژوورەوەی ئەندامان",
+    ownerLoginBtn: "چوونەژوورەوەی بەڕێوەبەر",
+    demoLoginBtn: "چوونەژوورەوەی تاقیکاری",
+    aboutMenu: "ناساندن و دەربارەی ئێمە",
+    rulesMenu: "یاسا و ئاسایش",
+    privacyMenu: "پاراستنی نھێنی",
+    quickRegMenu: "تۆمارکردنی خێرا",
+    officialLogoLabel: "نیشانی فەرمی ھەمڕاھ ھەمدەڵ",
+    navHome: "سەرەکی",
+    navDiscover: "دۆزینەوە",
+    navChat: "چات",
+    navWallet: "جزدان",
+    backBtn: "گەڕانەوە",
+    logoutBtn: "چوونەدەرەوە",
+    walletLabel: "باڵانسی جزدانی «دڵ»",
+    menuDiscover: "پێشنیارەکان",
+    menuMatches: "گونجان و دڵخوازەکان",
+    menuChat: "چاتی دوولایەنە",
+    menuWallet: "جزدان و کڕین",
+    menuProfile: "پرۆفایلی من",
+    menuAdmin: "بەڕێوەبردن",
+    regGiftBanner: "🎁 بە تەواوکردنی تۆمارکردن، پەیامی بەخێرھاتن و ١٠ تۆکنی دیاری «دڵ» بۆ ھەژمارەکەت زیاد دەکرێت.",
+    regSubmitBtn: "تۆمارکردن و وەرگرتنی ١٠ تۆکن",
+    authLoginTitle: "چوونەژوورەوە بۆ ھەژمار",
+    authIdLabel: "ئیمەیڵ یان ژمارەی مۆبایل *",
+    authPassLabel: "وشەی تێپەڕ *",
+    authLoginSubmit: "چوونەژوورەوە"
+  },
+  "ku-kurmanji": {
+    dir: "ltr", lang: "kmr",
+    brandName: "Hemrah Hemdel",
+    heroTitle: "Hemrah Hemdel | Platforma Hevjiyan û Hevaltiya Navneteweyî ya Ewle",
+    heroCopy: "Cihê ku dilên dilsoz û bi armanc digihîjin hev. Di hawîrdoreke ewle, bi rêz û germ de li seranserê cîhanê hevalekî pêbawer an hevjînê jiyanê bibînin û niha bi qeydkirinê 10 tokenên «Dil» wekî diyarî bistînin.",
+    activeMembers: "Endamên Çalak",
+    userSatisfaction: "Razîbûna Bikarhêneran",
+    createAccBtn: "Hesab Çêke û 10 Tokenên Diyariyê Bistîne",
+    installBtn: "📲 Sepana Hemrah Hemdel Saz Bike",
+    memberLoginBtn: "Têketina Endaman",
+    ownerLoginBtn: "Têketina Rêveberiyê",
+    demoLoginBtn: "Têketina Demo",
+    aboutMenu: "Derbarê Me De",
+    rulesMenu: "Qanûn û Ewlehî",
+    privacyMenu: "Nepenî",
+    quickRegMenu: "Qeydkirina Lez",
+    officialLogoLabel: "Sembola Fermî ya Hemrah Hemdel",
+    navHome: "Sereke",
+    navDiscover: "Bigerîne",
+    navChat: "Sohbet",
+    navWallet: "Berîk",
+    backBtn: "Vegere",
+    logoutBtn: "Derkeve",
+    walletLabel: "Bakîyeya Berîka «Dil»",
+    menuDiscover: "Pêşniyar",
+    menuMatches: "Lihevhatin û Bijare",
+    menuChat: "Sohbeta Dualî",
+    menuWallet: "Berîk û Kirîn",
+    menuProfile: "Profîla Min",
+    menuAdmin: "Rêveberî",
+    regGiftBanner: "🎁 Bi qedandina qeydê, peyama bi xêr hatinê û 10 tokenên «Dil» wekî diyarî li hesabê we tên zêdekirin.",
+    regSubmitBtn: "Qeyd Bibe û 10 Token Bistîne",
+    authLoginTitle: "Têketina Hesabî",
+    authIdLabel: "E-name an Jimareya Mobîl *",
+    authPassLabel: "Şîfre *",
+    authLoginSubmit: "Têkeve"
+  },
+  "ku-southern": {
+    dir: "rtl", lang: "sdh",
+    brandName: "ھەمڕاھ ھەمدەڵ",
+    heroTitle: "ھەمڕاھ ھەمدەڵ | پلاتفۆرم ناودەوڵەتی ئارام ئەڕا ھاوسەرگیری و دۆستایەتی",
+    heroCopy: "جیوەێک کە دڵەیل ڕاسگۆ و بائامانج وە یەک ڕەسن. لە کەشێ ئارام، باڕێز و دۆستانە لە گشت دنیا ھاوڕێی جێ متمانە یا ھاوبەش ژیان پەیا بکەن و ھەر ئیسە با نۆمەرکردن ١٠ تۆکن «دڵ» دیاری بگرن.",
+    activeMembers: "ئەندام چالاک",
+    userSatisfaction: "ڕەزامەنی کاربەرەیل",
+    createAccBtn: "درس کردن حیساب و گردن ١٠ تۆکن دیاری",
+    installBtn: "📲 داونڵۆد ئەپڵیکەیشن ھەمڕاھ ھەمدەڵ",
+    memberLoginBtn: "ورود ئەندامەیل",
+    ownerLoginBtn: "ورود مودیریەت",
+    demoLoginBtn: "ورود تاقیکاری",
+    aboutMenu: "دەربارەی ئیمە",
+    rulesMenu: "یاسا و ئەمنیەت",
+    privacyMenu: "حەریم شەخسی",
+    quickRegMenu: "نۆمەرکردن زوی",
+    officialLogoLabel: "نیشان ڕەسمی ھەمڕاھ ھەمدەڵ",
+    navHome: "ماڵ",
+    navDiscover: "پەیا کردن",
+    navChat: "چەت",
+    navWallet: "جزدان",
+    backBtn: "وەگەرد",
+    logoutBtn: "دەرچگن",
+    walletLabel: "مەوجودی جزدان «دڵ»",
+    menuDiscover: "پێشنیارەیل",
+    menuMatches: "ھاوڕێەیل و ھەڵبژاردەیل",
+    menuChat: "چەت دوولایەنە",
+    menuWallet: "جزدان و سەن",
+    menuProfile: "پرۆفایل من",
+    menuAdmin: "مودیریەت",
+    regGiftBanner: "🎁 با تەواوکردن نۆمەرکردن، پەیام خوەشھاتن و ١٠ تۆکن دیاری «دڵ» ئەڕا حیسابد زیادەو بوود.",
+    regSubmitBtn: "نۆمەرکردن و گردن ١٠ تۆکن",
+    authLoginTitle: "ورود وە حیساب کاربەری",
+    authIdLabel: "ئیمەیل یا ژمارە مۆبایل *",
+    authPassLabel: "ڕەمز عبور *",
+    authLoginSubmit: "ورود وە حیساب"
+  },
+  en: {
+    dir: "ltr", lang: "en",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | Safe International Dating & Matchmaking",
+    heroCopy: "Where sincere, purpose-driven hearts meet. In the safe, respectful, and warm space of Hamrah Hamdel, find a trusted companion or like-minded life partner worldwide and get 10 free Del tokens upon sign-up.",
+    activeMembers: "Active Members",
+    userSatisfaction: "User Rating",
+    createAccBtn: "Create Account & Get 10 Free Tokens",
+    installBtn: "📲 Install Hamrah Hamdel App",
+    memberLoginBtn: "Member Login",
+    ownerLoginBtn: "Admin Login",
+    demoLoginBtn: "Demo Login",
+    aboutMenu: "About Us",
+    rulesMenu: "Rules & Safety",
+    privacyMenu: "Privacy Policy",
+    quickRegMenu: "Quick Sign-Up",
+    officialLogoLabel: "Official Hamrah Hamdel Emblem",
+    navHome: "Home",
+    navDiscover: "Discover",
+    navChat: "Chat",
+    navWallet: "Wallet",
+    backBtn: "Back",
+    logoutBtn: "Logout",
+    walletLabel: "Del Token Wallet Balance",
+    menuDiscover: "Suggestions",
+    menuMatches: "Matches & Favorites",
+    menuChat: "Direct Chat",
+    menuWallet: "Wallet & Top-Up",
+    menuProfile: "My Profile",
+    menuAdmin: "Admin Panel",
+    regGiftBanner: "🎁 Completing registration adds a welcome message and 10 free Del tokens to your wallet.",
+    regSubmitBtn: "Sign Up & Claim 10 Tokens",
+    authLoginTitle: "Account Sign In",
+    authIdLabel: "Email or Mobile Number *",
+    authPassLabel: "Password *",
+    authLoginSubmit: "Sign In"
+  },
+  ar: {
+    dir: "rtl", lang: "ar",
+    brandName: "همراه همدل",
+    heroTitle: "همراه همدل | منصة تعارف وزواج دولية آمنة",
+    heroCopy: "حيث تلتقي القلوب الصادقة ذات الهدف المشترك. في بيئة آمنة ومحترمة ودافئة، اعثر على رفيق موثوق أو شريك حياة مناسب حول العالم واحصل على ١٠ توكنات «دل» هدية عند التسجيل.",
+    activeMembers: "عضو نشط",
+    userSatisfaction: "رضا المستخدمين",
+    createAccBtn: "إنشاء حساب والحصول على ١٠ توكنات مجانية",
+    installBtn: "📲 تثبيت تطبيق همراه همدل",
+    memberLoginBtn: "دخول الأعضاء",
+    ownerLoginBtn: "دخول الإدارة",
+    demoLoginBtn: "دخول تجريبي",
+    aboutMenu: "عن المنصة",
+    rulesMenu: "القوانين والأمان",
+    privacyMenu: "الخصوصية",
+    quickRegMenu: "تسجيل سريع",
+    officialLogoLabel: "الشعار الرسمي لـ همراه همدل",
+    navHome: "الرئيسية",
+    navDiscover: "اكتشف",
+    navChat: "الدردشة",
+    navWallet: "المحفظة",
+    backBtn: "رجوع",
+    logoutBtn: "خروج",
+    walletLabel: "رصيد محفظة «دل»",
+    menuDiscover: "الاقتراحات",
+    menuMatches: "التوافق والمفضلة",
+    menuChat: "دردشة مباشرة",
+    menuWallet: "المحفظة والشحن",
+    menuProfile: "ملفي الشخصي",
+    menuAdmin: "الإدارة",
+    regGiftBanner: "🎁 عند إتمام التسجيل ستحصل على رسالة ترحيب و١٠ توكنات «دل» هدية في محفظتك.",
+    regSubmitBtn: "إتمام التسجيل واستلام ١٠ توكنات",
+    authLoginTitle: "تسجيل الدخول إلى الحساب",
+    authIdLabel: "البريد الإلكتروني أو رقم الجوال *",
+    authPassLabel: "كلمة المرور *",
+    authLoginSubmit: "دخول"
+  },
+  tr: {
+    dir: "ltr", lang: "tr",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | Güvenli Uluslararası Tanışma ve Eşleşme",
+    heroCopy: "Samimi ve ortak hedefli kalplerin buluştuğu yer. Güvenli, saygılı ve samimi ortamımızda güvenilir bir yol arkadaşı veya hayat arkadaşı bulun ve hemen 10 Del jetonu kazanın.",
+    activeMembers: "Aktif Üye",
+    userSatisfaction: "Kullanıcı Memnuniyeti",
+    createAccBtn: "Hesap Oluştur ve 10 Hediye Jeton Al",
+    installBtn: "📲 Uygulamayı Yükle",
+    memberLoginBtn: "Üye Girişi",
+    ownerLoginBtn: "Yönetici Girişi",
+    demoLoginBtn: "Demo Giriş",
+    aboutMenu: "Hakkımızda",
+    rulesMenu: "Kurallar ve Güvenlik",
+    privacyMenu: "Gizlilik",
+    quickRegMenu: "Hızlı Kayıt",
+    officialLogoLabel: "Resmi Hamrah Hamdel Logosu",
+    navHome: "Ana Sayfa",
+    navDiscover: "Keşfet",
+    navChat: "Sohbet",
+    navWallet: "Cüzdan",
+    backBtn: "Geri",
+    logoutBtn: "Çıkış",
+    walletLabel: "Del Cüzdan Bakiyesi",
+    menuDiscover: "Öneriler",
+    menuMatches: "Eşleşmeler ve Favoriler",
+    menuChat: "Karşılıklı Sohbet",
+    menuWallet: "Cüzdan ve Yükleme",
+    menuProfile: "Profilim",
+    menuAdmin: "Yönetim",
+    regGiftBanner: "🎁 Kaydı tamamladığınızda hoş geldin mesajı ve 10 hediye Del jetonu hesabınıza eklenir.",
+    regSubmitBtn: "Kaydol ve 10 Jeton Al",
+    authLoginTitle: "Hesaba Giriş Yap",
+    authIdLabel: "E-posta veya Cep Telefonu *",
+    authPassLabel: "Şifre *",
+    authLoginSubmit: "Giriş Yap"
+  },
+  de: {
+    dir: "ltr", lang: "de",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | Sichere Internationale Partnersuche",
+    heroCopy: "Wo ehrliche und zielstrebige Herzen zusammenfinden. Finden Sie in einer sicheren und herzlichen Umgebung weltweit einen vertrauensvollen Gesprächspartner oder Lebenspartner und erhalten Sie 10 Del-Token.",
+    activeMembers: "Aktive Mitglieder",
+    userSatisfaction: "Zufriedenheit",
+    createAccBtn: "Konto erstellen & 10 Gratis-Token sichern",
+    installBtn: "📲 App installieren",
+    memberLoginBtn: "Mitglieder-Login",
+    ownerLoginBtn: "Admin-Login",
+    demoLoginBtn: "Demo-Login",
+    aboutMenu: "Über uns",
+    rulesMenu: "Regeln & Sicherheit",
+    privacyMenu: "Datenschutz",
+    quickRegMenu: "Schnellregistrierung",
+    officialLogoLabel: "Offizielles Emblem von Hamrah Hamdel",
+    navHome: "Start",
+    navDiscover: "Entdecken",
+    navChat: "Chat",
+    navWallet: "Wallet",
+    backBtn: "Zurück",
+    logoutBtn: "Abmelden",
+    walletLabel: "Del-Token Guthaben",
+    menuDiscover: "Vorschläge",
+    menuMatches: "Matches & Favoriten",
+    menuChat: "Direkt-Chat",
+    menuWallet: "Wallet & Aufladen",
+    menuProfile: "Mein Profil",
+    menuAdmin: "Verwaltung",
+    regGiftBanner: "🎁 Nach Abschluss der Registrierung erhalten Sie eine Begrüßung und 10 Del-Token.",
+    regSubmitBtn: "Registrieren & 10 Token erhalten",
+    authLoginTitle: "Anmelden",
+    authIdLabel: "E-Mail oder Mobilnummer *",
+    authPassLabel: "Passwort *",
+    authLoginSubmit: "Einloggen"
+  },
+  fr: {
+    dir: "ltr", lang: "fr",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | Rencontres & Relations Sécurisées",
+    heroCopy: "Là où se rencontrent des cœurs sincères et alignés. Dans un espace sûr, respectueux et chaleureux, trouvez un compagnon de confiance ou un partenaire de vie et recevez 10 jetons Del.",
+    activeMembers: "Membres actifs",
+    userSatisfaction: "Satisfaction",
+    createAccBtn: "Créer un compte et recevoir 10 jetons",
+    installBtn: "📲 Installer l'application",
+    memberLoginBtn: "Connexion membre",
+    ownerLoginBtn: "Connexion admin",
+    demoLoginBtn: "Connexion démo",
+    aboutMenu: "À propos",
+    rulesMenu: "Règles & Sécurité",
+    privacyMenu: "Confidentialité",
+    quickRegMenu: "Inscription rapide",
+    officialLogoLabel: "Emblème officiel Hamrah Hamdel",
+    navHome: "Accueil",
+    navDiscover: "Découvrir",
+    navChat: "Chat",
+    navWallet: "Portefeuille",
+    backBtn: "Retour",
+    logoutBtn: "Déconnexion",
+    walletLabel: "Solde du portefeuille Del",
+    menuDiscover: "Suggestions",
+    menuMatches: "Matchs & Favoris",
+    menuChat: "Chat direct",
+    menuWallet: "Portefeuille & Recharge",
+    menuProfile: "Mon profil",
+    menuAdmin: "Administration",
+    regGiftBanner: "🎁 L'inscription ajoute un message de bienvenue et 10 jetons Del offerts.",
+    regSubmitBtn: "S'inscrire et recevoir 10 jetons",
+    authLoginTitle: "Connexion au compte",
+    authIdLabel: "E-mail ou mobile *",
+    authPassLabel: "Mot de passe *",
+    authLoginSubmit: "Se connecter"
+  },
+  ru: {
+    dir: "ltr", lang: "ru",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | Безопасные международные знакомства",
+    heroCopy: "Где встречаются искренние и целеустремлённые сердца. В безопасной и тёплой атмосфере найдите надёжного собеседника или спутника жизни и получите 10 токенов Del при регистрации.",
+    activeMembers: "Активных участников",
+    userSatisfaction: "Отзывы пользователей",
+    createAccBtn: "Создать аккаунт и получить 10 токенов",
+    installBtn: "📲 Установить приложение",
+    memberLoginBtn: "Вход для участников",
+    ownerLoginBtn: "Вход администратора",
+    demoLoginBtn: "Демо-вход",
+    aboutMenu: "О нас",
+    rulesMenu: "Правила и безопасность",
+    privacyMenu: "Конфиденциальность",
+    quickRegMenu: "Быстрая регистрация",
+    officialLogoLabel: "Официальный логотип Hamrah Hamdel",
+    navHome: "Главная",
+    navDiscover: "Поиск",
+    navChat: "Чат",
+    navWallet: "Кошелёк",
+    backBtn: "Назад",
+    logoutBtn: "Выйти",
+    walletLabel: "Баланс кошелька Del",
+    menuDiscover: "Рекомендации",
+    menuMatches: "Пары и избранное",
+    menuChat: "Личный чат",
+    menuWallet: "Кошелёк и пополнение",
+    menuProfile: "Мой профиль",
+    menuAdmin: "Управление",
+    regGiftBanner: "🎁 После регистрации на ваш баланс начисляются приветствие и 10 токенов Del.",
+    regSubmitBtn: "Зарегистрироваться и получить 10 токенов",
+    authLoginTitle: "Вход в аккаунт",
+    authIdLabel: "Email или номер телефона *",
+    authPassLabel: "Пароль *",
+    authLoginSubmit: "Войти"
+  },
+  es: {
+    dir: "ltr", lang: "es",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | Citas y Conexiones Seguras",
+    heroCopy: "Donde se encuentran corazones sinceros con un mismo propósito. En un espacio seguro, respetuoso y cercano, encuentra una compañía confiable o pareja y recibe 10 tokens Del al registrarte.",
+    activeMembers: "Miembros activos",
+    userSatisfaction: "Valoración",
+    createAccBtn: "Crear cuenta y recibir 10 tokens",
+    installBtn: "📲 Instalar aplicación",
+    memberLoginBtn: "Acceso miembros",
+    ownerLoginBtn: "Acceso admin",
+    demoLoginBtn: "Acceso demo",
+    aboutMenu: "Acerca de",
+    rulesMenu: "Reglas y seguridad",
+    privacyMenu: "Privacidad",
+    quickRegMenu: "Registro rápido",
+    officialLogoLabel: "Emblema oficial Hamrah Hamdel",
+    navHome: "Inicio",
+    navDiscover: "Descubrir",
+    navChat: "Chat",
+    navWallet: "Billetera",
+    backBtn: "Volver",
+    logoutBtn: "Salir",
+    walletLabel: "Saldo de billetera Del",
+    menuDiscover: "Sugerencias",
+    menuMatches: "Matches y favoritos",
+    menuChat: "Chat directo",
+    menuWallet: "Billetera y recarga",
+    menuProfile: "Mi perfil",
+    menuAdmin: "Administración",
+    regGiftBanner: "🎁 Al completar el registro recibirás un mensaje de bienvenida y 10 tokens Del.",
+    regSubmitBtn: "Registrarse y obtener 10 tokens",
+    authLoginTitle: "Iniciar sesión",
+    authIdLabel: "Correo o teléfono móvil *",
+    authPassLabel: "Contraseña *",
+    authLoginSubmit: "Entrar"
+  },
+  it: {
+    dir: "ltr", lang: "it",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | Incontri e Relazioni Sicure",
+    heroCopy: "Dove si incontrano cuori sinceri e con obiettivi condivisi. In uno spazio sicuro, rispettoso e accogliente, trova un compagno affidabile o un partner di vita e ricevi 10 token Del.",
+    activeMembers: "Membri attivi",
+    userSatisfaction: "Valutazione",
+    createAccBtn: "Crea account e ricevi 10 token",
+    installBtn: "📲 Installa l'app",
+    memberLoginBtn: "Accesso membri",
+    ownerLoginBtn: "Accesso admin",
+    demoLoginBtn: "Accesso demo",
+    aboutMenu: "Chi siamo",
+    rulesMenu: "Regole e sicurezza",
+    privacyMenu: "Privacy",
+    quickRegMenu: "Registrazione rapida",
+    officialLogoLabel: "Emblema ufficiale Hamrah Hamdel",
+    navHome: "Home",
+    navDiscover: "Scopri",
+    navChat: "Chat",
+    navWallet: "Portafoglio",
+    backBtn: "Indietro",
+    logoutBtn: "Esci",
+    walletLabel: "Saldo portafoglio Del",
+    menuDiscover: "Suggerimenti",
+    menuMatches: "Match e preferiti",
+    menuChat: "Chat diretta",
+    menuWallet: "Portafoglio e ricarica",
+    menuProfile: "Il mio profilo",
+    menuAdmin: "Amministrazione",
+    regGiftBanner: "🎁 Completando la registrazione riceverai un messaggio di benvenuto e 10 token Del.",
+    regSubmitBtn: "Registrati e ricevi 10 token",
+    authLoginTitle: "Accesso all'account",
+    authIdLabel: "Email o cellulare *",
+    authPassLabel: "Password *",
+    authLoginSubmit: "Accedi"
+  },
+  uk: {
+    dir: "ltr", lang: "uk",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | Безпечні міжнародні знайомства",
+    heroCopy: "Де зустрічаються щирі серця зі спільними цілями. У безпечному та теплому просторі знайдіть надійного співрозмовника або партнера для життя та отримайте 10 токенів Del при реєстрації.",
+    activeMembers: "Активних учасників",
+    userSatisfaction: "Оцінка користувачів",
+    createAccBtn: "Створити акаунт і отримати 10 токенів",
+    installBtn: "📲 Встановити застосунок",
+    memberLoginBtn: "Вхід для учасників",
+    ownerLoginBtn: "Вхід адміністратора",
+    demoLoginBtn: "Демо-вхід",
+    aboutMenu: "Про нас",
+    rulesMenu: "Правила та безпека",
+    privacyMenu: "Конфіденційність",
+    quickRegMenu: "Швидка реєстрація",
+    officialLogoLabel: "Офіційний логотип Hamrah Hamdel",
+    navHome: "Головна",
+    navDiscover: "Пошук",
+    navChat: "Чат",
+    navWallet: "Гаманець",
+    backBtn: "Назад",
+    logoutBtn: "Вийти",
+    walletLabel: "Баланс гаманця Del",
+    menuDiscover: "Пропозиції",
+    menuMatches: "Пари та обране",
+    menuChat: "Особистий чат",
+    menuWallet: "Гаманець і поповнення",
+    menuProfile: "Мій профіль",
+    menuAdmin: "Керування",
+    regGiftBanner: "🎁 Після реєстрації ви отримаєте вітальне повідомлення та 10 токенів Del.",
+    regSubmitBtn: "Зареєструватися і отримати 10 токенів",
+    authLoginTitle: "Вхід в акаунт",
+    authIdLabel: "Email або номер телефону *",
+    authPassLabel: "Пароль *",
+    authLoginSubmit: "Увійти"
+  },
+  ja: {
+    dir: "ltr", lang: "ja",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | 安全な国際マッチング＆交際プラットフォーム",
+    heroCopy: "誠実で目的意識のある心が出会う場所。安心で礼儀正しく温かいHamrah Hamdelで、世界中の信頼できるパートナーや人生の伴侶を見つけ、今すぐ登録して10 Delトークンを受け取りましょう。",
+    activeMembers: "アクティブ会員",
+    userSatisfaction: "ユーザー満足度",
+    createAccBtn: "アカウント作成＆10無料トークン獲得",
+    installBtn: "📲 アプリをインストール",
+    memberLoginBtn: "会員ログイン",
+    ownerLoginBtn: "管理者ログイン",
+    demoLoginBtn: "デモログイン",
+    aboutMenu: "私たちについて",
+    rulesMenu: "ルールと安全",
+    privacyMenu: "プライバシー",
+    quickRegMenu: "クイック登録",
+    officialLogoLabel: "Hamrah Hamdel 公式エンブレム",
+    navHome: "ホーム",
+    navDiscover: "さがす",
+    navChat: "チャット",
+    navWallet: "ウォレット",
+    backBtn: "戻る",
+    logoutBtn: "ログアウト",
+    walletLabel: "Delトークン残高",
+    menuDiscover: "おすすめ",
+    menuMatches: "マッチ＆お気に入り",
+    menuChat: "ダイレクトチャット",
+    menuWallet: "ウォレット＆購入",
+    menuProfile: "マイプロフィール",
+    menuAdmin: "管理画面",
+    regGiftBanner: "🎁 登録完了でウェルカムメッセージと10 Delトークンが付与されます。",
+    regSubmitBtn: "登録して10トークンを受け取る",
+    authLoginTitle: "アカウントログイン",
+    authIdLabel: "メールまたは携帯番号 *",
+    authPassLabel: "パスワード *",
+    authLoginSubmit: "ログイン"
+  },
+  ko: {
+    dir: "ltr", lang: "ko",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | 안전한 국제 매칭 및 교제 플랫폼",
+    heroCopy: "진실하고 뚜렷한 목표를 가진 마음이 만나는 곳. 안전하고 존중 넘치는 Hamrah Hamdel에서 전 세계의 믿을 수 있는 대화 상대나 인생의 동반자를 만나고 지금 가입하여 10 Del 토큰을 받으세요.",
+    activeMembers: "활성 회원",
+    userSatisfaction: "사용자 만족도",
+    createAccBtn: "계정 만들기 및 무료 10 토큰 받기",
+    installBtn: "📲 앱 설치하기",
+    memberLoginBtn: "회원 로그인",
+    ownerLoginBtn: "관리자 로그인",
+    demoLoginBtn: "체험 로그인",
+    aboutMenu: "소개",
+    rulesMenu: "규칙 및 안전",
+    privacyMenu: "개인정보 보호",
+    quickRegMenu: "빠른 가입",
+    officialLogoLabel: "Hamrah Hamdel 공식 엠블럼",
+    navHome: "홈",
+    navDiscover: "둘러보기",
+    navChat: "채팅",
+    navWallet: "지갑",
+    backBtn: "뒤로",
+    logoutBtn: "로그아웃",
+    walletLabel: "Del 토큰 지갑 잔액",
+    menuDiscover: "추천",
+    menuMatches: "매치 및 즐겨찾기",
+    menuChat: "1:1 채팅",
+    menuWallet: "지갑 및 충전",
+    menuProfile: "내 프로필",
+    menuAdmin: "관리자",
+    regGiftBanner: "🎁 가입을 완료하면 환영 메시지와 10 Del 토큰이 지갑에 지급됩니다.",
+    regSubmitBtn: "가입하고 10 토큰 받기",
+    authLoginTitle: "계정 로그인",
+    authIdLabel: "이메일 또는 휴대폰 번호 *",
+    authPassLabel: "비밀번호 *",
+    authLoginSubmit: "로그인"
+  },
+  zh: {
+    dir: "ltr", lang: "zh-CN",
+    brandName: "Hamrah Hamdel",
+    heroTitle: "Hamrah Hamdel | 安全国际婚恋与交友平台",
+    heroCopy: "让真诚、有共同目标的心灵相遇。在安全、尊重且温暖的 Hamrah Hamdel 中寻找全球值得信赖的伴侣或知己，立即注册即可获赠 10 颗 Del 代币。",
+    activeMembers: "活跃会员",
+    userSatisfaction: "用户满意度",
+    createAccBtn: "创建账号并领取 10 枚免费代币",
+    installBtn: "📲 安装应用",
+    memberLoginBtn: "会员登录",
+    ownerLoginBtn: "管理员登录",
+    demoLoginBtn: "演示登录",
+    aboutMenu: "关于我们",
+    rulesMenu: "规则与安全",
+    privacyMenu: "隐私政策",
+    quickRegMenu: "快速注册",
+    officialLogoLabel: "Hamrah Hamdel 官方徽章",
+    navHome: "首页",
+    navDiscover: "发现",
+    navChat: "聊天",
+    navWallet: "钱包",
+    backBtn: "返回",
+    logoutBtn: "退出",
+    walletLabel: "Del 代币钱包余额",
+    menuDiscover: "推荐",
+    menuMatches: "匹配与收藏",
+    menuChat: "双向聊天",
+    menuWallet: "钱包与充值",
+    menuProfile: "我的资料",
+    menuAdmin: "管理后台",
+    regGiftBanner: "🎁 完成注册即可获得欢迎信息及 10 枚赠送 Del 代币。",
+    regSubmitBtn: "注册并领取 10 代币",
+    authLoginTitle: "登录账号",
+    authIdLabel: "邮箱或手机号 *",
+    authPassLabel: "密码 *",
+    authLoginSubmit: "登录"
+  }
+};
+
+function detectDeviceLanguage() {
+  try {
+    const saved = localStorage.getItem("hh_user_lang");
+    if (saved && APP_I18N[saved]) return saved;
+  } catch (e) {}
+  const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language || "fa"];
+  for (const raw of candidates) {
+    const low = String(raw || "").toLowerCase();
+    if (low.startsWith("ckb") || low.includes("sorani")) return "ku-sorani";
+    if (low.startsWith("kmr") || low.includes("kurmanji")) return "ku-kurmanji";
+    if (low.startsWith("sdh") || low.includes("southern")) return "ku-southern";
+    if (low.startsWith("ku")) return "ku-sorani";
+    if (low.startsWith("ja")) return "ja";
+    if (low.startsWith("ko")) return "ko";
+    if (low.startsWith("zh")) return "zh";
+    const code = low.split("-")[0];
+    if (APP_I18N[code]) return code;
+  }
+  return "en";
+}
+
+function setAppLanguage(langCode, persist) {
+  const code = APP_I18N[langCode] ? langCode : "fa";
+  const dict = APP_I18N[code];
+  document.documentElement.lang = dict.lang;
+  document.documentElement.dir = dict.dir;
+  document.body.dir = dict.dir;
+  document.body.style.textAlign = dict.dir === "rtl" ? "right" : "left";
+
+  const switcher = document.getElementById("langSwitcher");
+  if (switcher) switcher.value = code;
+
+  if (persist) {
+    try { localStorage.setItem("hh_user_lang", code); } catch (e) {}
+  }
+
+  const heroTitle = document.querySelector("#screen-landing .hero-banner h3");
+  if (heroTitle) heroTitle.textContent = dict.heroTitle;
+  const heroCopy = document.querySelector("#screen-landing .hero-banner .promo-copy");
+  if (heroCopy) heroCopy.textContent = dict.heroCopy;
+
+  const stats = document.querySelectorAll("#screen-landing .hero-stats .stat-item > div:last-child");
+  if (stats[0]) stats[0].textContent = dict.activeMembers;
+  if (stats[1]) stats[1].textContent = dict.userSatisfaction;
+
+  const landingCard = document.querySelector("#screen-landing > .card");
+  if (landingCard) {
+    const btns = landingCard.querySelectorAll("button");
+    btns.forEach(b => {
+      const oc = b.getAttribute("onclick") || "";
+      if (oc.includes("go('register')")) b.textContent = dict.createAccBtn;
+      else if (oc.includes("installPWA()")) b.textContent = dict.installBtn;
+      else if (oc.includes("go('login')")) b.textContent = dict.memberLoginBtn;
+      else if (oc.includes("openOwnerModal()")) b.textContent = dict.ownerLoginBtn;
+      else if (oc.includes("login(false)")) b.textContent = dict.demoLoginBtn;
+    });
+  }
+
+  const landingMenus = document.querySelectorAll("#screen-landing > .grid .menu");
+  if (landingMenus[0]) landingMenus[0].textContent = dict.aboutMenu;
+  if (landingMenus[1]) landingMenus[1].textContent = dict.rulesMenu;
+  if (landingMenus[2]) landingMenus[2].textContent = dict.privacyMenu;
+  if (landingMenus[3]) landingMenus[3].textContent = dict.quickRegMenu;
+
+  const logoLbl = document.querySelector("#screen-landing .footer-logo-card > div:first-child");
+  if (logoLbl) logoLbl.textContent = dict.officialLogoLabel;
+
+  const navMap = { home: dict.navHome, discover: dict.navDiscover, chat: dict.navChat, wallet: dict.navWallet };
+  document.querySelectorAll("#bottomNav .nav-item").forEach(item => {
+    const oc = item.getAttribute("onclick") || "";
+    Object.keys(navMap).forEach(k => {
+      if (oc.includes("go('" + k + "')")) {
+        const iconSlot = item.querySelector(".nav-icon-slot");
+        item.innerHTML = "";
+        if (iconSlot) item.appendChild(iconSlot);
+        item.appendChild(document.createTextNode(navMap[k]));
+      }
+    });
+  });
+
+  document.querySelectorAll("header").forEach(hdr => {
+    const backBtn = hdr.querySelector("button[onclick*=\"go('landing')\"], button[onclick*=\"go('home')\"]");
+    if (backBtn) backBtn.textContent = dict.backBtn;
+    const logoutBtn = hdr.querySelector("button[onclick*=\"logout()\"]");
+    if (logoutBtn) logoutBtn.textContent = dict.logoutBtn;
+  });
+
+  const homeBalLabel = document.querySelector("#screen-home .balance .label");
+  if (homeBalLabel) homeBalLabel.textContent = dict.walletLabel;
+
+  const homeMenus = document.querySelectorAll("#screen-home > .grid .menu");
+  if (homeMenus[0]) homeMenus[0].textContent = dict.menuDiscover;
+  if (homeMenus[1]) homeMenus[1].textContent = dict.menuMatches;
+  if (homeMenus[2]) homeMenus[2].textContent = dict.menuChat;
+  if (homeMenus[3]) homeMenus[3].textContent = dict.menuWallet;
+  if (homeMenus[4]) homeMenus[4].textContent = dict.menuProfile;
+  if (homeMenus[5]) homeMenus[5].textContent = dict.menuAdmin;
+
+  const regBanner = document.querySelector("#screen-register .card > .success");
+  if (regBanner) regBanner.textContent = dict.regGiftBanner;
+  const regBtn = document.getElementById("regSubmitBtn");
+  if (regBtn) regBtn.textContent = dict.regSubmitBtn;
+
+  const authH3 = document.querySelector("#screen-login .card h3");
+  if (authH3) authH3.textContent = dict.authLoginTitle;
+  const authIdLbl = document.querySelector('label[for="authIdentifier"]');
+  if (authIdLbl) authIdLbl.textContent = dict.authIdLabel;
+  const authPassLbl = document.querySelector('label[for="authPassword"]');
+  if (authPassLbl) authPassLbl.textContent = dict.authPassLabel;
+  const authLoginBtn = document.getElementById("authLoginBtn");
+  if (authLoginBtn) authLoginBtn.textContent = dict.authLoginSubmit;
+}
+
+window.setAppLanguage = setAppLanguage;
+setAppLanguage(detectDeviceLanguage(), false);
+
 </body>
 </html>a
