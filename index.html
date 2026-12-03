@@ -3164,11 +3164,13 @@ function setAppLanguage(langCode, persist) {
     });
   });
 
-  document.querySelectorAll("header").forEach(hdr => {
-    const backBtn = hdr.querySelector("button[onclick*="go('landing')"], button[onclick*="go('home')"]");
-    if (backBtn) backBtn.textContent = dict.backBtn;
-    const logoutBtn = hdr.querySelector("button[onclick*="logout()"]");
-    if (logoutBtn) logoutBtn.textContent = dict.logoutBtn;
+    document.querySelectorAll("header button").forEach(btn => {
+    const oc = btn.getAttribute("onclick") || "";
+    if (oc.includes("go('landing')") || oc.includes("go('home')")) {
+      btn.textContent = dict.backBtn;
+    } else if (oc.includes("logout()")) {
+      btn.textContent = dict.logoutBtn;
+    }
   });
 
   const homeBalLabel = document.querySelector("#screen-home .balance .label");
