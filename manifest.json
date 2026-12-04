@@ -1,4 +1,28 @@
 {
+  "name": "همراه همدل | Hamrah Hamdel",
+  "short_name": "همراه همدل",
+  "description": "پلتفرم همسریابی و دوستیابی امن بین‌المللی با سیستم توکن دل",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7f5",
+  "theme_color": "#e52d42",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}{
   "name": "همراه همدل",
   "short_name": "همراه همدل",
   "start_url": "./",
