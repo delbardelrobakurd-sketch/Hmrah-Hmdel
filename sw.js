@@ -15,7 +15,7 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).catch(() => caches.match("./index.html"))));
 });const CACHE_NAME = "hamrah-hamdel-v2026-18";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./logo (1).png", "./icon-192.png", "./icon-512.png", "./social-share.png"];
+const ASSETS = ["./", "./index.html", "./manifest.json", "./logo.png", "./icon-192.png", "./icon-512.png", "./social-share.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS).catch(() => {})));
