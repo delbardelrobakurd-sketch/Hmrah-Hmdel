@@ -947,6 +947,21 @@
         <h4 id="dashRecentTitle" style="margin-top:0;position:relative;z-index:1;">اعضای پیشنهادی (عکس پروفایل عمومی است)</h4>
         <div id="dashPreviewList" class="grid-3" style="position:relative;z-index:1;"></div>
       </div>
+      <!-- داشبورد مدیریت — فعالیت زنده اعضا -->
+<div class="card" id="owner-dashboard-card" style="display:none;border:2px solid #9333ea;">
+  <h2>
+    <span>🛡️ داشبورد مدیریت — فعالیت زنده اعضا</span>
+    <button class="btn-outline" style="width:auto;padding:4px 10px;font-size:11px;border-radius:8px;" onclick="loadOwnerLiveDashboard()">بروزرسانی</button>
+  </h2>
+  <p style="font-size:12px;color:#6b5e62;margin-top:0;">
+    تمام رویدادهای ثبت‌نام جدید، ورود، خروج اعضا و تراکنش‌های توکن «دل» به‌صورت زنده در این داشبورد ثبت و نمایش داده می‌شوند:
+  </p>
+  <div id="owner-activity-feed" style="max-height:320px;overflow-y:auto;border:1px solid #f1dfe2;border-radius:12px;background:#fff;">
+    <p style="padding:12px;font-size:13px;color:#6b5e62;">در انتظار بارگذاری...</p>
+  </div>
+  <button class="btn btn-danger" style="margin-top:10px;" onclick="logoutOwnerSession()">خروج از نشست مدیریت</button>
+</div>
+
     </section>
 
     <section id="screen-discover" class="screen">
