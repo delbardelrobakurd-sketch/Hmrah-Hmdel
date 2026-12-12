@@ -2607,6 +2607,248 @@ self.addEventListener("fetch", event => {
     renderMembers();
     syncWalletUI();
     startHeartBubbles();
+    // === ۱. آمار و گزارش زنده فعالیت اعضا در داشبورد مدیریت ===
+if (!Array.isArray(appState.memberLogs)) {
+  appState.memberLogs = [];
+}
+
+function logMemberEvent(type, title, detail) {
+  const entry = {
+    id: "evt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    type, // "register" | "login" | "logout" | "token"
+    title,
+    detail: toLatinDigits(detail || ""),
+    time: new Date().toLocaleString("fa-IR")
+  };
+  appState.memberLogs.unshift(entry);
+  appState.memberLogs = appState.memberLogs.slice(0, 100);
+  saveState();
+  renderOwnerActivityDashboard();
+}
+
+function getMemberStatsSummary() {
+  const logs = Array.isArray(appState.memberLogs) ? appState.memberLogs : [];
+  const regCount = logs.filter(x => x.type === "register").length;
+  const loginCount = logs.filter(x => x.type === "login").length;
+  const logoutCount = logs.filter(x => x.type === "logout").length;
+  const tokenEvents = logs.filter(x => x.type === "token").length;
+  const totalUsers = Array.isArray(appState.users) ? appState.users.length : 0;
+  return { regCount, loginCount, logoutCount, tokenEvents, totalUsers };
+}
+
+function renderOwnerActivityDashboard() {
+  const card = document.getElementById("owner-dashboard-card");
+  const feed = document.getElementById("owner-activity-feed");
+  if (!card || !feed) return;
+
+  const isOwner = Boolean(appState.ownerVerified);
+  card.style.display = isOwner ? "block" : "none";
+  if (!isOwner) return;
+
+  const stats = getMemberStatsSummary();
+  const statsHtml = `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;background:#faf5ff;border-bottom:1px solid #e9d5ff;text-align:center;">
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#16a34a;">${toLatinDigits(stats.regCount)}</div>
+        <div style="font-size:11px;color:#6b5e62;">ثبت‌نام جدید</div>
+      </div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#2563eb;">${toLatinDigits(stats.loginCount)}</div>
+        <div style="font-size:11px;color:#6b5e62;">ورود اعضا</div>
+      </div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#dc2626;">${toLatinDigits(stats.logoutCount)}</div>
+        <div style="font-size:11px;color:#6b5e62;">خروج اعضا</div>
+      </div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#9333ea;">${toLatinDigits(stats.totalUsers)}</div>
+        <div style="font-size:11px;color:#6b5e62;">کل کاربران ثبت‌شده</div>
+      </div>
+    </div>
+  `;
+
+  const logs = Array.isArray(appState.memberLogs) ? appState.memberLogs : [];
+  if (!logs.length) {
+    feed.innerHTML = statsHtml + `<p style="padding:12px;font-size:13px;color:#6b5e62;">هنوز رویدادی برای ثبت‌نام، ورود یا خروج اعضا ثبت نشده است.</p>`;
+    return;
+  }
+
+  const listHtml = logs.map(item => {
+    let badgeBg = "#dcfce7", badgeColor = "#166534";
+    if (item.type === "logout") {
+      badgeBg = "#fee2e2";
+      badgeColor = "#991b1b";
+    } else if (item.type === "login") {
+      badgeBg = "#dbeafe";
+      badgeColor = "#1e40af";
+    } else if (item.type === "token") {
+      badgeBg = "#fef3c7";
+      badgeColor = "#92400e";
+    }
+    return `
+      <div style="padding:10px 12px;border-bottom:1px solid #f1dfe2;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;">
+        <div>
+          <span style="background:${badgeBg};color:${badgeColor};padding:2px 8px;border-radius:999px;font-weight:700;font-size:11px;">${item.title}</span>
+          <div style="margin-top:4px;font-weight:700;color:#1f171a;">${item.detail}</div>
+        </div>
+        <small style="color:#6b5e62;white-space:nowrap;">${item.time}</small>
+      </div>
+    `;
+  }).join("");
+
+  feed.innerHTML = statsHtml + listHtml;
+}
+
+function loadOwnerLiveDashboard() {
+  renderOwnerActivityDashboard();
+  showToast("داشبورد مدیریت بروزرسانی شد.");
+}
+
+function logoutOwnerSession() {
+  appState.ownerVerified = false;
+  appState.ownerEmail = "";
+  saveState();
+  renderOwnerActivityDashboard();
+  syncWalletUI();
+  showToast("از نشست مدیریت خارج شدید.");
+}
+
+// === ۲. اتصال خودکار به رویدادهای ثبت‌نام، ورود، خروج و توکن دل ===
+(function attachMemberLifecycleHooks() {
+  if (typeof window.handleRegister === "function" && !window._regHooked) {
+    window._regHooked = true;
+    const origRegister = window.handleRegister;
+    window.handleRegister = function(e) {
+      const prevCount = Array.isArray(appState.users) ? appState.users.length : 0;
+      const res = origRegister.apply(this, arguments);
+      const nextCount = Array.isArray(appState.users) ? appState.users.length : 0;
+      if (nextCount > prevCount && appState.currentUser) {
+        logMemberEvent(
+          "register",
+          "ثبت‌نام عضو جدید (+20 دل)",
+          `${appState.currentUser.name} • ${appState.currentUser.country || ""} • ${appState.currentUser.email || appState.currentUser.phone || ""}`
+        );
+      }
+      return res;
+    };
+  }
+
+  if (typeof window.handleMemberLogin === "function" && !window._loginHooked) {
+    window._loginHooked = true;
+    const origLogin = window.handleMemberLogin;
+    window.handleMemberLogin = function(e) {
+      const prevUserId = appState.currentUser ? appState.currentUser.id : null;
+      const res = origLogin.apply(this, arguments);
+      if (appState.currentUser && appState.currentUser.id !== prevUserId) {
+        logMemberEvent(
+          "login",
+          "ورود عضو به حساب",
+          `${appState.currentUser.name} (${appState.currentUser.email || appState.currentUser.phone || ""})`
+        );
+      }
+      return res;
+    };
+  }
+
+  if (typeof window.logout === "function" && !window._logoutHooked) {
+    window._logoutHooked = true;
+    const origLogout = window.logout;
+    window.logout = function() {
+      const wasOwner = Boolean(appState.ownerVerified);
+      const cur = appState.currentUser;
+      const res = origLogout.apply(this, arguments);
+      if (cur) {
+        logMemberEvent(
+          "logout",
+          "خروج عضو از حساب",
+          `${cur.name} (${cur.email || cur.phone || ""})`
+        );
+      } else if (wasOwner) {
+        logMemberEvent("logout", "خروج از نشست مدیریت", appState.ownerEmail || "Admin");
+      }
+      return res;
+    };
+  }
+
+  if (typeof window.setCurrentBalance === "function" && !window._balHooked) {
+    window._balHooked = true;
+    const origSetBal = window.setCurrentBalance;
+    window.setCurrentBalance = function(newVal) {
+      const before = typeof getCurrentBalance === "function" ? getCurrentBalance() : 0;
+      const res = origSetBal.apply(this, arguments);
+      const after = typeof getCurrentBalance === "function" ? getCurrentBalance() : before;
+      const diff = after - before;
+      if (diff !== 0 && !hasUnlimitedTokens()) {
+        const who = appState.currentUser ? appState.currentUser.name : "کاربر";
+        logMemberEvent(
+          "token",
+          diff > 0 ? `شارژ +${diff} دل` : `مصرف ${Math.abs(diff)} دل`,
+          `${who} • موجودی جدید: ${after} دل`
+        );
+      }
+      return res;
+    };
+  }
+
+  const origGo = window.go;
+  if (typeof origGo === "function" && !window._goHooked) {
+    window._goHooked = true;
+    window.go = function(screenId) {
+      const out = origGo.apply(this, arguments);
+      if (screenId === "home") {
+        renderOwnerActivityDashboard();
+      }
+      return out;
+    };
+  }
+})();
+
+// === ۳. فشرده‌سازی عکس پروفایل هنگام انتخاب برای جلوگیری از پر شدن localStorage ===
+window.previewRegPhoto = function(input) {
+  const file = input.files && input.files[0];
+  const img = document.getElementById("regPhotoPreview");
+  if (!file || !file.type.startsWith("image/")) {
+    if (img) {
+      img.src = "./icon-192.png";
+      delete img.dataset.src;
+    }
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const tempImg = new Image();
+    tempImg.onload = function() {
+      const maxSize = 280;
+      let w = tempImg.width;
+      let h = tempImg.height;
+      if (w > h && w > maxSize) {
+        h = Math.round((h * maxSize) / w);
+        w = maxSize;
+      } else if (h >= w && h > maxSize) {
+        w = Math.round((w * maxSize) / h);
+        h = maxSize;
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w || 200;
+      canvas.height = h || 200;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(tempImg, 0, 0, canvas.width, canvas.height);
+      const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+
+      if (img) {
+        img.src = compressedDataUrl;
+        img.dataset.src = compressedDataUrl;
+      }
+    };
+    tempImg.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+// نمایش اولیه داشبورد در صورت فعال بودن نشست مدیریت
+renderOwnerActivityDashboard();
   </script>
 </body>
 </html>
