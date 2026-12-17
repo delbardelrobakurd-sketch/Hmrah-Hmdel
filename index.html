@@ -2849,6 +2849,285 @@ window.previewRegPhoto = function(input) {
 
 // نمایش اولیه داشبورد در صورت فعال بودن نشست مدیریت
 renderOwnerActivityDashboard();
+    (function initHamrahHamdelCompleteSync() {
+  const FALLBACK_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#fb7185"/></linearGradient></defs>' +
+    '<rect width="120" height="120" rx="60" fill="url(#g)"/>' +
+    '<circle cx="60" cy="44" r="19" fill="#fff"/>' +
+    '<path d="M24 102 C26 78, 42 68, 60 68 C78 68, 94 78, 96 102" fill="#fff"/></svg>'
+  );
+
+  function getSb() {
+    if (window.sbClient) return window.sbClient;
+    try {
+      const cfg = typeof getMailGatewayConfig === "function" ? getMailGatewayConfig() : {};
+      if (cfg && cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase) {
+        window.sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+        return window.sbClient;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  if (typeof appState !== "undefined" && !Array.isArray(appState.memberLogs)) {
+    appState.memberLogs = [];
+  }
+
+  function getKnownUsersList() {
+    const users = (typeof appState !== "undefined" && Array.isArray(appState.users)) ? appState.users : [];
+    const remote = Array.isArray(window._supabaseKnownProfiles) ? window._supabaseKnownProfiles : [];
+    const map = new Map();
+
+    [...users, ...remote].forEach((u, i) => {
+      const key = (u.email || u.phone || u.name || ("u_" + i)).toString().trim().toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, {
+          name: u.name || u.display_name || u.full_name || "عضو همراه همدل",
+          country: u.country || u.country_name || "",
+          city: u.city || "",
+          contact: u.email || u.phone || u.phone_e164 || "",
+          tokens: u.tokens ?? u.del_tokens ?? 20
+        });
+      }
+    });
+
+    return Array.from(map.values());
+  }
+
+  window.logMemberEvent = function(type, title, detail) {
+    if (typeof appState === "undefined") return;
+    if (!Array.isArray(appState.memberLogs)) appState.memberLogs = [];
+    const fmtNum = typeof toLatinDigits === "function" ? toLatinDigits : (v => String(v));
+    appState.memberLogs.unshift({
+      id: "evt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      type,
+      title,
+      detail: fmtNum(detail || ""),
+      time: new Date().toLocaleString("fa-IR")
+    });
+    appState.memberLogs = appState.memberLogs.slice(0, 100);
+    if (typeof saveState === "function") saveState();
+    window.renderOwnerActivityDashboard();
+  };
+
+  window.renderOwnerActivityDashboard = function() {
+    const card = document.getElementById("owner-dashboard-card");
+    const feed = document.getElementById("owner-activity-feed");
+    if (!card || !feed || typeof appState === "undefined") return;
+
+    const isOwner = Boolean(appState.ownerVerified);
+    card.style.display = isOwner ? "block" : "none";
+    if (!isOwner) return;
+
+    const fmtNum = typeof toLatinDigits === "function" ? toLatinDigits : (v => String(v));
+    const logs = Array.isArray(appState.memberLogs) ? appState.memberLogs : [];
+    const knownUsers = getKnownUsersList();
+    const regCount = logs.filter(x => x.type === "register").length;
+    const loginCount = logs.filter(x => x.type === "login").length;
+    const logoutCount = logs.filter(x => x.type === "logout").length;
+    const totalUsers = knownUsers.length;
+
+    const statsHtml = `
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;background:#faf5ff;border-bottom:1px solid #e9d5ff;text-align:center;">
+        <div><div style="font-weight:800;font-size:15px;color:#16a34a;">${fmtNum(regCount)}</div><div style="font-size:11px;color:#6b5e62;">ثبت‌نام جدید</div></div>
+        <div><div style="font-weight:800;font-size:15px;color:#2563eb;">${fmtNum(loginCount)}</div><div style="font-size:11px;color:#6b5e62;">ورود اعضا</div></div>
+        <div><div style="font-weight:800;font-size:15px;color:#dc2626;">${fmtNum(logoutCount)}</div><div style="font-size:11px;color:#6b5e62;">خروج اعضا</div></div>
+        <div><div style="font-weight:800;font-size:15px;color:#9333ea;">${fmtNum(totalUsers)}</div><div style="font-size:11px;color:#6b5e62;">کل کاربران ثبت‌شده</div></div>
+      </div>
+    `;
+
+    const existingMembersHtml = `
+      <div style="padding:10px 12px;background:#fffafb;border-bottom:2px solid #f1dfe2;">
+        <div style="font-weight:800;font-size:12.5px;color:#9333ea;margin-bottom:6px;">
+          👥 فهرست کاربران ثبت‌شده موجود (${fmtNum(knownUsers.length)} نفر):
+        </div>
+        ${
+          knownUsers.length
+            ? knownUsers.map((ku, idx) => `
+                <div style="padding:6px 8px;margin-bottom:4px;border-radius:8px;background:#fff;border:1px solid #f1dfe2;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+                  <div>
+                    <strong>${fmtNum(idx + 1)}. ${ku.name}</strong>
+                    <span style="color:#6b5e62;"> • ${ku.country || "-"}${ku.city ? " / " + ku.city : ""}</span>
+                    ${ku.contact ? `<div style="font-size:11px;color:#6b5e62;">${fmtNum(ku.contact)}</div>` : ""}
+                  </div>
+                  <span style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:999px;font-weight:700;font-size:11px;white-space:nowrap;">${fmtNum(ku.tokens)} Del</span>
+                </div>
+              `).join("")
+            : `<div style="font-size:12px;color:#6b5e62;">هنوز کاربری در فهرست ثبت‌نشده‌ها وجود ندارد.</div>`
+        }
+      </div>
+    `;
+
+    const eventsTitleHtml = `
+      <div style="padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:12px;color:#334155;">
+        🕒 رویدادهای زنده ثبت‌نام، ورود، خروج و توکن «دل»:
+      </div>
+    `;
+
+    const itemsHtml = logs.length
+      ? logs.map(item => {
+          let bg = "#dcfce7", fg = "#166534";
+          if (item.type === "logout") { bg = "#fee2e2"; fg = "#991b1b"; }
+          else if (item.type === "login") { bg = "#dbeafe"; fg = "#1e40af"; }
+          else if (item.type === "token") { bg = "#fef3c7"; fg = "#92400e"; }
+          return `
+            <div style="padding:10px 12px;border-bottom:1px solid #f1dfe2;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;">
+              <div>
+                <span style="background:${bg};color:${fg};padding:2px 8px;border-radius:999px;font-weight:700;font-size:11px;">${item.title}</span>
+                <div style="margin-top:4px;font-weight:700;color:#1f171a;">${item.detail}</div>
+              </div>
+              <small style="color:#6b5e62;white-space:nowrap;">${item.time}</small>
+            </div>
+          `;
+        }).join("")
+      : `<p style="padding:12px;margin:0;font-size:12.5px;color:#6b5e62;">از این لحظه به بعد هر ثبت‌نام جدید، ورود، خروج یا تراکنش «دل» اینجا ثبت می‌شود.</p>`;
+
+    feed.innerHTML = statsHtml + existingMembersHtml + eventsTitleHtml + itemsHtml;
+  };
+
+  async function syncKnownProfilesFromSupabase() {
+    const sb = getSb();
+    if (!sb) return;
+    try {
+      const { data, error } = await sb
+        .from("profiles")
+        .select("id, display_name, full_name, email, phone, phone_e164, country_name, city, del_tokens, created_at")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (!error && Array.isArray(data)) {
+        window._supabaseKnownProfiles = data;
+        window.renderOwnerActivityDashboard();
+      }
+    } catch (e) {}
+  }
+
+  window.loadOwnerLiveDashboard = async function() {
+    await syncKnownProfilesFromSupabase();
+    window.renderOwnerActivityDashboard();
+    if (typeof showToast === "function") showToast("داشبورد مدیریت بروزرسانی شد.");
+  };
+
+  window.logoutOwnerSession = function() {
+    if (typeof appState !== "undefined") {
+      appState.ownerVerified = false;
+      appState.ownerEmail = "";
+      if (typeof saveState === "function") saveState();
+    }
+    window.renderOwnerActivityDashboard();
+    if (typeof syncWalletUI === "function") syncWalletUI();
+  };
+
+  function fixAllAvatars() {
+    if (Array.isArray(window.DEMO_MEMBERS)) {
+      window.DEMO_MEMBERS.forEach(m => {
+        if (!m.avatar || m.avatar.startsWith("./")) m.avatar = FALLBACK_AVATAR;
+      });
+    }
+    document.querySelectorAll("img.profile-avatar").forEach(img => {
+      img.onerror = function() {
+        this.onerror = null;
+        this.src = FALLBACK_AVATAR;
+      };
+      if (!img.getAttribute("src") || (img.complete && img.naturalWidth === 0)) {
+        img.src = FALLBACK_AVATAR;
+      }
+    });
+  }
+
+  if (typeof window.renderMembers === "function" && !window._hhRenderPatched) {
+    window._hhRenderPatched = true;
+    const orig = window.renderMembers;
+    window.renderMembers = function() {
+      fixAllAvatars();
+      const out = orig.apply(this, arguments);
+      fixAllAvatars();
+      return out;
+    };
+  }
+
+  if (typeof window.handleRegister === "function" && !window._hhRegPatched) {
+    window._hhRegPatched = true;
+    const orig = window.handleRegister;
+    window.handleRegister = function(e) {
+      const before = Array.isArray(appState.users) ? appState.users.length : 0;
+      const out = orig.apply(this, arguments);
+      const after = Array.isArray(appState.users) ? appState.users.length : 0;
+      if (after > before && appState.currentUser) {
+        if (!appState.currentUser.avatar) appState.currentUser.avatar = FALLBACK_AVATAR;
+        window.logMemberEvent("register", "ثبت‌نام عضو جدید (+20 دل)", `${appState.currentUser.name} • ${appState.currentUser.country || ""}`);
+        const sb = getSb();
+        if (sb) {
+          sb.from("profiles").insert([{
+            full_name: appState.currentUser.name,
+            display_name: appState.currentUser.name,
+            gender: appState.currentUser.gender || "",
+            age: Number(appState.currentUser.age || 18),
+            country_name: appState.currentUser.country || "",
+            province: appState.currentUser.province || "",
+            city: appState.currentUser.city || "",
+            phone: appState.currentUser.phoneLocal || "",
+            phone_e164: appState.currentUser.phone || "",
+            email: appState.currentUser.email || "",
+            marital_status: appState.currentUser.marital || "",
+            children_count: String(appState.currentUser.children ?? "0"),
+            marriage_prefs: appState.currentUser.marriagePrefs || "",
+            goal: appState.currentUser.goal || "",
+            avatar_url: appState.currentUser.avatar || FALLBACK_AVATAR,
+            del_tokens: 20,
+            is_active: true
+          }]).then(() => syncKnownProfilesFromSupabase());
+        }
+      }
+      return out;
+    };
+  }
+
+  if (typeof window.handleMemberLogin === "function" && !window._hhLoginPatched) {
+    window._hhLoginPatched = true;
+    const orig = window.handleMemberLogin;
+    window.handleMemberLogin = function(e) {
+      const prevId = appState.currentUser ? appState.currentUser.id : null;
+      const out = orig.apply(this, arguments);
+      if (appState.currentUser && appState.currentUser.id !== prevId) {
+        window.logMemberEvent("login", "ورود عضو به حساب", `${appState.currentUser.name}`);
+      }
+      return out;
+    };
+  }
+
+  if (typeof window.logout === "function" && !window._hhLogoutPatched) {
+    window._hhLogoutPatched = true;
+    const orig = window.logout;
+    window.logout = function() {
+      const cur = appState.currentUser;
+      const wasOwner = Boolean(appState.ownerVerified);
+      const out = orig.apply(this, arguments);
+      if (cur) window.logMemberEvent("logout", "خروج عضو از حساب", `${cur.name}`);
+      else if (wasOwner) window.logMemberEvent("logout", "خروج از نشست مدیریت", "Admin");
+      return out;
+    };
+  }
+
+  if (typeof window.go === "function" && !window._hhGoPatched) {
+    window._hhGoPatched = true;
+    const orig = window.go;
+    window.go = function(screenId) {
+      const out = orig.apply(this, arguments);
+      if (screenId === "home") {
+        syncKnownProfilesFromSupabase();
+        window.renderOwnerActivityDashboard();
+      }
+      return out;
+    };
+  }
+
+  fixAllAvatars();
+  syncKnownProfilesFromSupabase();
+  window.renderOwnerActivityDashboard();
+})();
+
   </script>
 </body>
 </html>
