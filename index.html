@@ -3264,6 +3264,118 @@ function getSb() {
 
   ensureSearchUI();
 })();
+(function preventDuplicateRegistrationExceptOwner() {
+  const EXEMPT_EMAILS = ["delbardelrobakurd@gmail.com"];
+  const EXEMPT_PHONES = []; // در صورت نیاز شماره استثنای خودتان را با فرمت یکسان اضافه کنید، مثلاً "+98912..."
+
+  function normalizePhone(p) {
+    return (p || "").toString().replace(/[^\d+]/g, "").replace(/^00/, "+").trim().toLowerCase();
+  }
+
+  function normalizeEmail(e) {
+    return (e || "").toString().trim().toLowerCase();
+  }
+
+  function isExemptAccount(email, phone) {
+    const em = normalizeEmail(email);
+    const ph = normalizePhone(phone);
+    if (em && EXEMPT_EMAILS.map(normalizeEmail).includes(em)) return true;
+    if (ph && EXEMPT_PHONES.map(normalizePhone).includes(ph)) return true;
+    if (window.appState && window.appState.adminSessionActive) return true;
+    return false;
+  }
+
+  function extractCandidateContact(args) {
+    let email = "";
+    let phone = "";
+    const firstObj = Array.from(args).find(x => x && typeof x === "object");
+
+    if (firstObj) {
+      email = firstObj.email || firstObj.mail || "";
+      phone = firstObj.phone || firstObj.phone_e164 || firstObj.mobile || "";
+    }
+
+    const emailEl = document.querySelector('#regEmail, [name="email"], input[type="email"]');
+    const phoneEl = document.querySelector('#regPhone, #regPhoneE164, [name="phone"], input[type="tel"]');
+    if (!email && emailEl) email = emailEl.value || "";
+    if (!phone && phoneEl) phone = phoneEl.value || "";
+
+    return {
+      email: normalizeEmail(email),
+      phone: normalizePhone(phone)
+    };
+  }
+
+  async function isDuplicateUser(email, phone) {
+    if (!email && !phone) return false;
+    if (isExemptAccount(email, phone)) return false;
+
+    // 1. بررسی در لیست کاربران موجود در اپ
+    const localUsers = (typeof appState !== "undefined" && Array.isArray(appState.users)) ? appState.users : [];
+    const hitLocal = localUsers.some(u => {
+      const uEmail = normalizeEmail(u.email);
+      const uPhone = normalizePhone(u.phone || u.phone_e164);
+      return (email && uEmail && uEmail === email) || (phone && uPhone && uPhone === phone);
+    });
+    if (hitLocal) return true;
+
+    // 2. بررسی در جدول public.profiles در Supabase
+    const sb = typeof getSb === "function" ? getSb() : null;
+    if (sb) {
+      try {
+        if (email) {
+          const { data: byEmail } = await sb
+            .from("profiles")
+            .select("id,email")
+            .ilike("email", email)
+            .limit(1);
+          if (Array.isArray(byEmail) && byEmail.length > 0) return true;
+        }
+        if (phone) {
+          const { data: byPhone } = await sb
+            .from("profiles")
+            .select("id,phone,phone_e164")
+            .or(`phone.eq.${phone},phone_e164.eq.${phone}`)
+            .limit(1);
+          if (Array.isArray(byPhone) && byPhone.length > 0) return true;
+        }
+      } catch (e) {
+        console.warn("Duplicate check Supabase error:", e);
+      }
+    }
+
+    return false;
+  }
+
+  function showDuplicateAlert(email, phone) {
+    const msg = `این ${email ? "ایمیل (" + email + ")" : ""}${email && phone ? " یا " : ""}${phone ? "شماره (" + phone + ")" : ""} قبلاً ثبت شده است و امکان ثبت‌نام تکراری وجود ندارد.`;
+    if (typeof window.toast === "function") {
+      window.toast(msg, "warn");
+    } else if (typeof window.showNotice === "function") {
+      window.showNotice(msg, "warn");
+    } else {
+      alert(msg);
+    }
+  }
+
+  const candidateNames = ["registerUser", "handleRegister", "submitRegistration", "completeSignup"];
+  candidateNames.forEach(fnName => {
+    const orig = window[fnName];
+    if (typeof orig === "function" && !orig._noDupWrapped) {
+      const wrapped = async function() {
+        const { email, phone } = extractCandidateContact(arguments);
+        const dup = await isDuplicateUser(email, phone);
+        if (dup) {
+          showDuplicateAlert(email, phone);
+          return false;
+        }
+        return await orig.apply(this, arguments);
+      };
+      wrapped._noDupWrapped = true;
+      window[fnName] = wrapped;
+    }
+  });
+})();
 
   </script>
 </body>
