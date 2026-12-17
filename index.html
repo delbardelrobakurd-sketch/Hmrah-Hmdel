@@ -678,6 +678,66 @@
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.045); }
 }
+    /* زیباسازی صفحه شروع و حذف حس بی‌روح */
+#splash, .splash-screen, #hhSplashScreen {
+  background: radial-gradient(circle at top, #fff1f2 0%, #ffe4e6 45%, #fdf2f8 78%, #fff7ed 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  min-height: 100vh !important;
+  padding: 24px !important;
+}
+
+#splash img, .splash-screen img, #hhSplashScreen img {
+  width: 185px !important;
+  height: 185px !important;
+  object-fit: contain !important;
+  mix-blend-mode: multiply;
+  border-radius: 30px !important;
+  padding: 14px !important;
+  border: 2.5px solid #d49b27 !important;
+  box-shadow: 0 18px 42px rgba(225, 29, 72, 0.16), 0 0 0 8px rgba(212, 155, 39, 0.11) !important;
+  animation: hhPulseLogo 2.4s ease-in-out infinite !important;
+}
+
+@keyframes hhPulseLogo {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.hh-splash-subtitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #9f1239;
+  letter-spacing: 0.2px;
+  text-align: center;
+}
+
+.hh-splash-loader {
+  width: 160px;
+  height: 5px;
+  background: rgba(212, 155, 39, 0.22);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hh-splash-loader::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, #e11d48, #d49b27);
+  border-radius: 999px;
+  animation: hhLoadBar 1.4s ease-in-out infinite;
+}
+
+@keyframes hhLoadBar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+
   </style>
 </head>
 <body>
@@ -3479,6 +3539,70 @@ function getSb() {
     document.addEventListener("DOMContentLoaded", initLangPersistence);
   } else {
     initLangPersistence();
+  }
+})();
+(function hhPolishAndSecurityBundle() {
+  /* 1. افزودن زیرعنوان و نوار لودینگ به صفحه شروع */
+  function enhanceSplash() {
+    const splash = document.querySelector("#splash, .splash-screen, #hhSplashScreen");
+    if (!splash || splash.querySelector(".hh-splash-subtitle")) return;
+
+    const sub = document.createElement("div");
+    sub.className = "hh-splash-subtitle";
+    sub.textContent = "همراه همدل • دوستی و همسریابی امن بین‌المللی";
+
+    const bar = document.createElement("div");
+    bar.className = "hh-splash-loader";
+
+    splash.appendChild(sub);
+    splash.appendChild(bar);
+  }
+
+  /* 2. تابع پاک‌سازی ایمن متن‌ها (ضد XSS) */
+  window.hhSafeText = function(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  };
+
+  /* 3. پاکسازی لاگ‌های قدیمی مدیریت با یک دکمه */
+  function addClearAdminLogsButton() {
+    const dash = document.querySelector("#ownerDashboard, #adminDashboard, .owner-dashboard");
+    if (!dash || document.getElementById("hhClearAdminLogsBtn")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "hhClearAdminLogsBtn";
+    btn.type = "button";
+    btn.textContent = "🧹 پاکسازی گزارش‌های قدیمی مدیریت";
+    btn.style.cssText =
+      "margin:10px 0;padding:8px 14px;border:none;border-radius:10px;background:#fef2f2;color:#b91c1c;font-weight:700;font-size:12.5px;cursor:pointer;";
+
+    btn.addEventListener("click", () => {
+      if (typeof appState !== "undefined" && Array.isArray(appState.memberLogs)) {
+        appState.memberLogs = appState.memberLogs.filter(ev => {
+          const t = `${ev?.type || ""} ${ev?.title || ""} ${ev?.detail || ""}`.toLowerCase();
+          return !t.includes("admin") && !t.includes("مدیریت") && !t.includes("owner");
+        });
+        if (typeof saveState === "function") saveState();
+      }
+      if (typeof renderOwnerActivityDashboard === "function") renderOwnerActivityDashboard();
+      if (typeof window.toast === "function") window.toast("گزارش‌های قدیمی مدیریت پاکسازی شد.", "success");
+    });
+
+    dash.prepend(btn);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      enhanceSplash();
+      addClearAdminLogsButton();
+    });
+  } else {
+    enhanceSplash();
+    addClearAdminLogsButton();
   }
 })();
 
