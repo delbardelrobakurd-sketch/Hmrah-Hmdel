@@ -3127,6 +3127,137 @@ renderOwnerActivityDashboard();
   syncKnownProfilesFromSupabase();
   window.renderOwnerActivityDashboard();
 })();
+(function addDiscoverSearchAndOnlineStatus() {
+  let _discoverQuery = "";
+  let _discoverStatus = "all"; // all | online | offline
+
+  function ensureSearchUI() {
+    const screen = document.getElementById("screen-discover");
+    const list = document.getElementById("discoverList");
+    if (!screen || !list || document.getElementById("hhDiscoverFilterBar")) return;
+
+    const bar = document.createElement("div");
+    bar.id = "hhDiscoverFilterBar";
+    bar.style.cssText = "margin:10px 0 14px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:2;";
+    bar.innerHTML = `
+      <input id="hhSearchInput" type="search" placeholder="جستجو بر اساس نام، کشور یا شهر..."
+        style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:13.5px;background:#fff;color:#111;" />
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="small" data-st="all" style="background:#9333ea;color:#fff;border-radius:999px;padding:6px 12px;border:none;">همه</button>
+        <button type="button" class="small" data-st="online" style="background:#dcfce7;color:#166534;border-radius:999px;padding:6px 12px;border:none;">🟢 آنلاین</button>
+        <button type="button" class="small" data-st="offline" style="background:#f1f5f9;color:#475569;border-radius:999px;padding:6px 12px;border:none;">⚪ آفلاین</button>
+      </div>
+    `;
+    list.parentNode.insertBefore(bar, list);
+
+    const inp = bar.querySelector("#hhSearchInput");
+    inp.addEventListener("input", () => {
+      _discoverQuery = inp.value.trim().toLowerCase();
+      if (typeof window.renderMembers === "function") window.renderMembers();
+    });
+
+    bar.querySelectorAll("button[data-st]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        _discoverStatus = btn.dataset.st;
+        bar.querySelectorAll("button[data-st]").forEach(b => {
+          b.style.outline = (b === btn) ? "2px solid #9333ea" : "none";
+        });
+        if (typeof window.renderMembers === "function") window.renderMembers();
+      });
+    });
+  }
+
+  const origRender = window.renderMembers;
+  if (typeof origRender === "function" && !window._discoverSearchPatched) {
+    window._discoverSearchPatched = true;
+    window.renderMembers = function() {
+      ensureSearchUI();
+
+      const localUsers = (typeof appState !== "undefined" && Array.isArray(appState.users)) ? appState.users : [];
+      const remoteUsers = Array.isArray(window._supabaseKnownProfiles) ? window._supabaseKnownProfiles : [];
+      const mergedMap = new Map();
+
+      [...localUsers, ...remoteUsers].forEach((u, i) => {
+        const name = u.name || u.display_name || u.full_name || "عضو همراه همدل";
+        const key = (u.email || u.phone || u.phone_e164 || name || ("u_" + i)).toString().trim().toLowerCase();
+        if (!mergedMap.has(key)) {
+          mergedMap.set(key, {
+            id: u.id || ("cu_" + i),
+            name,
+            age: u.age || 25,
+            country: u.country || u.country_name || "",
+            city: u.city || "",
+            goal: u.goal || "Friendship",
+            avatar: u.avatar || u.avatar_url || "",
+            online: (u.is_active === true) || (typeof appState !== "undefined" && appState.currentUser && appState.currentUser.id === u.id)
+          });
+        }
+      });
+
+      const demo = Array.isArray(window.DEMO_MEMBERS)
+        ? window.DEMO_MEMBERS.map((m, idx) => Object.assign({}, m, { online: idx % 2 === 0 }))
+        : [];
+
+      let all = [...Array.from(mergedMap.values()), ...demo];
+
+      if (_discoverQuery) {
+        all = all.filter(m =>
+          `${m.name} ${m.country} ${m.city} ${m.goal}`.toLowerCase().includes(_discoverQuery)
+        );
+      }
+      if (_discoverStatus === "online") {
+        all = all.filter(m => m.online);
+      } else if (_discoverStatus === "offline") {
+        all = all.filter(m => !m.online);
+      }
+
+      // مرتب‌سازی: آنلاین‌ها اول
+      all.sort((a, b) => Number(Boolean(b.online)) - Number(Boolean(a.online)));
+
+      const fallbackSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
+        '<rect width="120" height="120" rx="60" fill="#e11d48"/><circle cx="60" cy="44" r="19" fill="#fff"/>' +
+        '<path d="M24 102 C26 78, 42 68, 60 68 C78 68, 94 78, 96 102" fill="#fff"/></svg>'
+      );
+
+      const listEl = document.getElementById("discoverList");
+      if (listEl) {
+        if (!all.length) {
+          listEl.innerHTML = `<div class="notice-box notice-warn" style="grid-column:1/-1;">موردی با این جستجو یا فیلتر پیدا نشد.</div>`;
+        } else {
+          listEl.innerHTML = all.map(m => {
+            const stBadge = m.online
+              ? `<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">🟢 آنلاین</span>`
+              : `<span style="background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">⚪ آفلاین</span>`;
+            const av = m.avatar || fallbackSvg;
+            return `
+              <div class="profile-card">
+                <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <img src="${av}" alt="${m.name}" class="profile-avatar" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
+                    <div>
+                      <div style="font-weight:800;font-size:15px;">${m.name} <span class="badge">${m.age}</span></div>
+                      <div style="font-size:12px;color:var(--muted);">${m.country} • ${m.city}</div>
+                    </div>
+                  </div>
+                  ${stBadge}
+                </div>
+                <div style="font-size:12.5px;"><strong>${m.goal}</strong></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="secondary small" onclick="openExtraPublicPhotos('${m.id}')">+Public (10 Del)</button>
+                  <button type="button" class="small" onclick="openPrivateMediaBox('${m.id}')">Private (20 Del)</button>
+                  <button type="button" class="ghost small" onclick="go('chat')">(3 Del)</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+    };
+  }
+
+  ensureSearchUI();
+})();
 
   </script>
 </body>
