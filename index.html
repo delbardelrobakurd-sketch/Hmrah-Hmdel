@@ -3404,6 +3404,83 @@ function getSb() {
     }
   });
 })();
+(function hhFixesBundle() {
+  /* 1. حذف گزارش‌های ورود/خروج و فعالیت مدیریت از داشبورد */
+  const origLog = window.logMemberEvent;
+  if (typeof origLog === "function" && !window._hhHideAdminLogsPatched) {
+    window._hhHideAdminLogsPatched = true;
+    window.logMemberEvent = function(type, title, detail) {
+      const txt = `${type || ""} ${title || ""} ${detail || ""}`.toLowerCase();
+      if (
+        txt.includes("admin") ||
+        txt.includes("مدیریت") ||
+        txt.includes("نشست مدیریت") ||
+        txt.includes("owner")
+      ) {
+        return; // نادیده گرفتن گزارش‌های خود مدیریت برای جلوگیری از ازدحام
+      }
+      return origLog.apply(this, arguments);
+    };
+  }
+
+  /* 2. جداسازی زبان کوردی (سورانی و کرمانجی) + جلوگیری از برگشت زبان به فارسی پس از رفرش */
+  const LANG_KEY = "hh_selected_lang";
+  const RTL_LANGS = new Set(["fa", "ar", "ku-ckb", "ur", "he"]);
+
+  function ensureKurdishOptions() {
+    const selects = document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select');
+    selects.forEach(sel => {
+      if (!sel.querySelector('option[value="ku-ckb"]')) {
+        const optCkb = document.createElement("option");
+        optCkb.value = "ku-ckb";
+        optCkb.textContent = "کوردی (سورانی)";
+        sel.appendChild(optCkb);
+      }
+      if (!sel.querySelector('option[value="ku-kmr"]')) {
+        const optKmr = document.createElement("option");
+        optKmr.value = "ku-kmr";
+        optKmr.textContent = "Kurdî (Kurmancî)";
+        sel.appendChild(optKmr);
+      }
+    });
+  }
+
+  function applySavedLanguage(lang) {
+    if (!lang) return;
+    localStorage.setItem(LANG_KEY, lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = RTL_LANGS.has(lang) ? "rtl" : "ltr";
+
+    const selects = document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select');
+    selects.forEach(sel => {
+      if (sel.value !== lang) sel.value = lang;
+    });
+
+    if (typeof window.applyLanguage === "function") {
+      try { window.applyLanguage(lang); } catch (e) {}
+    } else if (typeof window.setLanguage === "function") {
+      try { window.setLanguage(lang); } catch (e) {}
+    }
+  }
+
+  function initLangPersistence() {
+    ensureKurdishOptions();
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved) applySavedLanguage(saved);
+
+    document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select').forEach(sel => {
+      if (sel.dataset.hhLangBound) return;
+      sel.dataset.hhLangBound = "1";
+      sel.addEventListener("change", () => applySavedLanguage(sel.value));
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLangPersistence);
+  } else {
+    initLangPersistence();
+  }
+})();
 
   </script>
 </body>
