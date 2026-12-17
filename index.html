@@ -737,6 +737,80 @@
   0% { transform: translateX(-100%); }
   100% { transform: translateX(260%); }
 }
+/* قاب زیبا و یکپارچه برای صفحه شروع و حاشیه نماد همراه همدل */
+#splash,
+.splash-screen,
+#hhSplashScreen,
+[id*="splash" i],
+[class*="splash" i] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 228, 230, 0.95) 0%, rgba(255, 241, 242, 0.92) 45%, rgba(255, 247, 237, 0.98) 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  z-index: 99999 !important;
+}
+
+/* قاب بیرونی تزئینی در حاشیه صفحه */
+#splash::before,
+.splash-screen::before,
+#hhSplashScreen::before,
+[id*="splash" i]::before,
+[class*="splash" i]::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border-radius: 28px;
+  border: 1.5px solid rgba(212, 155, 39, 0.45);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 111, 97, 0.16),
+    0 0 35px rgba(212, 155, 39, 0.12);
+  pointer-events: none;
+}
+
+/* قاب اختصاصی دور نماد و حذف کادر سفید خام */
+#splash img,
+.splash-screen img,
+#hhSplashScreen img,
+[id*="splash" i] img,
+[class*="splash" i] img {
+  position: relative;
+  width: 190px !important;
+  height: 190px !important;
+  max-width: 62vw !important;
+  max-height: 62vw !important;
+  object-fit: contain !important;
+  background-color: #ffffff !important;
+  border-radius: 34px !important;
+  padding: 14px !important;
+  border: 2.5px solid #d49b27 !important;
+  outline: 4px solid rgba(255, 111, 97, 0.18) !important;
+  box-shadow:
+    0 18px 40px rgba(159, 18, 57, 0.16),
+    0 0 0 9px rgba(212, 155, 39, 0.14) !important;
+  animation: hhFramePulse 2.4s ease-in-out infinite !important;
+}
+
+@keyframes hhFramePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 18px 40px rgba(159, 18, 57, 0.16),
+      0 0 0 9px rgba(212, 155, 39, 0.14);
+  }
+  50% {
+    transform: scale(1.035);
+    box-shadow:
+      0 22px 48px rgba(159, 18, 57, 0.22),
+      0 0 0 13px rgba(212, 155, 39, 0.22);
+  }
+}
 
   </style>
 </head>
@@ -3603,6 +3677,83 @@ function getSb() {
   } else {
     enhanceSplash();
     addClearAdminLogsButton();
+  }
+})();
+(function hhFixesBundle() {
+  /* 1. حذف گزارش‌های ورود/خروج و فعالیت مدیریت از داشبورد */
+  const origLog = window.logMemberEvent;
+  if (typeof origLog === "function" && !window._hhHideAdminLogsPatched) {
+    window._hhHideAdminLogsPatched = true;
+    window.logMemberEvent = function(type, title, detail) {
+      const txt = `${type || ""} ${title || ""} ${detail || ""}`.toLowerCase();
+      if (
+        txt.includes("admin") ||
+        txt.includes("مدیریت") ||
+        txt.includes("نشست مدیریت") ||
+        txt.includes("owner")
+      ) {
+        return; // نادیده گرفتن گزارش‌های خود مدیریت برای جلوگیری از ازدحام
+      }
+      return origLog.apply(this, arguments);
+    };
+  }
+
+  /* 2. جداسازی زبان کوردی (سورانی و کرمانجی) + جلوگیری از برگشت زبان به فارسی پس از رفرش */
+  const LANG_KEY = "hh_selected_lang";
+  const RTL_LANGS = new Set(["fa", "ar", "ku-ckb", "ur", "he"]);
+
+  function ensureKurdishOptions() {
+    const selects = document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select');
+    selects.forEach(sel => {
+      if (!sel.querySelector('option[value="ku-ckb"]')) {
+        const optCkb = document.createElement("option");
+        optCkb.value = "ku-ckb";
+        optCkb.textContent = "کوردی (سورانی)";
+        sel.appendChild(optCkb);
+      }
+      if (!sel.querySelector('option[value="ku-kmr"]')) {
+        const optKmr = document.createElement("option");
+        optKmr.value = "ku-kmr";
+        optKmr.textContent = "Kurdî (Kurmancî)";
+        sel.appendChild(optKmr);
+      }
+    });
+  }
+
+  function applySavedLanguage(lang) {
+    if (!lang) return;
+    localStorage.setItem(LANG_KEY, lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = RTL_LANGS.has(lang) ? "rtl" : "ltr";
+
+    const selects = document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select');
+    selects.forEach(sel => {
+      if (sel.value !== lang) sel.value = lang;
+    });
+
+    if (typeof window.applyLanguage === "function") {
+      try { window.applyLanguage(lang); } catch (e) {}
+    } else if (typeof window.setLanguage === "function") {
+      try { window.setLanguage(lang); } catch (e) {}
+    }
+  }
+
+  function initLangPersistence() {
+    ensureKurdishOptions();
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved) applySavedLanguage(saved);
+
+    document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select').forEach(sel => {
+      if (sel.dataset.hhLangBound) return;
+      sel.dataset.hhLangBound = "1";
+      sel.addEventListener("change", () => applySavedLanguage(sel.value));
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLangPersistence);
+  } else {
+    initLangPersistence();
   }
 })();
 
