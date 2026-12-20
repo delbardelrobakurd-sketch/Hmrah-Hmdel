@@ -96,12 +96,4 @@
   "background_color": "#fff5f6",
   "theme_color": "#c41e3a",
   "dir": "rtl",
-  "lang": "fa",
-  "icons": [
-    {
-      "src": "./logo.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
-}
+  "
