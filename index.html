@@ -1113,9 +1113,12 @@
       </div>
       <!-- داشبورد مدیریت — فعالیت زنده اعضا -->
 <div class="card" id="owner-dashboard-card" style="display:none;border:2px solid #9333ea;">
-  <h2>
+  <h2 style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
     <span>🛡️ داشبورد مدیریت — فعالیت زنده اعضا</span>
-    <button class="btn-outline" style="width:auto;padding:4px 10px;font-size:11px;border-radius:8px;" onclick="loadOwnerLiveDashboard()">بروزرسانی</button>
+    <span style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" id="hhClearAdminLogsBtn" class="ghost small" style="padding:4px 10px;font-size:11px;border-radius:8px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;" onclick="clearOldAdminLogs()">🧹 پاکسازی گزارش‌های قدیمی مدیریت</button>
+      <button type="button" class="btn-outline small" style="width:auto;padding:4px 10px;font-size:11px;border-radius:8px;" onclick="loadOwnerLiveDashboard()">بروزرسانی</button>
+    </span>
   </h2>
   <p style="font-size:12px;color:#6b5e62;margin-top:0;">
     تمام رویدادهای ثبت‌نام جدید، ورود، خروج اعضا و تراکنش‌های توکن «دل» به‌صورت زنده در این داشبورد ثبت و نمایش داده می‌شوند:
@@ -1320,6 +1323,7 @@
         <button type="button" class="small" onclick="downloadIndexHtmlFile()">⬇️ دانلود کد کامل index.html</button>
         <button type="button" class="rose-gold-btn small" onclick="downloadManifestFile()">⬇️ دانلود manifest.json</button>
         <button type="button" class="secondary small" onclick="downloadServiceWorkerFile()">⬇️ دانلود sw.js</button>
+        <a href="./hamrah-hamdel-fixed.zip" download="hamrah-hamdel-fixed.zip" style="text-decoration:none;"><button type="button" class="neon-green-btn small">🗜️ دانلود فایل زیپ کامل</button></a>
       </div>
 
       <label style="font-size:12px;">پیش‌نمایش manifest.json:</label>
@@ -1342,6 +1346,74 @@
       const persianMap = { "۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9" };
       const arabicMap  = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
       return String(str).replace(/[۰-۹٠-٩]/g, ch => persianMap[ch] || arabicMap[ch] || ch);
+    }
+
+    // === امنیت XSS برای رندر ایمن تمام متن‌ها و آدرس‌های کاربری ===
+    window.hhSafeText = function(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    };
+
+    window.hhSafeUrl = function(raw) {
+      if (!raw || typeof raw !== "string") return "./icon-192.png";
+      const val = raw.trim();
+      if (val.startsWith("./") || val.startsWith("/") || val.startsWith("data:image/")) return val;
+      try {
+        const u = new URL(val);
+        if (u.protocol === "https:" || u.protocol === "http:") return u.toString();
+      } catch (e) {}
+      return "./icon-192.png";
+    };
+
+    function isAdminLogEntry(type, title, detail) {
+      const t = `${type || ""} ${title || ""} ${detail || ""}`.toLowerCase();
+      return (
+        t.includes("admin") ||
+        t.includes("مدیریت") ||
+        t.includes("نشست مدیریت") ||
+        t.includes("owner")
+      );
+    }
+
+    function normalizeEmail(e) {
+      return String(e || "").trim().toLowerCase();
+    }
+
+    function normalizePhone(p) {
+      return toLatinDigits(p || "").replace(/[^\d+]/g, "").replace(/^00/, "+").trim().toLowerCase();
+    }
+
+    const HH_EXEMPT_EMAILS = ["delbardelrobakurd@gmail.com"];
+    const HH_EXEMPT_PHONES = [];
+
+    function isExemptOwnerAccount(email, phone) {
+      const em = normalizeEmail(email);
+      const ph = normalizePhone(phone);
+      if (em && HH_EXEMPT_EMAILS.map(normalizeEmail).includes(em)) return true;
+      if (ph && HH_EXEMPT_PHONES.map(normalizePhone).includes(ph)) return true;
+      if (typeof appState !== "undefined" && appState.ownerVerified) return true;
+      return false;
+    }
+
+    // Supabase config — kept identical to user's project (Data API & RLS required on public.profiles)
+    const HH_SUPABASE_URL = "https://qaongdcdjspvcmqekroa.supabase.co";
+    const HH_SUPABASE_KEY = "sb_publishable_XLfRqd6ywubP0OQARX05yg_yLtP_dVx";
+
+    function getSb() {
+      if (window.sbClient) return window.sbClient;
+      try {
+        if (window.supabase && HH_SUPABASE_URL && HH_SUPABASE_KEY) {
+          window.sbClient = window.supabase.createClient(HH_SUPABASE_URL, HH_SUPABASE_KEY);
+          return window.sbClient;
+        }
+      } catch (e) {
+        console.error("Supabase init error:", e);
+      }
+      return null;
     }
 
     const COUNTRIES = [
@@ -1572,7 +1644,46 @@
       showToast(msg);
     }
 
-    function handleRegister(e) {
+    async function checkDuplicateAccount(email, fullPhone, localPhone) {
+      const em = normalizeEmail(email);
+      const phFull = normalizePhone(fullPhone);
+      const phLocal = normalizePhone(localPhone);
+      if (isExemptOwnerAccount(em, phFull || phLocal)) return false;
+
+      const hitLocal = (appState.users || []).some(u => {
+        const uEm = normalizeEmail(u.email);
+        const uPh = normalizePhone(u.phone);
+        const uPhL = normalizePhone(u.phoneLocal);
+        const emailDup = em && uEm && uEm === em;
+        const phoneDup = (phFull && (uPh === phFull || (phLocal && uPhL === phLocal))) || (phLocal && uPhL && uPhL === phLocal);
+        return Boolean(emailDup || phoneDup);
+      });
+      if (hitLocal) return true;
+
+      const sb = getSb();
+      if (sb) {
+        try {
+          if (em) {
+            const { data: byEmail } = await sb.from("profiles").select("id,email").ilike("email", em).limit(1);
+            if (Array.isArray(byEmail) && byEmail.length > 0) return true;
+          }
+          if (phFull || phLocal) {
+            const checks = [];
+            if (phFull) checks.push(`phone_e164.eq.${phFull}`);
+            if (phLocal) checks.push(`phone.eq.${phLocal}`);
+            if (checks.length) {
+              const { data: byPhone } = await sb.from("profiles").select("id,phone,phone_e164").or(checks.join(",")).limit(1);
+              if (Array.isArray(byPhone) && byPhone.length > 0) return true;
+            }
+          }
+        } catch (err) {
+          console.warn("Supabase duplicate check error:", err);
+        }
+      }
+      return false;
+    }
+
+    async function handleRegister(e) {
       e.preventDefault();
       const errBox = document.getElementById("regErrorBox");
       errBox.style.display = "none";
@@ -1652,14 +1763,61 @@
         tokens: 20
       };
 
-      appState.users = appState.users.filter(u =>
-        !(newUser.email && u.email === newUser.email) &&
-        !(newUser.phoneLocal && u.phoneLocal === newUser.phoneLocal)
-      );
-      appState.users.push(newUser);
+      const isDup = await checkDuplicateAccount(newUser.email, newUser.phone, newUser.phoneLocal);
+      if (isDup) {
+        showRegError("این ایمیل یا شماره موبایل قبلاً ثبت شده است و امکان ثبت‌نام تکراری وجود ندارد.");
+        return;
+      }
+
+      const isExemptOwner = isExemptOwnerAccount(newUser.email, newUser.phone);
+      if (!isExemptOwner) {
+        appState.users.push(newUser);
+      } else {
+        // Owner exempt check: never overwrite/delete any regular user's profile info
+        const alreadyOwn = appState.users.find(u =>
+          normalizeEmail(u.email) === normalizeEmail(newUser.email) && u.role === "owner"
+        );
+        if (!alreadyOwn) {
+          appState.users.push(Object.assign({}, newUser, { role: "owner" }));
+        }
+      }
       appState.currentUser = newUser;
       appState.tokens = 20;
       saveState();
+
+      if (typeof window.logMemberEvent === "function" && !isExemptOwner) {
+        window.logMemberEvent(
+          "register",
+          "ثبت‌نام عضو جدید (+20 دل)",
+          `${newUser.name} • ${newUser.country || ""} • ${newUser.email || newUser.phone || ""}`
+        );
+      }
+
+      // Sync to Supabase public.profiles (never overwrite regular members on owner login/action)
+      const sb = getSb();
+      if (sb && !isExemptOwner) {
+        sb.from("profiles").insert([{
+          full_name: newUser.name,
+          display_name: newUser.name,
+          gender: newUser.gender || "",
+          age: Number(newUser.age || 18),
+          country_name: newUser.country || "",
+          province: newUser.province || "",
+          city: newUser.city || "",
+          phone: newUser.phoneLocal || "",
+          phone_e164: newUser.phone || "",
+          email: newUser.email || "",
+          marital_status: newUser.marital || "",
+          children_count: String(newUser.children ?? "0"),
+          marriage_prefs: newUser.marriagePrefs || "",
+          goal: newUser.goal || "",
+          avatar_url: newUser.avatar || "./icon-192.png",
+          del_tokens: 20,
+          is_active: true
+        }]).then(() => {
+          if (typeof window.syncKnownProfilesFromSupabase === "function") window.syncKnownProfilesFromSupabase();
+        }).catch(() => {});
+      }
 
       showToast("20 Del tokens added!");
       go("home");
@@ -1696,15 +1854,30 @@
       appState.currentUser = matched;
       appState.tokens = typeof matched.tokens === "number" ? matched.tokens : 20;
       saveState();
+      if (typeof window.logMemberEvent === "function" && !isExemptOwnerAccount(matched.email, matched.phone)) {
+        window.logMemberEvent(
+          "login",
+          "ورود عضو به حساب",
+          `${matched.name} (${matched.email || matched.phone || ""})`
+        );
+      }
       showToast(`Welcome ${matched.name}!`);
       go("home");
     }
 
     function logout() {
+      const cur = appState.currentUser;
       appState.currentUser = null;
       appState.ownerVerified = false;
       appState.ownerEmail = "";
       saveState();
+      if (cur && !isExemptOwnerAccount(cur.email, cur.phone) && typeof window.logMemberEvent === "function") {
+        window.logMemberEvent(
+          "logout",
+          "خروج عضو از حساب",
+          `${cur.name} (${cur.email || cur.phone || ""})`
+        );
+      }
       go("landing");
     }
 
@@ -1876,7 +2049,8 @@
       const cfg = getMailGatewayConfig();
       const statusBox = document.getElementById("ownerOtpStatusBox");
       statusBox.style.display = "block";
-      statusBox.innerHTML = `⏳ در حال ارسال خودکار و محرمانه کد تایید ۶ رقمی به <strong style="direction:ltr;display:inline-block;">${emailVal}</strong>...`;
+      const safeEmail = window.hhSafeText(emailVal);
+      statusBox.innerHTML = `⏳ در حال ارسال خودکار و محرمانه کد تایید ۶ رقمی به <strong style="direction:ltr;display:inline-block;">${safeEmail}</strong>...`;
 
       let lastErrDetail = "";
       const prov = cfg.provider || "supabase_edge";
@@ -1886,7 +2060,7 @@
           const data = await sendOtpViaEdgeFunction(cfg.supabaseUrl, cfg.supabaseAnonKey, emailVal);
           if (data && data.ok) {
             _ownerAuthMode = "supabase_edge";
-            statusBox.innerHTML = `✅ کد تایید ۶ رقمی به‌صورت کاملاً خودکار به جیمیل <strong style="direction:ltr;display:inline-block;">${emailVal}</strong> ایمیل شد.<br/>` +
+            statusBox.innerHTML = `✅ کد تایید ۶ رقمی به‌صورت کاملاً خودکار به جیمیل <strong style="direction:ltr;display:inline-block;">${safeEmail}</strong> ایمیل شد.<br/>` +
               `<span style="font-size:12px;">کد روی صفحه نمایش داده نمی‌شود؛ لطفاً Inbox یا Spam جیمیل خود را بررسی و کد ۶ رقمی را وارد کنید.</span>`;
             return true;
           } else {
@@ -1913,7 +2087,7 @@
           });
           if (res.ok) {
             _ownerAuthMode = "supabase_otp";
-            statusBox.innerHTML = `✅ کد تایید ۶ رقمی به‌صورت کاملاً خودکار به صندوق جیمیل <strong style="direction:ltr;display:inline-block;">${emailVal}</strong> ایمیل شد.<br/>` +
+            statusBox.innerHTML = `✅ کد تایید ۶ رقمی به‌صورت کاملاً خودکار به صندوق جیمیل <strong style="direction:ltr;display:inline-block;">${safeEmail}</strong> ایمیل شد.<br/>` +
               `<span style="font-size:12px;">کد روی این صفحه نمایش داده نمی‌شود؛ لطفاً Inbox یا Spam جیمیل خود را بررسی کنید و مطمئن شوید قالب Magic Link در Supabase شامل <code>{{ .Token }}</code> است.</span>`;
             return true;
           } else {
@@ -1946,7 +2120,7 @@
           });
           if (res.ok) {
             _ownerAuthMode = "local_hash";
-            statusBox.innerHTML = `✅ کد تایید ۶ رقمی به‌صورت خودکار به جیمیل <strong style="direction:ltr;display:inline-block;">${emailVal}</strong> ارسال شد.<br/>` +
+            statusBox.innerHTML = `✅ کد تایید ۶ رقمی به‌صورت خودکار به جیمیل <strong style="direction:ltr;display:inline-block;">${safeEmail}</strong> ارسال شد.<br/>` +
               `<span style="font-size:12px;">برای امنیت کامل، کد روی صفحه نمایش داده نمی‌شود. لطفاً کد دریافتی در جیمیل خود را وارد کنید.</span>`;
             return true;
           } else {
@@ -1962,7 +2136,7 @@
         statusBox.innerHTML = `❌ <strong>علت عدم ارسال:</strong> کلیدهای ارسال ایمیل (<strong>Supabase</strong> یا <strong>EmailJS</strong>) هنوز در برنامه ثبت نشده‌اند. در مرورگر، کد جاوااسکریت به‌تنهایی نمی‌تواند بدون سرویس ایمیل SMTP/API مستقیماً به جیمیل ایمیل بفرستد.<br/>` +
           `<span style="font-size:12px;">لطفاً Supabase URL و Anon Public Key (یا EmailJS) را در کادر زیر وارد و ذخیره کنید.</span>`;
       } else {
-        statusBox.innerHTML = `❌ <strong>ارسال ایمیل ناموفق بود:</strong> ${lastErrDetail || "لطفاً صحت URL، کلیدها و تنظیمات Edge Function / Template را بررسی کنید."}`;
+        statusBox.innerHTML = `❌ <strong>ارسال ایمیل ناموفق بود:</strong> ${window.hhSafeText(lastErrDetail || "لطفاً صحت URL، کلیدها و تنظیمات Edge Function / Template را بررسی کنید.")}`;
       }
       document.getElementById("mailGatewayPanel").style.display = "block";
       return false;
@@ -2083,7 +2257,7 @@
         const sel = document.getElementById("giftTargetUser");
         const options = [`<option value="__current__">Active / Demo User</option>`];
         appState.users.forEach(u => {
-          options.push(`<option value="${u.id}">${u.name} (${toLatinDigits(u.tokens)} Del)</option>`);
+          options.push(`<option value="${window.hhSafeText(u.id)}">${window.hhSafeText(u.name)} (${toLatinDigits(u.tokens)} Del)</option>`);
         });
         sel.innerHTML = options.join("");
       }
@@ -2300,7 +2474,7 @@
         const rx = Object.assign({ "👍": 0, "❤️": 0, "👋": 0, "🌹": 0 }, m.reactions || {});
         return `
           <div class="msg-row">
-            <div class="msg-bubble ${m.from === "me" ? "msg-me" : "msg-them"}">${toLatinDigits(m.text)}</div>
+            <div class="msg-bubble ${m.from === "me" ? "msg-me" : "msg-them"}">${window.hhSafeText(toLatinDigits(m.text))}</div>
             <div class="reaction-bar" style="${m.from === "me" ? "align-self:flex-start;" : "align-self:flex-end;"}">
               <button type="button" class="reaction-btn" onclick="toggleMessageReaction('${mid}', '👍')">👍 <span>${toLatinDigits(rx["👍"])}</span></button>
               <button type="button" class="reaction-btn" onclick="toggleMessageReaction('${mid}', '❤️')">❤️ <span>${toLatinDigits(rx["❤️"])}</span></button>
@@ -2362,11 +2536,11 @@
       }
       card.innerHTML = `
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:relative;z-index:1;">
-          <img src="${u.avatar || './icon-192.png'}" alt="${u.name}" class="profile-avatar" style="width:84px;height:84px;" />
+          <img src="${window.hhSafeUrl(u.avatar)}" alt="${window.hhSafeText(u.name)}" class="profile-avatar" style="width:84px;height:84px;" />
           <div>
-            <h3 style="margin:0;">${u.name}</h3>
-            <div style="font-size:13px;color:var(--muted);margin-top:4px;">${u.country} • ${u.province} • ${u.city} • ${toLatinDigits(u.age)}</div>
-            <div style="margin-top:6px;"><span class="badge">${u.marital}</span> <span class="badge">${toLatinDigits(u.children)}</span> <span class="badge">${u.goal}</span></div>
+            <h3 style="margin:0;">${window.hhSafeText(u.name)}</h3>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px;">${window.hhSafeText(u.country)} • ${window.hhSafeText(u.province)} • ${window.hhSafeText(u.city)} • ${toLatinDigits(u.age)}</div>
+            <div style="margin-top:6px;"><span class="badge">${window.hhSafeText(u.marital)}</span> <span class="badge">${window.hhSafeText(toLatinDigits(u.children))}</span> <span class="badge">${window.hhSafeText(u.goal)}</span></div>
           </div>
         </div>
         <div class="reaction-bar" style="margin-top:10px;position:relative;z-index:1;">
@@ -2376,15 +2550,16 @@
           <button type="button" class="reaction-btn" onclick="showToast('🌹')">🌹 Rose</button>
         </div>
         <div class="notice-box notice-ok" style="margin-top:12px;">
-          • ${toLatinDigits(u.phone || "-")}
-          <br/>• ${toLatinDigits(u.email || "-")}
-          ${u.marriagePrefs ? `<br/>• ${u.marriagePrefs}` : ""}
+          • ${window.hhSafeText(toLatinDigits(u.phone || "-"))}
+          <br/>• ${window.hhSafeText(toLatinDigits(u.email || "-"))}
+          ${u.marriagePrefs ? `<br/>• ${window.hhSafeText(u.marriagePrefs)}` : ""}
         </div>
       `;
     }
 
     const MANIFEST_OBJ = {
-name: "همراه همدل | Hamrah Hamdel",
+      id: "./",
+      name: "همراه همدل | Hamrah Hamdel",
       short_name: "همراه همدل",
       description: "پلتفرم همسریابی و دوستیابی امن بین‌المللی با سیستم توکن دل — 20 توکن هدیه و بدون نیاز به فیلترشکن",
       start_url: "./index.html",
@@ -2396,13 +2571,14 @@ name: "همراه همدل | Hamrah Hamdel",
       dir: "rtl",
       lang: "fa",
       icons: [
-        { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
-        { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+        { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         { src: "./logo.png", sizes: "512x512", type: "image/png", purpose: "any" }
       ]
     };
 
-    const SW_CODE = `const CACHE_NAME = "hamrah-hamdel-v2026-16";
+    const SW_CODE = `const CACHE_NAME = "hamrah-hamdel-v2026-17";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./logo.png", "./icon-192.png", "./icon-512.png", "./social-share.png"];
 
 self.addEventListener("install", event => {
@@ -2469,7 +2645,14 @@ self.addEventListener("fetch", event => {
       showToast("sw.js downloaded!");
     }
 
-    let heartBubblesEnabled = true;
+    const BUBBLES_KEY = "hh_bubbles_enabled";
+    let heartBubblesEnabled = (function() {
+      try {
+        return localStorage.getItem(BUBBLES_KEY) !== "0";
+      } catch (e) {
+        return true;
+      }
+    })();
     let heartBubbleInterval = null;
 
     function createHeartSvg(gradId, c1, c2) {
@@ -2540,16 +2723,20 @@ self.addEventListener("fetch", event => {
       if (layer) layer.innerHTML = "";
     }
 
-    function toggleHeartBubbles() {
-      heartBubblesEnabled = !heartBubblesEnabled;
+    function syncHeartBubbleUI() {
       const btn = document.getElementById("bubbleToggleBtn");
+      if (btn) btn.textContent = heartBubblesEnabled ? "💖 ON" : "💖 OFF";
       if (heartBubblesEnabled) {
-        btn.textContent = "💖 ON";
         startHeartBubbles();
       } else {
-        btn.textContent = "💖 OFF";
         stopHeartBubbles();
       }
+    }
+
+    function toggleHeartBubbles() {
+      heartBubblesEnabled = !heartBubblesEnabled;
+      try { localStorage.setItem(BUBBLES_KEY, heartBubblesEnabled ? "1" : "0"); } catch (e) {}
+      syncHeartBubbleUI();
     }
 
     const I18N = {
@@ -2647,27 +2834,123 @@ self.addEventListener("fetch", event => {
       }
     };
 
+    const LANG_STORAGE_KEY = "hh_lang";
+    const RTL_LANG_CODES = new Set(["fa", "ku-sorani", "ku-southern", "ar"]);
+    const ALL_LANG_CODES = new Set([
+      "fa", "ku-sorani", "ku-kurmanji", "ku-southern",
+      "en", "ar", "tr", "de", "fr", "ru", "es", "it", "uk", "ja", "ko", "zh"
+    ]);
+
+    const I18N_EXTRA = {
+      "ku-sorani": {
+        dir: "rtl", lang: "ku-sorani", brand: "هاوڕێی هاودڵ",
+        heroTitle: "هاوڕێی هاودڵ | سەکۆی هاوسەرگیری و هاوڕێیەتی پارێزراوی نێودەوڵەتی",
+        heroCopy: "شوێنێک کە دڵە ڕاستگۆ و هاوڕێبازەکان بەیەک دەگەن. لە ژینگەیەکی پارێزراودا هاوڕێ یان هاوسەری گونجاو بدۆزەرەوە و ٢٠ تۆکنی «دڵ» بە دیاری وەربگرە.",
+        statMembers: "ئەندامی چالاک", statRegistered: "بەکارهێنەرانی تۆمارکراو",
+        regBtn: "دروستکردنی هەژمار و وەرگرتنی ٢٠ تۆکنی دیاری",
+        installBtn: "📲 دامەزراندنی بەرنامەی هاوڕێی هاودڵ",
+        loginBtn: "چوونەژوورەوەی ئەندامان", officialEmblemTitle: "نیشانی فەرمی هاوڕێی هاودڵ",
+        tileAdminPanel: "🛡️ چوونەژوورەوەی بەڕێوەبەر", tilePrivacy: "نهێنی‌پارێزی", tileRules: "یاسا و ئاسایش", tileAbout: "دەربارەی ئێمە",
+        navHome: "ماڵەوە", navDiscover: "دۆزینەوە", navChat: "چات", navWallet: "جزدان",
+        regTitle: "تۆمارکردنی ئەندامی نوێ (18 - 70)", loginTitle: "چوونەژوورەوەی ئەندامان",
+        dashWelcomeSub: "بەخێربێیت", dashTokenLabel: "باڵانسی جزدانی «دڵ»",
+        discoverTitle: "پێشنیار و ئەندامان", chatTitle: "گفتوگۆی پارێزراو (3 Del / msg)",
+        btnSendChat: "ناردن", walletTitle: "جزدانی «دڵ»",
+        dashTileDiscover: "🔍 گەڕان و پێشنیارەکان", dashTileChat: "💬 چاتی پارێزراو (3 Del / msg)",
+        dashTileWallet: "💳 جزدان و نرخی تۆکن", dashTileProfile: "👤 پرۆفایلەکەم",
+        regSubmitBtn: "تۆمارکردن و وەرگرتنی ٢٠ تۆکنی «دڵ»", btnSubmitLogin: "چوونەژوورەوە"
+      },
+      "ku-kurmanji": {
+        dir: "ltr", lang: "ku-kurmanji", brand: "Hevalê Dilsoz",
+        heroTitle: "Hamrah Hamdel | Platforma Ewle ya Hevaltî û Zewacê ya Navneteweyî",
+        heroCopy: "Cihê ku dilên rastgo û hevrê digihîjin hev. Di cîhek ewle û rêzdar de heval an hevjîna xwe bibînin û 20 tokenên Del belaş bistînin.",
+        statMembers: "Endamên Çalak", statRegistered: "Bikarhênerên Tomarkirî",
+        regBtn: "Hesab Veke û 20 Tokenên Del Bistîne",
+        installBtn: "📲 Sepanê Saz Bike",
+        loginBtn: "Têketina Endaman", officialEmblemTitle: "Nîşana Fermî ya Hamrah Hamdel",
+        tileAdminPanel: "🛡️ Têketina Rêveber", tilePrivacy: "Nepenî", tileRules: "Rêzik û Ewlehî", tileAbout: "Derbarê Me",
+        navHome: "Mal", navDiscover: "Bibîne", navChat: "Sohbet", navWallet: "Cizdan",
+        regTitle: "Tomarkirina Endamê Nû (18 - 70)", loginTitle: "Têketina Endaman",
+        dashWelcomeSub: "Bi xêr hatî", dashTokenLabel: "Balansa Cizdana Del",
+        discoverTitle: "Pêşniyar û Endam", chatTitle: "Sohbeta Ewle (3 Del / msg)",
+        btnSendChat: "Bişîne", walletTitle: "Cizdana Del",
+        dashTileDiscover: "🔍 Lêgerîn û Pêşniyar", dashTileChat: "💬 Sohbeta Ewle (3 Del / msg)",
+        dashTileWallet: "💳 Cizdan û Nirxa Del", dashTileProfile: "👤 Profîla Min",
+        regSubmitBtn: "Tomar Bibe û 20 Del Bistîne", btnSubmitLogin: "Têkeve"
+      },
+      "ku-southern": {
+        dir: "rtl", lang: "ku-southern", brand: "هاوڕی هاودڵ",
+        heroTitle: "هاوڕی هاودڵ | پلاتفۆرم ئەمن هاوسەرگیری و هاوڕییەتی جەهانی",
+        heroCopy: "شوێنێگ کە دڵەیل ڕاسگوو و هاوڕێباز وە یەک ڕەسن. لە فەزای ئەمن و ڕێزدار هاودڵ خوەد پەیا بکە و ٢٠ تۆکن «دڵ» خەڵات بگر.",
+        statMembers: "ئەندام چالاک", statRegistered: "ناونویسی‌کریاگ",
+        regBtn: "دروست‌کردن حیساب و گرتن ٢٠ تۆکن خەڵات",
+        installBtn: "📲 دامەزراندن بەرنامە",
+        loginBtn: "هاتنە ژوور ئەندامەیل", officialEmblemTitle: "نیشان فەرمی هاوڕی هاودڵ",
+        tileAdminPanel: "🛡️ هاتنە ژوور بەڕێوەبەر", tilePrivacy: "حەریم خسوسی", tileRules: "یاسا و ئەمنییەت", tileAbout: "دەربارەی ئیمە",
+        navHome: "ماڵ", navDiscover: "پەیا کردن", navChat: "چەت", navWallet: "کیف پووڵ",
+        regTitle: "ناونویسی ئەندام نوو (18 - 70)", loginTitle: "هاتنە ژوور ئەندامەیل",
+        dashWelcomeSub: "خوەش هاتین", dashTokenLabel: "موجوودی کیف «دڵ»",
+        discoverTitle: "پێشنیار و ئەندامەیل", chatTitle: "وتووێژ ئەمن (3 Del / msg)",
+        btnSendChat: "ناردن", walletTitle: "کیف پووڵ «دڵ»",
+        dashTileDiscover: "🔍 گەردین و پێشنیار", dashTileChat: "💬 چەت ئەمن (3 Del / msg)",
+        dashTileWallet: "💳 کیف پووڵ و نرخ دڵ", dashTileProfile: "👤 پرۆفایل من",
+        regSubmitBtn: "ناونویسی و گرتن ٢٠ تۆکن «دڵ»", btnSubmitLogin: "هاتنە ژوور"
+      },
+      ar: { dir: "rtl", lang: "ar", brand: "همراه همدل", heroTitle: "همراه همدل | منصة آمنة للزواج والصداقة الدولية", heroCopy: "حيث تلتقي القلوب الصادقة في مساحة آمنة ومحترمة. احصل على 20 رمز دل مجاناً عند التسجيل.", regBtn: "إنشاء حساب والحصول على 20 رمز دل", installBtn: "📲 تثبيت التطبيق", loginBtn: "دخول الأعضاء", navHome: "الرئيسية", navDiscover: "استكشاف", navChat: "الدردشة", navWallet: "المحفظة", regTitle: "تسجيل عضو جديد (18 - 70)", loginTitle: "دخول الأعضاء", dashWelcomeSub: "مرحباً", dashTokenLabel: "رصيد محفظة دل", discoverTitle: "الاقتراحات والأعضاء", chatTitle: "دردشة آمنة (3 Del / msg)", btnSendChat: "إرسال" },
+      tr: { dir: "ltr", lang: "tr", brand: "Hamrah Hamdel", heroTitle: "Hamrah Hamdel | Güvenli Uluslararası Evlilik ve Arkadaşlık", heroCopy: "Samimi kalplerin buluşma noktası. Kaydolun ve 20 ücretsiz Del jetonu kazanın.", regBtn: "Hesap Oluştur ve 20 Del Kazan", installBtn: "📲 Uygulamayı Kur", loginBtn: "Üye Girişi", navHome: "Ana Sayfa", navDiscover: "Keşfet", navChat: "Sohbet", navWallet: "Cüzdan", regTitle: "Yeni Üye Kaydı (18 - 70)", loginTitle: "Üye Girişi", dashWelcomeSub: "Hoş Geldiniz", dashTokenLabel: "Del Cüzdan Bakiyesi", discoverTitle: "Önerilen Üyeler", chatTitle: "Güvenli Sohbet (3 Del / msg)", btnSendChat: "Gönder" },
+      de: { dir: "ltr", lang: "de", brand: "Hamrah Hamdel", heroTitle: "Hamrah Hamdel | Sichere Internationale Partnervermittlung", heroCopy: "Wo ehrliche Herzen zusammenfinden. Jetzt registrieren und 20 kostenlose Del-Token erhalten.", regBtn: "Konto erstellen & 20 Del erhalten", installBtn: "📲 App installieren", loginBtn: "Mitglieder-Login", navHome: "Start", navDiscover: "Entdecken", navChat: "Chat", navWallet: "Wallet", regTitle: "Neue Registrierung (18 - 70)", loginTitle: "Mitglieder-Login", dashWelcomeSub: "Willkommen", dashTokenLabel: "Del-Guthaben", discoverTitle: "Mitglieder entdecken", chatTitle: "Sicherer Chat (3 Del / msg)", btnSendChat: "Senden" },
+      fr: { dir: "ltr", lang: "fr", brand: "Hamrah Hamdel", heroTitle: "Hamrah Hamdel | Rencontres et Amitié Internationales Sûres", heroCopy: "Là où les cœurs sincères se rencontrent. Recevez 20 jetons Del gratuits à l’inscription.", regBtn: "Créer un compte & 20 Del gratuits", installBtn: "📲 Installer l’app", loginBtn: "Connexion membre", navHome: "Accueil", navDiscover: "Découvrir", navChat: "Chat", navWallet: "Portefeuille", regTitle: "Inscription (18 - 70)", loginTitle: "Connexion membre", dashWelcomeSub: "Bienvenue", dashTokenLabel: "Solde Del", discoverTitle: "Membres suggérés", chatTitle: "Chat sécurisé (3 Del / msg)", btnSendChat: "Envoyer" },
+      ru: { dir: "ltr", lang: "ru", brand: "Hamrah Hamdel", heroTitle: "Hamrah Hamdel | Безопасные международные знакомства", heroCopy: "Место встречи искренних сердец. Получите 20 подарочных токенов Del при регистрации.", regBtn: "Создать аккаунт и получить 20 Del", installBtn: "📲 Установить приложение", loginBtn: "Вход для участников", navHome: "Главная", navDiscover: "Поиск", navChat: "Чат", navWallet: "Кошелёк", regTitle: "Регистрация (18 - 70)", loginTitle: "Вход", dashWelcomeSub: "Добро пожаловать", dashTokenLabel: "Баланс Del", discoverTitle: "Участники", chatTitle: "Безопасный чат (3 Del / msg)", btnSendChat: "Отправить" },
+      es: { dir: "ltr", lang: "es", brand: "Hamrah Hamdel", heroTitle: "Hamrah Hamdel | Amistad y Pareja Internacional Segura", heroCopy: "Donde los corazones sinceros se conectan. Obtén 20 tokens Del gratis al registrarte.", regBtn: "Crear cuenta y ganar 20 Del", installBtn: "📲 Instalar app", loginBtn: "Iniciar sesión", navHome: "Inicio", navDiscover: "Explorar", navChat: "Chat", navWallet: "Billetera", regTitle: "Registro (18 - 70)", loginTitle: "Iniciar sesión", dashWelcomeSub: "Bienvenido", dashTokenLabel: "Saldo Del", discoverTitle: "Miembros sugeridos", chatTitle: "Chat seguro (3 Del / msg)", btnSendChat: "Enviar" },
+      it: { dir: "ltr", lang: "it", brand: "Hamrah Hamdel", heroTitle: "Hamrah Hamdel | Incontri e Amicizia Internazionali Sicuri", heroCopy: "Dove i cuori sinceri si incontrano. Ricevi 20 token Del in omaggio alla registrazione.", regBtn: "Crea account e ricevi 20 Del", installBtn: "📲 Installa app", loginBtn: "Accesso soci", navHome: "Home", navDiscover: "Scopri", navChat: "Chat", navWallet: "Portafoglio", regTitle: "Registrazione (18 - 70)", loginTitle: "Accesso soci", dashWelcomeSub: "Benvenuto", dashTokenLabel: "Saldo Del", discoverTitle: "Membri suggeriti", chatTitle: "Chat sicura (3 Del / msg)", btnSendChat: "Invia" },
+      uk: { dir: "ltr", lang: "uk", brand: "Hamrah Hamdel", heroTitle: "Hamrah Hamdel | Безпечні міжнародні знайомства", heroCopy: "Місце зустрічі щирих сердець. Отримайте 20 подарункових токенів Del під час реєстрації.", regBtn: "Створити акаунт і отримати 20 Del", installBtn: "📲 Встановити застосунок", loginBtn: "Вхід", navHome: "Головна", navDiscover: "Пошук", navChat: "Чат", navWallet: "Гаманець", regTitle: "Реєстрація (18 - 70)", loginTitle: "Вхід", dashWelcomeSub: "Ласкаво просимо", dashTokenLabel: "Баланс Del", discoverTitle: "Учасники", chatTitle: "Безпечний чат (3 Del / msg)", btnSendChat: "Надіслати" },
+      ja: { dir: "ltr", lang: "ja", brand: "Hamrah Hamdel", heroTitle: "Hamrah Hamdel | 安全な国際マッチング・交流", heroCopy: "誠実な心がつながる安全な空間。登録で20個のDelトークンをプレゼント。", regBtn: "登録して20 Delを受け取る", installBtn: "📲 アプリを追加", loginBtn: "ログイン", navHome: "ホーム", navDiscover: "見つける", navChat: "チャット", navWallet: "ウォレット", regTitle: "新規登録 (18 - 70)", loginTitle: "メンバーログイン", dashWelcomeSub: "ようこそ", dashTokenLabel: "Del残高", discoverTitle: "おすすめメンバー", chatTitle: "安心チャット (3 Del / msg)", btnSendChat: "送信" },
+      ko: { dir: "ltr", lang: "ko", brand: "Hamrah Hamdel", heroTitle: "Hamrah Hamdel | 안전한 글로벌 인연·만남 플랫폼", heroCopy: "진심 어린 마음이 만나는 공간. 가입 즉시 20 Del 토큰을 무료로 드립니다.", regBtn: "가입하고 20 Del 받기", installBtn: "📲 앱 설치", loginBtn: "로그인", navHome: "홈", navDiscover: "찾기", navChat: "채팅", navWallet: "지갑", regTitle: "회원가입 (18 - 70)", loginTitle: "회원 로그인", dashWelcomeSub: "환영합니다", dashTokenLabel: "Del 잔액", discoverTitle: "추천 회원", chatTitle: "안전 채팅 (3 Del / msg)", btnSendChat: "보내기" },
+      zh: { dir: "ltr", lang: "zh", brand: "Hamrah Hamdel", heroTitle: "Hamrah Hamdel | 安全的国际交友与婚恋平台", heroCopy: "真诚心灵相遇的安全空间。注册即送 20 个 Del 代币。", regBtn: "注册并领取 20 Del", installBtn: "📲 安装应用", loginBtn: "会员登录", navHome: "首页", navDiscover: "发现", navChat: "聊天", navWallet: "钱包", regTitle: "新会员注册 (18 - 70)", loginTitle: "会员登录", dashWelcomeSub: "欢迎", dashTokenLabel: "Del 余额", discoverTitle: "推荐会员", chatTitle: "安全聊天 (3 Del / msg)", btnSendChat: "发送" }
+    };
+
+    Object.keys(I18N_EXTRA).forEach(code => {
+      const base = RTL_LANG_CODES.has(code) ? I18N.fa : I18N.en;
+      I18N[code] = Object.assign({}, base, I18N_EXTRA[code]);
+    });
+
     function detectDeviceLang() {
       try {
-        const saved = localStorage.getItem("hh_lang");
-        if (saved && I18N[saved]) return saved;
+        const saved = localStorage.getItem(LANG_STORAGE_KEY) || localStorage.getItem("hh_selected_lang");
+        if (saved && ALL_LANG_CODES.has(saved)) return saved;
       } catch (e) {}
       const langs = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || "fa"];
       for (const l of langs) {
         const low = String(l || "").toLowerCase();
-        if (low.startsWith("fa") || low.startsWith("ku") || low.startsWith("ckb") || low.startsWith("sdh") || low.startsWith("ar")) return "fa";
+        if (low.startsWith("ckb")) return "ku-sorani";
+        if (low.startsWith("kmr")) return "ku-kurmanji";
+        if (low.startsWith("sdh")) return "ku-southern";
+        if (low.startsWith("fa")) return "fa";
+        if (low.startsWith("ar")) return "ar";
         if (low.startsWith("en")) return "en";
+        if (low.startsWith("tr")) return "tr";
+        if (low.startsWith("de")) return "de";
+        if (low.startsWith("fr")) return "fr";
+        if (low.startsWith("ru")) return "ru";
+        if (low.startsWith("es")) return "es";
+        if (low.startsWith("it")) return "it";
+        if (low.startsWith("uk")) return "uk";
+        if (low.startsWith("ja")) return "ja";
+        if (low.startsWith("ko")) return "ko";
+        if (low.startsWith("zh")) return "zh";
       }
       return "fa";
     }
 
     function setAppLanguage(code, persist) {
-      const langKey = I18N[code] ? code : (["ckb", "kmr", "sdh", "ku", "ar"].includes(code) ? "fa" : "en");
-      const cfg = I18N[langKey];
-      document.documentElement.lang = cfg.lang;
-      document.documentElement.dir = cfg.dir;
-      document.body.dir = cfg.dir;
-      document.getElementById("langSwitcher").value = code;
+      const safeCode = ALL_LANG_CODES.has(code) ? code : "fa";
+      const cfg = I18N[safeCode] || I18N.fa;
+      const dir = RTL_LANG_CODES.has(safeCode) ? "rtl" : "ltr";
+      document.documentElement.lang = safeCode;
+      document.documentElement.dir = dir;
+      document.body.dir = dir;
+      const switcher = document.getElementById("langSwitcher");
+      if (switcher) switcher.value = safeCode;
 
       const setTxt = (id, val) => {
         const el = document.getElementById(id);
@@ -2739,7 +3022,10 @@ self.addEventListener("fetch", event => {
       setTxt("aboutBodyEl", cfg.aboutBody);
 
       if (persist) {
-        try { localStorage.setItem("hh_lang", code); } catch (e) {}
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, safeCode);
+          localStorage.setItem("hh_selected_lang", safeCode);
+        } catch (e) {}
       }
     }
 
@@ -2767,996 +3053,397 @@ self.addEventListener("fetch", event => {
     }
 
     initCountries();
+    try {
+      if (localStorage.getItem("hh_theme") === "dark") {
+        document.body.classList.add("dark");
+        const tb = document.getElementById("themeBtn");
+        if (tb) tb.textContent = "☀️";
+      }
+    } catch (e) {}
     setAppLanguage(detectDeviceLang(), false);
     renderMembers();
     syncWalletUI();
-    startHeartBubbles();
-    // === ۱. آمار و گزارش زنده فعالیت اعضا در داشبورد مدیریت ===
-if (!Array.isArray(appState.memberLogs)) {
-  appState.memberLogs = [];
-}
-
-function logMemberEvent(type, title, detail) {
-  const entry = {
-    id: "evt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    type, // "register" | "login" | "logout" | "token"
-    title,
-    detail: toLatinDigits(detail || ""),
-    time: new Date().toLocaleString("fa-IR")
-  };
-  appState.memberLogs.unshift(entry);
-  appState.memberLogs = appState.memberLogs.slice(0, 100);
-  saveState();
-  renderOwnerActivityDashboard();
-}
-
-function getMemberStatsSummary() {
-  const logs = Array.isArray(appState.memberLogs) ? appState.memberLogs : [];
-  const regCount = logs.filter(x => x.type === "register").length;
-  const loginCount = logs.filter(x => x.type === "login").length;
-  const logoutCount = logs.filter(x => x.type === "logout").length;
-  const tokenEvents = logs.filter(x => x.type === "token").length;
-  const totalUsers = Array.isArray(appState.users) ? appState.users.length : 0;
-  return { regCount, loginCount, logoutCount, tokenEvents, totalUsers };
-}
-
-function renderOwnerActivityDashboard() {
-  const card = document.getElementById("owner-dashboard-card");
-  const feed = document.getElementById("owner-activity-feed");
-  if (!card || !feed) return;
-
-  const isOwner = Boolean(appState.ownerVerified);
-  card.style.display = isOwner ? "block" : "none";
-  if (!isOwner) return;
-
-  const stats = getMemberStatsSummary();
-  const statsHtml = `
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;background:#faf5ff;border-bottom:1px solid #e9d5ff;text-align:center;">
-      <div>
-        <div style="font-weight:800;font-size:15px;color:#16a34a;">${toLatinDigits(stats.regCount)}</div>
-        <div style="font-size:11px;color:#6b5e62;">ثبت‌نام جدید</div>
-      </div>
-      <div>
-        <div style="font-weight:800;font-size:15px;color:#2563eb;">${toLatinDigits(stats.loginCount)}</div>
-        <div style="font-size:11px;color:#6b5e62;">ورود اعضا</div>
-      </div>
-      <div>
-        <div style="font-weight:800;font-size:15px;color:#dc2626;">${toLatinDigits(stats.logoutCount)}</div>
-        <div style="font-size:11px;color:#6b5e62;">خروج اعضا</div>
-      </div>
-      <div>
-        <div style="font-weight:800;font-size:15px;color:#9333ea;">${toLatinDigits(stats.totalUsers)}</div>
-        <div style="font-size:11px;color:#6b5e62;">کل کاربران ثبت‌شده</div>
-      </div>
-    </div>
-  `;
-
-  const logs = Array.isArray(appState.memberLogs) ? appState.memberLogs : [];
-  if (!logs.length) {
-    feed.innerHTML = statsHtml + `<p style="padding:12px;font-size:13px;color:#6b5e62;">هنوز رویدادی برای ثبت‌نام، ورود یا خروج اعضا ثبت نشده است.</p>`;
-    return;
-  }
-
-  const listHtml = logs.map(item => {
-    let badgeBg = "#dcfce7", badgeColor = "#166534";
-    if (item.type === "logout") {
-      badgeBg = "#fee2e2";
-      badgeColor = "#991b1b";
-    } else if (item.type === "login") {
-      badgeBg = "#dbeafe";
-      badgeColor = "#1e40af";
-    } else if (item.type === "token") {
-      badgeBg = "#fef3c7";
-      badgeColor = "#92400e";
+    syncHeartBubbleUI();
+    // === ماژول یکپارچه و بدون تکرار: داشبورد مدیریت، فیلتر لاگ مدیریت، جستجو/وضعیت آنلاین و همگام‌سازی Supabase ===
+    if (!Array.isArray(appState.memberLogs)) {
+      appState.memberLogs = [];
     }
-    return `
-      <div style="padding:10px 12px;border-bottom:1px solid #f1dfe2;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;">
-        <div>
-          <span style="background:${badgeBg};color:${badgeColor};padding:2px 8px;border-radius:999px;font-weight:700;font-size:11px;">${item.title}</span>
-          <div style="margin-top:4px;font-weight:700;color:#1f171a;">${item.detail}</div>
-        </div>
-        <small style="color:#6b5e62;white-space:nowrap;">${item.time}</small>
-      </div>
-    `;
-  }).join("");
 
-  feed.innerHTML = statsHtml + listHtml;
-}
+    const HH_FALLBACK_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#fb7185"/></linearGradient></defs>' +
+      '<rect width="120" height="120" rx="60" fill="url(#g)"/>' +
+      '<circle cx="60" cy="44" r="19" fill="#fff"/>' +
+      '<path d="M24 102 C26 78, 42 68, 60 68 C78 68, 94 78, 96 102" fill="#fff"/></svg>'
+    );
 
-function loadOwnerLiveDashboard() {
-  renderOwnerActivityDashboard();
-  showToast("داشبورد مدیریت بروزرسانی شد.");
-}
-
-function logoutOwnerSession() {
-  appState.ownerVerified = false;
-  appState.ownerEmail = "";
-  saveState();
-  renderOwnerActivityDashboard();
-  syncWalletUI();
-  showToast("از نشست مدیریت خارج شدید.");
-}
-
-// === ۲. اتصال خودکار به رویدادهای ثبت‌نام، ورود، خروج و توکن دل ===
-(function attachMemberLifecycleHooks() {
-  if (typeof window.handleRegister === "function" && !window._regHooked) {
-    window._regHooked = true;
-    const origRegister = window.handleRegister;
-    window.handleRegister = function(e) {
-      const prevCount = Array.isArray(appState.users) ? appState.users.length : 0;
-      const res = origRegister.apply(this, arguments);
-      const nextCount = Array.isArray(appState.users) ? appState.users.length : 0;
-      if (nextCount > prevCount && appState.currentUser) {
-        logMemberEvent(
-          "register",
-          "ثبت‌نام عضو جدید (+20 دل)",
-          `${appState.currentUser.name} • ${appState.currentUser.country || ""} • ${appState.currentUser.email || appState.currentUser.phone || ""}`
-        );
-      }
-      return res;
-    };
-  }
-
-  if (typeof window.handleMemberLogin === "function" && !window._loginHooked) {
-    window._loginHooked = true;
-    const origLogin = window.handleMemberLogin;
-    window.handleMemberLogin = function(e) {
-      const prevUserId = appState.currentUser ? appState.currentUser.id : null;
-      const res = origLogin.apply(this, arguments);
-      if (appState.currentUser && appState.currentUser.id !== prevUserId) {
-        logMemberEvent(
-          "login",
-          "ورود عضو به حساب",
-          `${appState.currentUser.name} (${appState.currentUser.email || appState.currentUser.phone || ""})`
-        );
-      }
-      return res;
-    };
-  }
-
-  if (typeof window.logout === "function" && !window._logoutHooked) {
-    window._logoutHooked = true;
-    const origLogout = window.logout;
-    window.logout = function() {
-      const wasOwner = Boolean(appState.ownerVerified);
-      const cur = appState.currentUser;
-      const res = origLogout.apply(this, arguments);
-      if (cur) {
-        logMemberEvent(
-          "logout",
-          "خروج عضو از حساب",
-          `${cur.name} (${cur.email || cur.phone || ""})`
-        );
-      } else if (wasOwner) {
-        logMemberEvent("logout", "خروج از نشست مدیریت", appState.ownerEmail || "Admin");
-      }
-      return res;
-    };
-  }
-
-  if (typeof window.setCurrentBalance === "function" && !window._balHooked) {
-    window._balHooked = true;
-    const origSetBal = window.setCurrentBalance;
-    window.setCurrentBalance = function(newVal) {
-      const before = typeof getCurrentBalance === "function" ? getCurrentBalance() : 0;
-      const res = origSetBal.apply(this, arguments);
-      const after = typeof getCurrentBalance === "function" ? getCurrentBalance() : before;
-      const diff = after - before;
-      if (diff !== 0 && !hasUnlimitedTokens()) {
-        const who = appState.currentUser ? appState.currentUser.name : "کاربر";
-        logMemberEvent(
-          "token",
-          diff > 0 ? `شارژ +${diff} دل` : `مصرف ${Math.abs(diff)} دل`,
-          `${who} • موجودی جدید: ${after} دل`
-        );
-      }
-      return res;
-    };
-  }
-
-  const origGo = window.go;
-  if (typeof origGo === "function" && !window._goHooked) {
-    window._goHooked = true;
-    window.go = function(screenId) {
-      const out = origGo.apply(this, arguments);
-      if (screenId === "home") {
-        renderOwnerActivityDashboard();
-      }
-      return out;
-    };
-  }
-})();
-
-// === ۳. فشرده‌سازی عکس پروفایل هنگام انتخاب برای جلوگیری از پر شدن localStorage ===
-window.previewRegPhoto = function(input) {
-  const file = input.files && input.files[0];
-  const img = document.getElementById("regPhotoPreview");
-  if (!file || !file.type.startsWith("image/")) {
-    if (img) {
-      img.src = "./icon-192.png";
-      delete img.dataset.src;
-    }
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    const tempImg = new Image();
-    tempImg.onload = function() {
-      const maxSize = 280;
-      let w = tempImg.width;
-      let h = tempImg.height;
-      if (w > h && w > maxSize) {
-        h = Math.round((h * maxSize) / w);
-        w = maxSize;
-      } else if (h >= w && h > maxSize) {
-        w = Math.round((w * maxSize) / h);
-        h = maxSize;
-      }
-
-      const canvas = document.createElement("canvas");
-      canvas.width = w || 200;
-      canvas.height = h || 200;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(tempImg, 0, 0, canvas.width, canvas.height);
-      const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.72);
-
-      if (img) {
-        img.src = compressedDataUrl;
-        img.dataset.src = compressedDataUrl;
-      }
-    };
-    tempImg.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-};
-
-// نمایش اولیه داشبورد در صورت فعال بودن نشست مدیریت
-renderOwnerActivityDashboard();
-    (function initHamrahHamdelCompleteSync() {
-  const FALLBACK_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#fb7185"/></linearGradient></defs>' +
-    '<rect width="120" height="120" rx="60" fill="url(#g)"/>' +
-    '<circle cx="60" cy="44" r="19" fill="#fff"/>' +
-    '<path d="M24 102 C26 78, 42 68, 60 68 C78 68, 94 78, 96 102" fill="#fff"/></svg>'
-  );
-const HH_SUPABASE_URL = "https://qaongdcdjspvcmqekroa.supabase.co";
-const HH_SUPABASE_KEY = "sb_publishable_XLfRqd6ywubP0OQARX05yg_yLtP_dVx";
-
-function getSb() {
-  if (window.sbClient) return window.sbClient;
-  try {
-    if (window.supabase && HH_SUPABASE_URL && HH_SUPABASE_KEY) {
-      window.sbClient = window.supabase.createClient(HH_SUPABASE_URL, HH_SUPABASE_KEY);
-      return window.sbClient;
-    }
-  } catch (e) {
-    console.error("Supabase init error:", e);
-  }
-  return null;
-}
-
-
-  if (typeof appState !== "undefined" && !Array.isArray(appState.memberLogs)) {
-    appState.memberLogs = [];
-  }
-
-  function getKnownUsersList() {
-    const users = (typeof appState !== "undefined" && Array.isArray(appState.users)) ? appState.users : [];
-    const remote = Array.isArray(window._supabaseKnownProfiles) ? window._supabaseKnownProfiles : [];
-    const map = new Map();
-
-    [...users, ...remote].forEach((u, i) => {
-      const key = (u.email || u.phone || u.name || ("u_" + i)).toString().trim().toLowerCase();
-      if (!map.has(key)) {
-        map.set(key, {
-          name: u.name || u.display_name || u.full_name || "عضو همراه همدل",
-          country: u.country || u.country_name || "",
-          city: u.city || "",
-          contact: u.email || u.phone || u.phone_e164 || "",
-          tokens: u.tokens ?? u.del_tokens ?? 20
-        });
-      }
-    });
-
-    return Array.from(map.values());
-  }
-
-  window.logMemberEvent = function(type, title, detail) {
-    if (typeof appState === "undefined") return;
-    if (!Array.isArray(appState.memberLogs)) appState.memberLogs = [];
-    const fmtNum = typeof toLatinDigits === "function" ? toLatinDigits : (v => String(v));
-    appState.memberLogs.unshift({
-      id: "evt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      type,
-      title,
-      detail: fmtNum(detail || ""),
-      time: new Date().toLocaleString("fa-IR")
-    });
-    appState.memberLogs = appState.memberLogs.slice(0, 100);
-    if (typeof saveState === "function") saveState();
-    window.renderOwnerActivityDashboard();
-  };
-
-  window.renderOwnerActivityDashboard = function() {
-    const card = document.getElementById("owner-dashboard-card");
-    const feed = document.getElementById("owner-activity-feed");
-    if (!card || !feed || typeof appState === "undefined") return;
-
-    const isOwner = Boolean(appState.ownerVerified);
-    card.style.display = isOwner ? "block" : "none";
-    if (!isOwner) return;
-
-    const fmtNum = typeof toLatinDigits === "function" ? toLatinDigits : (v => String(v));
-    const logs = Array.isArray(appState.memberLogs) ? appState.memberLogs : [];
-    const knownUsers = getKnownUsersList();
-    const regCount = logs.filter(x => x.type === "register").length;
-    const loginCount = logs.filter(x => x.type === "login").length;
-    const logoutCount = logs.filter(x => x.type === "logout").length;
-    const totalUsers = knownUsers.length;
-
-    const statsHtml = `
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;background:#faf5ff;border-bottom:1px solid #e9d5ff;text-align:center;">
-        <div><div style="font-weight:800;font-size:15px;color:#16a34a;">${fmtNum(regCount)}</div><div style="font-size:11px;color:#6b5e62;">ثبت‌نام جدید</div></div>
-        <div><div style="font-weight:800;font-size:15px;color:#2563eb;">${fmtNum(loginCount)}</div><div style="font-size:11px;color:#6b5e62;">ورود اعضا</div></div>
-        <div><div style="font-weight:800;font-size:15px;color:#dc2626;">${fmtNum(logoutCount)}</div><div style="font-size:11px;color:#6b5e62;">خروج اعضا</div></div>
-        <div><div style="font-weight:800;font-size:15px;color:#9333ea;">${fmtNum(totalUsers)}</div><div style="font-size:11px;color:#6b5e62;">کل کاربران ثبت‌شده</div></div>
-      </div>
-    `;
-
-    const existingMembersHtml = `
-      <div style="padding:10px 12px;background:#fffafb;border-bottom:2px solid #f1dfe2;">
-        <div style="font-weight:800;font-size:12.5px;color:#9333ea;margin-bottom:6px;">
-          👥 فهرست کاربران ثبت‌شده موجود (${fmtNum(knownUsers.length)} نفر):
-        </div>
-        ${
-          knownUsers.length
-            ? knownUsers.map((ku, idx) => `
-                <div style="padding:6px 8px;margin-bottom:4px;border-radius:8px;background:#fff;border:1px solid #f1dfe2;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
-                  <div>
-                    <strong>${fmtNum(idx + 1)}. ${ku.name}</strong>
-                    <span style="color:#6b5e62;"> • ${ku.country || "-"}${ku.city ? " / " + ku.city : ""}</span>
-                    ${ku.contact ? `<div style="font-size:11px;color:#6b5e62;">${fmtNum(ku.contact)}</div>` : ""}
-                  </div>
-                  <span style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:999px;font-weight:700;font-size:11px;white-space:nowrap;">${fmtNum(ku.tokens)} Del</span>
-                </div>
-              `).join("")
-            : `<div style="font-size:12px;color:#6b5e62;">هنوز کاربری در فهرست ثبت‌نشده‌ها وجود ندارد.</div>`
-        }
-      </div>
-    `;
-
-    const eventsTitleHtml = `
-      <div style="padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:12px;color:#334155;">
-        🕒 رویدادهای زنده ثبت‌نام، ورود، خروج و توکن «دل»:
-      </div>
-    `;
-
-    const itemsHtml = logs.length
-      ? logs.map(item => {
-          let bg = "#dcfce7", fg = "#166534";
-          if (item.type === "logout") { bg = "#fee2e2"; fg = "#991b1b"; }
-          else if (item.type === "login") { bg = "#dbeafe"; fg = "#1e40af"; }
-          else if (item.type === "token") { bg = "#fef3c7"; fg = "#92400e"; }
-          return `
-            <div style="padding:10px 12px;border-bottom:1px solid #f1dfe2;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;">
-              <div>
-                <span style="background:${bg};color:${fg};padding:2px 8px;border-radius:999px;font-weight:700;font-size:11px;">${item.title}</span>
-                <div style="margin-top:4px;font-weight:700;color:#1f171a;">${item.detail}</div>
-              </div>
-              <small style="color:#6b5e62;white-space:nowrap;">${item.time}</small>
-            </div>
-          `;
-        }).join("")
-      : `<p style="padding:12px;margin:0;font-size:12.5px;color:#6b5e62;">از این لحظه به بعد هر ثبت‌نام جدید، ورود، خروج یا تراکنش «دل» اینجا ثبت می‌شود.</p>`;
-
-    feed.innerHTML = statsHtml + existingMembersHtml + eventsTitleHtml + itemsHtml;
-  };
-
-  async function syncKnownProfilesFromSupabase() {
-    const sb = getSb();
-    if (!sb) return;
-    try {
-      const { data, error } = await sb
-        .from("profiles")
-        .select("id, display_name, full_name, email, phone, phone_e164, country_name, city, del_tokens, created_at")
-        .order("created_at", { ascending: false })
-        .limit(50);
-      if (!error && Array.isArray(data)) {
-        window._supabaseKnownProfiles = data;
-        window.renderOwnerActivityDashboard();
-      }
-    } catch (e) {}
-  }
-
-  window.loadOwnerLiveDashboard = async function() {
-    await syncKnownProfilesFromSupabase();
-    window.renderOwnerActivityDashboard();
-    if (typeof showToast === "function") showToast("داشبورد مدیریت بروزرسانی شد.");
-  };
-
-  window.logoutOwnerSession = function() {
-    if (typeof appState !== "undefined") {
-      appState.ownerVerified = false;
-      appState.ownerEmail = "";
-      if (typeof saveState === "function") saveState();
-    }
-    window.renderOwnerActivityDashboard();
-    if (typeof syncWalletUI === "function") syncWalletUI();
-  };
-
-  function fixAllAvatars() {
-    if (Array.isArray(window.DEMO_MEMBERS)) {
-      window.DEMO_MEMBERS.forEach(m => {
-        if (!m.avatar || m.avatar.startsWith("./")) m.avatar = FALLBACK_AVATAR;
+    window.logMemberEvent = function(type, title, detail) {
+      // جلوگیری از ثبت لاگ ورود/خروج و فعالیت خود مدیریت در فید زنده داشبورد
+      if (isAdminLogEntry(type, title, detail)) return;
+      if (!Array.isArray(appState.memberLogs)) appState.memberLogs = [];
+      appState.memberLogs.unshift({
+        id: "evt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        type,
+        title: String(title || ""),
+        detail: toLatinDigits(detail || ""),
+        time: new Date().toLocaleString("fa-IR")
       });
-    }
-    document.querySelectorAll("img.profile-avatar").forEach(img => {
-      img.onerror = function() {
-        this.onerror = null;
-        this.src = FALLBACK_AVATAR;
-      };
-      if (!img.getAttribute("src") || (img.complete && img.naturalWidth === 0)) {
-        img.src = FALLBACK_AVATAR;
-      }
-    });
-  }
-
-  if (typeof window.renderMembers === "function" && !window._hhRenderPatched) {
-    window._hhRenderPatched = true;
-    const orig = window.renderMembers;
-    window.renderMembers = function() {
-      fixAllAvatars();
-      const out = orig.apply(this, arguments);
-      fixAllAvatars();
-      return out;
+      appState.memberLogs = appState.memberLogs.slice(0, 100);
+      saveState();
+      renderOwnerActivityDashboard();
     };
-  }
 
-  if (typeof window.handleRegister === "function" && !window._hhRegPatched) {
-    window._hhRegPatched = true;
-    const orig = window.handleRegister;
-    window.handleRegister = function(e) {
-      const before = Array.isArray(appState.users) ? appState.users.length : 0;
-      const out = orig.apply(this, arguments);
-      const after = Array.isArray(appState.users) ? appState.users.length : 0;
-      if (after > before && appState.currentUser) {
-        if (!appState.currentUser.avatar) appState.currentUser.avatar = FALLBACK_AVATAR;
-        window.logMemberEvent("register", "ثبت‌نام عضو جدید (+20 دل)", `${appState.currentUser.name} • ${appState.currentUser.country || ""}`);
-        const sb = getSb();
-        if (sb) {
-          sb.from("profiles").insert([{
-            full_name: appState.currentUser.name,
-            display_name: appState.currentUser.name,
-            gender: appState.currentUser.gender || "",
-            age: Number(appState.currentUser.age || 18),
-            country_name: appState.currentUser.country || "",
-            province: appState.currentUser.province || "",
-            city: appState.currentUser.city || "",
-            phone: appState.currentUser.phoneLocal || "",
-            phone_e164: appState.currentUser.phone || "",
-            email: appState.currentUser.email || "",
-            marital_status: appState.currentUser.marital || "",
-            children_count: String(appState.currentUser.children ?? "0"),
-            marriage_prefs: appState.currentUser.marriagePrefs || "",
-            goal: appState.currentUser.goal || "",
-            avatar_url: appState.currentUser.avatar || FALLBACK_AVATAR,
-            del_tokens: 20,
-            is_active: true
-          }]).then(() => syncKnownProfilesFromSupabase());
-        }
-      }
-      return out;
+    window.clearOldAdminLogs = function() {
+      if (!Array.isArray(appState.memberLogs)) appState.memberLogs = [];
+      const before = appState.memberLogs.length;
+      appState.memberLogs = appState.memberLogs.filter(ev =>
+        !isAdminLogEntry(ev && ev.type, ev && ev.title, ev && ev.detail)
+      );
+      const removed = before - appState.memberLogs.length;
+      saveState();
+      renderOwnerActivityDashboard();
+      showToast(`🧹 ${removed} گزارش قدیمی مدیریت پاکسازی شد.`);
     };
-  }
 
-  if (typeof window.handleMemberLogin === "function" && !window._hhLoginPatched) {
-    window._hhLoginPatched = true;
-    const orig = window.handleMemberLogin;
-    window.handleMemberLogin = function(e) {
-      const prevId = appState.currentUser ? appState.currentUser.id : null;
-      const out = orig.apply(this, arguments);
-      if (appState.currentUser && appState.currentUser.id !== prevId) {
-        window.logMemberEvent("login", "ورود عضو به حساب", `${appState.currentUser.name}`);
-      }
-      return out;
-    };
-  }
-
-  if (typeof window.logout === "function" && !window._hhLogoutPatched) {
-    window._hhLogoutPatched = true;
-    const orig = window.logout;
-    window.logout = function() {
-      const cur = appState.currentUser;
-      const wasOwner = Boolean(appState.ownerVerified);
-      const out = orig.apply(this, arguments);
-      if (cur) window.logMemberEvent("logout", "خروج عضو از حساب", `${cur.name}`);
-      else if (wasOwner) window.logMemberEvent("logout", "خروج از نشست مدیریت", "Admin");
-      return out;
-    };
-  }
-
-  if (typeof window.go === "function" && !window._hhGoPatched) {
-    window._hhGoPatched = true;
-    const orig = window.go;
-    window.go = function(screenId) {
-      const out = orig.apply(this, arguments);
-      if (screenId === "home") {
-        syncKnownProfilesFromSupabase();
-        window.renderOwnerActivityDashboard();
-      }
-      return out;
-    };
-  }
-
-  fixAllAvatars();
-  syncKnownProfilesFromSupabase();
-  window.renderOwnerActivityDashboard();
-})();
-(function addDiscoverSearchAndOnlineStatus() {
-  let _discoverQuery = "";
-  let _discoverStatus = "all"; // all | online | offline
-
-  function ensureSearchUI() {
-    const screen = document.getElementById("screen-discover");
-    const list = document.getElementById("discoverList");
-    if (!screen || !list || document.getElementById("hhDiscoverFilterBar")) return;
-
-    const bar = document.createElement("div");
-    bar.id = "hhDiscoverFilterBar";
-    bar.style.cssText = "margin:10px 0 14px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:2;";
-    bar.innerHTML = `
-      <input id="hhSearchInput" type="search" placeholder="جستجو بر اساس نام، کشور یا شهر..."
-        style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:13.5px;background:#fff;color:#111;" />
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="small" data-st="all" style="background:#9333ea;color:#fff;border-radius:999px;padding:6px 12px;border:none;">همه</button>
-        <button type="button" class="small" data-st="online" style="background:#dcfce7;color:#166534;border-radius:999px;padding:6px 12px;border:none;">🟢 آنلاین</button>
-        <button type="button" class="small" data-st="offline" style="background:#f1f5f9;color:#475569;border-radius:999px;padding:6px 12px;border:none;">⚪ آفلاین</button>
-      </div>
-    `;
-    list.parentNode.insertBefore(bar, list);
-
-    const inp = bar.querySelector("#hhSearchInput");
-    inp.addEventListener("input", () => {
-      _discoverQuery = inp.value.trim().toLowerCase();
-      if (typeof window.renderMembers === "function") window.renderMembers();
-    });
-
-    bar.querySelectorAll("button[data-st]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        _discoverStatus = btn.dataset.st;
-        bar.querySelectorAll("button[data-st]").forEach(b => {
-          b.style.outline = (b === btn) ? "2px solid #9333ea" : "none";
-        });
-        if (typeof window.renderMembers === "function") window.renderMembers();
-      });
-    });
-  }
-
-  const origRender = window.renderMembers;
-  if (typeof origRender === "function" && !window._discoverSearchPatched) {
-    window._discoverSearchPatched = true;
-    window.renderMembers = function() {
-      ensureSearchUI();
-
-      const localUsers = (typeof appState !== "undefined" && Array.isArray(appState.users)) ? appState.users : [];
-      const remoteUsers = Array.isArray(window._supabaseKnownProfiles) ? window._supabaseKnownProfiles : [];
-      const mergedMap = new Map();
-
-      [...localUsers, ...remoteUsers].forEach((u, i) => {
-        const name = u.name || u.display_name || u.full_name || "عضو همراه همدل";
-        const key = (u.email || u.phone || u.phone_e164 || name || ("u_" + i)).toString().trim().toLowerCase();
-        if (!mergedMap.has(key)) {
-          mergedMap.set(key, {
-            id: u.id || ("cu_" + i),
-            name,
-            age: u.age || 25,
+    function getKnownUsersList() {
+      const users = Array.isArray(appState.users) ? appState.users : [];
+      const remote = Array.isArray(window._supabaseKnownProfiles) ? window._supabaseKnownProfiles : [];
+      const map = new Map();
+      [...users, ...remote].forEach((u, i) => {
+        const key = (u.email || u.phone || u.phone_e164 || u.name || ("u_" + i)).toString().trim().toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            name: u.name || u.display_name || u.full_name || "عضو همراه همدل",
             country: u.country || u.country_name || "",
             city: u.city || "",
-            goal: u.goal || "Friendship",
-            avatar: u.avatar || u.avatar_url || "",
-            online: (u.is_active === true) || (typeof appState !== "undefined" && appState.currentUser && appState.currentUser.id === u.id)
+            contact: u.email || u.phone || u.phone_e164 || "",
+            tokens: u.tokens ?? u.del_tokens ?? 20
           });
         }
       });
+      return Array.from(map.values());
+    }
 
-      const demo = Array.isArray(window.DEMO_MEMBERS)
-        ? window.DEMO_MEMBERS.map((m, idx) => Object.assign({}, m, { online: idx % 2 === 0 }))
-        : [];
+    window.renderOwnerActivityDashboard = function() {
+      const card = document.getElementById("owner-dashboard-card");
+      const feed = document.getElementById("owner-activity-feed");
+      if (!card || !feed) return;
 
-      let all = [...Array.from(mergedMap.values()), ...demo];
+      const isOwner = Boolean(appState.ownerVerified);
+      card.style.display = isOwner ? "block" : "none";
+      if (!isOwner) return;
 
-      if (_discoverQuery) {
-        all = all.filter(m =>
-          `${m.name} ${m.country} ${m.city} ${m.goal}`.toLowerCase().includes(_discoverQuery)
-        );
-      }
-      if (_discoverStatus === "online") {
-        all = all.filter(m => m.online);
-      } else if (_discoverStatus === "offline") {
-        all = all.filter(m => !m.online);
-      }
+      const esc = window.hhSafeText;
+      const allLogs = Array.isArray(appState.memberLogs) ? appState.memberLogs : [];
+      // مخفی کردن گزارش‌های ورود/خروج و فعالیت خود مدیریت از فید زنده
+      const logs = allLogs.filter(ev => !isAdminLogEntry(ev && ev.type, ev && ev.title, ev && ev.detail));
+      const knownUsers = getKnownUsersList();
+      const regCount = logs.filter(x => x.type === "register").length;
+      const loginCount = logs.filter(x => x.type === "login").length;
+      const logoutCount = logs.filter(x => x.type === "logout").length;
 
-      // مرتب‌سازی: آنلاین‌ها اول
-      all.sort((a, b) => Number(Boolean(b.online)) - Number(Boolean(a.online)));
+      const statsHtml = `
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;background:#faf5ff;border-bottom:1px solid #e9d5ff;text-align:center;">
+          <div><div style="font-weight:800;font-size:15px;color:#16a34a;">${toLatinDigits(regCount)}</div><div style="font-size:11px;color:#6b5e62;">ثبت‌نام جدید</div></div>
+          <div><div style="font-weight:800;font-size:15px;color:#2563eb;">${toLatinDigits(loginCount)}</div><div style="font-size:11px;color:#6b5e62;">ورود اعضا</div></div>
+          <div><div style="font-weight:800;font-size:15px;color:#dc2626;">${toLatinDigits(logoutCount)}</div><div style="font-size:11px;color:#6b5e62;">خروج اعضا</div></div>
+          <div><div style="font-weight:800;font-size:15px;color:#9333ea;">${toLatinDigits(knownUsers.length)}</div><div style="font-size:11px;color:#6b5e62;">کل کاربران ثبت‌شده</div></div>
+        </div>
+      `;
 
-      const fallbackSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
-        '<rect width="120" height="120" rx="60" fill="#e11d48"/><circle cx="60" cy="44" r="19" fill="#fff"/>' +
-        '<path d="M24 102 C26 78, 42 68, 60 68 C78 68, 94 78, 96 102" fill="#fff"/></svg>'
-      );
-
-      const listEl = document.getElementById("discoverList");
-      if (listEl) {
-        if (!all.length) {
-          listEl.innerHTML = `<div class="notice-box notice-warn" style="grid-column:1/-1;">موردی با این جستجو یا فیلتر پیدا نشد.</div>`;
-        } else {
-          listEl.innerHTML = all.map(m => {
-            const stBadge = m.online
-              ? `<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">🟢 آنلاین</span>`
-              : `<span style="background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">⚪ آفلاین</span>`;
-            const av = m.avatar || fallbackSvg;
-            return `
-              <div class="profile-card">
-                <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;">
-                  <div style="display:flex;align-items:center;gap:10px;">
-                    <img src="${av}" alt="${m.name}" class="profile-avatar" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
+      const membersHtml = `
+        <div style="padding:10px 12px;background:#fffafb;border-bottom:2px solid #f1dfe2;">
+          <div style="font-weight:800;font-size:12.5px;color:#9333ea;margin-bottom:6px;">
+            👥 فهرست کاربران ثبت‌شده موجود (${toLatinDigits(knownUsers.length)} نفر):
+          </div>
+          ${
+            knownUsers.length
+              ? knownUsers.map((ku, idx) => `
+                  <div style="padding:6px 8px;margin-bottom:4px;border-radius:8px;background:#fff;border:1px solid #f1dfe2;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
                     <div>
-                      <div style="font-weight:800;font-size:15px;">${m.name} <span class="badge">${m.age}</span></div>
-                      <div style="font-size:12px;color:var(--muted);">${m.country} • ${m.city}</div>
+                      <strong>${toLatinDigits(idx + 1)}. ${esc(ku.name)}</strong>
+                      <span style="color:#6b5e62;"> • ${esc(ku.country || "-")}${ku.city ? " / " + esc(ku.city) : ""}</span>
+                      ${ku.contact ? `<div style="font-size:11px;color:#6b5e62;">${esc(toLatinDigits(ku.contact))}</div>` : ""}
                     </div>
+                    <span style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:999px;font-weight:700;font-size:11px;white-space:nowrap;">${toLatinDigits(ku.tokens)} Del</span>
                   </div>
-                  ${stBadge}
+                `).join("")
+              : `<div style="font-size:12px;color:#6b5e62;">هنوز کاربری در فهرست ثبت نشده است.</div>`
+          }
+        </div>
+      `;
+
+      const eventsTitle = `
+        <div style="padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:12px;color:#334155;">
+          🕒 رویدادهای زنده ثبت‌نام، ورود، خروج و توکن «دل» اعضا:
+        </div>
+      `;
+
+      const itemsHtml = logs.length
+        ? logs.map(item => {
+            let bg = "#dcfce7", fg = "#166534";
+            if (item.type === "logout") { bg = "#fee2e2"; fg = "#991b1b"; }
+            else if (item.type === "login") { bg = "#dbeafe"; fg = "#1e40af"; }
+            else if (item.type === "token") { bg = "#fef3c7"; fg = "#92400e"; }
+            return `
+              <div style="padding:10px 12px;border-bottom:1px solid #f1dfe2;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;">
+                <div>
+                  <span style="background:${bg};color:${fg};padding:2px 8px;border-radius:999px;font-weight:700;font-size:11px;">${esc(item.title)}</span>
+                  <div style="margin-top:4px;font-weight:700;color:#1f171a;">${esc(item.detail)}</div>
                 </div>
-                <div style="font-size:12.5px;"><strong>${m.goal}</strong></div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="secondary small" onclick="openExtraPublicPhotos('${m.id}')">+Public (10 Del)</button>
-                  <button type="button" class="small" onclick="openPrivateMediaBox('${m.id}')">Private (20 Del)</button>
-                  <button type="button" class="ghost small" onclick="go('chat')">(3 Del)</button>
-                </div>
+                <small style="color:#6b5e62;white-space:nowrap;">${esc(item.time)}</small>
               </div>
             `;
-          }).join("");
-        }
-      }
+          }).join("")
+        : `<p style="padding:12px;margin:0;font-size:12.5px;color:#6b5e62;">هنوز رویداد عمومی از اعضا ثبت نشده است.</p>`;
+
+      feed.innerHTML = statsHtml + membersHtml + eventsTitle + itemsHtml;
     };
-  }
 
-  ensureSearchUI();
-})();
-(function preventDuplicateRegistrationExceptOwner() {
-  const EXEMPT_EMAILS = ["delbardelrobakurd@gmail.com"];
-  const EXEMPT_PHONES = []; // در صورت نیاز شماره استثنای خودتان را با فرمت یکسان اضافه کنید، مثلاً "+98912..."
-
-  function normalizePhone(p) {
-    return (p || "").toString().replace(/[^\d+]/g, "").replace(/^00/, "+").trim().toLowerCase();
-  }
-
-  function normalizeEmail(e) {
-    return (e || "").toString().trim().toLowerCase();
-  }
-
-  function isExemptAccount(email, phone) {
-    const em = normalizeEmail(email);
-    const ph = normalizePhone(phone);
-    if (em && EXEMPT_EMAILS.map(normalizeEmail).includes(em)) return true;
-    if (ph && EXEMPT_PHONES.map(normalizePhone).includes(ph)) return true;
-    if (window.appState && window.appState.adminSessionActive) return true;
-    return false;
-  }
-
-  function extractCandidateContact(args) {
-    let email = "";
-    let phone = "";
-    const firstObj = Array.from(args).find(x => x && typeof x === "object");
-
-    if (firstObj) {
-      email = firstObj.email || firstObj.mail || "";
-      phone = firstObj.phone || firstObj.phone_e164 || firstObj.mobile || "";
-    }
-
-    const emailEl = document.querySelector('#regEmail, [name="email"], input[type="email"]');
-    const phoneEl = document.querySelector('#regPhone, #regPhoneE164, [name="phone"], input[type="tel"]');
-    if (!email && emailEl) email = emailEl.value || "";
-    if (!phone && phoneEl) phone = phoneEl.value || "";
-
-    return {
-      email: normalizeEmail(email),
-      phone: normalizePhone(phone)
-    };
-  }
-
-  async function isDuplicateUser(email, phone) {
-    if (!email && !phone) return false;
-    if (isExemptAccount(email, phone)) return false;
-
-    // 1. بررسی در لیست کاربران موجود در اپ
-    const localUsers = (typeof appState !== "undefined" && Array.isArray(appState.users)) ? appState.users : [];
-    const hitLocal = localUsers.some(u => {
-      const uEmail = normalizeEmail(u.email);
-      const uPhone = normalizePhone(u.phone || u.phone_e164);
-      return (email && uEmail && uEmail === email) || (phone && uPhone && uPhone === phone);
-    });
-    if (hitLocal) return true;
-
-    // 2. بررسی در جدول public.profiles در Supabase
-    const sb = typeof getSb === "function" ? getSb() : null;
-    if (sb) {
+    window.syncKnownProfilesFromSupabase = async function() {
+      const sb = getSb();
+      if (!sb) return;
       try {
-        if (email) {
-          const { data: byEmail } = await sb
-            .from("profiles")
-            .select("id,email")
-            .ilike("email", email)
-            .limit(1);
-          if (Array.isArray(byEmail) && byEmail.length > 0) return true;
+        const { data, error } = await sb
+          .from("profiles")
+          .select("id, display_name, full_name, email, phone, phone_e164, country_name, city, del_tokens, goal, age, avatar_url, is_active, created_at")
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (!error && Array.isArray(data)) {
+          window._supabaseKnownProfiles = data;
+          renderOwnerActivityDashboard();
+          renderMembers();
         }
-        if (phone) {
-          const { data: byPhone } = await sb
-            .from("profiles")
-            .select("id,phone,phone_e164")
-            .or(`phone.eq.${phone},phone_e164.eq.${phone}`)
-            .limit(1);
-          if (Array.isArray(byPhone) && byPhone.length > 0) return true;
+      } catch (e) {}
+    };
+
+    window.loadOwnerLiveDashboard = async function() {
+      await window.syncKnownProfilesFromSupabase();
+      renderOwnerActivityDashboard();
+      showToast("داشبورد مدیریت بروزرسانی شد.");
+    };
+
+    window.logoutOwnerSession = function() {
+      appState.ownerVerified = false;
+      appState.ownerEmail = "";
+      saveState();
+      renderOwnerActivityDashboard();
+      syncWalletUI();
+      showToast("از نشست مدیریت خارج شدید.");
+    };
+
+    // فشرده‌سازی ایمن عکس پروفایل هنگام ثبت‌نام
+    window.previewRegPhoto = function(input) {
+      const file = input.files && input.files[0];
+      const img = document.getElementById("regPhotoPreview");
+      if (!file || !file.type.startsWith("image/")) {
+        if (img) {
+          img.src = "./icon-192.png";
+          delete img.dataset.src;
         }
-      } catch (e) {
-        console.warn("Duplicate check Supabase error:", e);
+        return;
       }
-    }
-
-    return false;
-  }
-
-  function showDuplicateAlert(email, phone) {
-    const msg = `این ${email ? "ایمیل (" + email + ")" : ""}${email && phone ? " یا " : ""}${phone ? "شماره (" + phone + ")" : ""} قبلاً ثبت شده است و امکان ثبت‌نام تکراری وجود ندارد.`;
-    if (typeof window.toast === "function") {
-      window.toast(msg, "warn");
-    } else if (typeof window.showNotice === "function") {
-      window.showNotice(msg, "warn");
-    } else {
-      alert(msg);
-    }
-  }
-
-  const candidateNames = ["registerUser", "handleRegister", "submitRegistration", "completeSignup"];
-  candidateNames.forEach(fnName => {
-    const orig = window[fnName];
-    if (typeof orig === "function" && !orig._noDupWrapped) {
-      const wrapped = async function() {
-        const { email, phone } = extractCandidateContact(arguments);
-        const dup = await isDuplicateUser(email, phone);
-        if (dup) {
-          showDuplicateAlert(email, phone);
-          return false;
-        }
-        return await orig.apply(this, arguments);
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const tempImg = new Image();
+        tempImg.onload = function() {
+          const maxSize = 280;
+          let w = tempImg.width;
+          let h = tempImg.height;
+          if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+          else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w || 200;
+          canvas.height = h || 200;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(tempImg, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.72);
+          if (img) {
+            img.src = compressed;
+            img.dataset.src = compressed;
+          }
+        };
+        tempImg.src = ev.target.result;
       };
-      wrapped._noDupWrapped = true;
-      window[fnName] = wrapped;
-    }
-  });
-})();
-(function hhFixesBundle() {
-  /* 1. حذف گزارش‌های ورود/خروج و فعالیت مدیریت از داشبورد */
-  const origLog = window.logMemberEvent;
-  if (typeof origLog === "function" && !window._hhHideAdminLogsPatched) {
-    window._hhHideAdminLogsPatched = true;
-    window.logMemberEvent = function(type, title, detail) {
-      const txt = `${type || ""} ${title || ""} ${detail || ""}`.toLowerCase();
-      if (
-        txt.includes("admin") ||
-        txt.includes("مدیریت") ||
-        txt.includes("نشست مدیریت") ||
-        txt.includes("owner")
-      ) {
-        return; // نادیده گرفتن گزارش‌های خود مدیریت برای جلوگیری از ازدحام
-      }
-      return origLog.apply(this, arguments);
+      reader.readAsDataURL(file);
     };
-  }
 
-  /* 2. جداسازی زبان کوردی (سورانی و کرمانجی) + جلوگیری از برگشت زبان به فارسی پس از رفرش */
-  const LANG_KEY = "hh_selected_lang";
-  const RTL_LANGS = new Set(["fa", "ar", "ku-ckb", "ur", "he"]);
+    // رندر ایمن اعضا با حفظ واکنش‌ها + جستجو + فیلتر آنلاین/آفلاین + ضد XSS
+    (function setupUnifiedMembersAndHooks() {
+      let _discoverQuery = "";
+      let _discoverStatus = "all";
 
-  function ensureKurdishOptions() {
-    const selects = document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select');
-    selects.forEach(sel => {
-      if (!sel.querySelector('option[value="ku-ckb"]')) {
-        const optCkb = document.createElement("option");
-        optCkb.value = "ku-ckb";
-        optCkb.textContent = "کوردی (سورانی)";
-        sel.appendChild(optCkb);
-      }
-      if (!sel.querySelector('option[value="ku-kmr"]')) {
-        const optKmr = document.createElement("option");
-        optKmr.value = "ku-kmr";
-        optKmr.textContent = "Kurdî (Kurmancî)";
-        sel.appendChild(optKmr);
-      }
-    });
-  }
+      function ensureSearchUI() {
+        const screen = document.getElementById("screen-discover");
+        const list = document.getElementById("discoverList");
+        if (!screen || !list || document.getElementById("hhDiscoverFilterBar")) return;
 
-  function applySavedLanguage(lang) {
-    if (!lang) return;
-    localStorage.setItem(LANG_KEY, lang);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = RTL_LANGS.has(lang) ? "rtl" : "ltr";
+        const bar = document.createElement("div");
+        bar.id = "hhDiscoverFilterBar";
+        bar.style.cssText = "margin:10px 0 14px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:2;";
+        bar.innerHTML = `
+          <input id="hhSearchInput" type="search" placeholder="جستجو بر اساس نام، کشور یا شهر..."
+            style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);font-size:13.5px;background:var(--bg);color:var(--text);" />
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="small" data-st="all" style="background:#9333ea;color:#fff;border-radius:999px;padding:6px 12px;border:none;">همه</button>
+            <button type="button" class="small" data-st="online" style="background:#dcfce7;color:#166534;border-radius:999px;padding:6px 12px;border:none;">🟢 آنلاین</button>
+            <button type="button" class="small" data-st="offline" style="background:#f1f5f9;color:#475569;border-radius:999px;padding:6px 12px;border:none;">⚪ آفلاین</button>
+          </div>
+        `;
+        list.parentNode.insertBefore(bar, list);
 
-    const selects = document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select');
-    selects.forEach(sel => {
-      if (sel.value !== lang) sel.value = lang;
-    });
-
-    if (typeof window.applyLanguage === "function") {
-      try { window.applyLanguage(lang); } catch (e) {}
-    } else if (typeof window.setLanguage === "function") {
-      try { window.setLanguage(lang); } catch (e) {}
-    }
-  }
-
-  function initLangPersistence() {
-    ensureKurdishOptions();
-    const saved = localStorage.getItem(LANG_KEY);
-    if (saved) applySavedLanguage(saved);
-
-    document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select').forEach(sel => {
-      if (sel.dataset.hhLangBound) return;
-      sel.dataset.hhLangBound = "1";
-      sel.addEventListener("change", () => applySavedLanguage(sel.value));
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initLangPersistence);
-  } else {
-    initLangPersistence();
-  }
-})();
-(function hhPolishAndSecurityBundle() {
-  /* 1. افزودن زیرعنوان و نوار لودینگ به صفحه شروع */
-  function enhanceSplash() {
-    const splash = document.querySelector("#splash, .splash-screen, #hhSplashScreen");
-    if (!splash || splash.querySelector(".hh-splash-subtitle")) return;
-
-    const sub = document.createElement("div");
-    sub.className = "hh-splash-subtitle";
-    sub.textContent = "همراه همدل • دوستی و همسریابی امن بین‌المللی";
-
-    const bar = document.createElement("div");
-    bar.className = "hh-splash-loader";
-
-    splash.appendChild(sub);
-    splash.appendChild(bar);
-  }
-
-  /* 2. تابع پاک‌سازی ایمن متن‌ها (ضد XSS) */
-  window.hhSafeText = function(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  };
-
-  /* 3. پاکسازی لاگ‌های قدیمی مدیریت با یک دکمه */
-  function addClearAdminLogsButton() {
-    const dash = document.querySelector("#ownerDashboard, #adminDashboard, .owner-dashboard");
-    if (!dash || document.getElementById("hhClearAdminLogsBtn")) return;
-
-    const btn = document.createElement("button");
-    btn.id = "hhClearAdminLogsBtn";
-    btn.type = "button";
-    btn.textContent = "🧹 پاکسازی گزارش‌های قدیمی مدیریت";
-    btn.style.cssText =
-      "margin:10px 0;padding:8px 14px;border:none;border-radius:10px;background:#fef2f2;color:#b91c1c;font-weight:700;font-size:12.5px;cursor:pointer;";
-
-    btn.addEventListener("click", () => {
-      if (typeof appState !== "undefined" && Array.isArray(appState.memberLogs)) {
-        appState.memberLogs = appState.memberLogs.filter(ev => {
-          const t = `${ev?.type || ""} ${ev?.title || ""} ${ev?.detail || ""}`.toLowerCase();
-          return !t.includes("admin") && !t.includes("مدیریت") && !t.includes("owner");
+        const inp = bar.querySelector("#hhSearchInput");
+        inp.addEventListener("input", () => {
+          _discoverQuery = inp.value.trim().toLowerCase();
+          window.renderMembers();
         });
-        if (typeof saveState === "function") saveState();
+        bar.querySelectorAll("button[data-st]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            _discoverStatus = btn.dataset.st;
+            bar.querySelectorAll("button[data-st]").forEach(b => {
+              b.style.outline = (b === btn) ? "2px solid #9333ea" : "none";
+            });
+            window.renderMembers();
+          });
+        });
       }
-      if (typeof renderOwnerActivityDashboard === "function") renderOwnerActivityDashboard();
-      if (typeof window.toast === "function") window.toast("گزارش‌های قدیمی مدیریت پاکسازی شد.", "success");
-    });
 
-    dash.prepend(btn);
-  }
+      window.renderMembers = function() {
+        ensureSearchUI();
+        const esc = window.hhSafeText;
+        const safeUrl = window.hhSafeUrl;
+        const localUsers = Array.isArray(appState.users) ? appState.users : [];
+        const remoteUsers = Array.isArray(window._supabaseKnownProfiles) ? window._supabaseKnownProfiles : [];
+        const mergedMap = new Map();
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      enhanceSplash();
-      addClearAdminLogsButton();
-    });
-  } else {
-    enhanceSplash();
-    addClearAdminLogsButton();
-  }
-})();
-(function hhFixesBundle() {
-  /* 1. حذف گزارش‌های ورود/خروج و فعالیت مدیریت از داشبورد */
-  const origLog = window.logMemberEvent;
-  if (typeof origLog === "function" && !window._hhHideAdminLogsPatched) {
-    window._hhHideAdminLogsPatched = true;
-    window.logMemberEvent = function(type, title, detail) {
-      const txt = `${type || ""} ${title || ""} ${detail || ""}`.toLowerCase();
-      if (
-        txt.includes("admin") ||
-        txt.includes("مدیریت") ||
-        txt.includes("نشست مدیریت") ||
-        txt.includes("owner")
-      ) {
-        return; // نادیده گرفتن گزارش‌های خود مدیریت برای جلوگیری از ازدحام
+        [...localUsers, ...remoteUsers].forEach((u, i) => {
+          const name = u.name || u.display_name || u.full_name || "عضو همراه همدل";
+          const key = (u.email || u.phone || u.phone_e164 || name || ("u_" + i)).toString().trim().toLowerCase();
+          if (!mergedMap.has(key)) {
+            mergedMap.set(key, {
+              id: u.id || ("cu_" + i),
+              name,
+              age: toLatinDigits(u.age || 25),
+              country: u.country || u.country_name || "",
+              city: u.city || "",
+              goal: u.goal || "Friendship",
+              avatar: safeUrl(u.avatar || u.avatar_url || HH_FALLBACK_AVATAR),
+              online: (u.is_active === true) || (appState.currentUser && appState.currentUser.id === u.id),
+              reactions: { "👍": 4, "❤️": 9, "👋": 2, "🌹": 6 }
+            });
+          }
+        });
+
+        const demo = DEMO_MEMBERS.map((m, idx) => Object.assign({}, m, { online: idx % 2 === 0 }));
+        const allFull = [...Array.from(mergedMap.values()), ...demo];
+
+        const makeCard = m => {
+          const mid = esc(m.id);
+          const rx = Object.assign({ "👍": 0, "❤️": 0, "👋": 0, "🌹": 0 }, m.reactions || {}, appState.memberReactions[m.id] || {});
+          const stBadge = m.online
+            ? `<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">🟢 آنلاین</span>`
+            : `<span style="background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">⚪ آفلاین</span>`;
+          return `
+            <div class="profile-card">
+              <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <img src="${safeUrl(m.avatar)}" alt="${esc(m.name)}" class="profile-avatar" onerror="this.onerror=null;this.src='${HH_FALLBACK_AVATAR}';" />
+                  <div>
+                    <div style="font-weight:800;font-size:15px;">${esc(m.name)} <span class="badge">${esc(toLatinDigits(m.age))}</span></div>
+                    <div style="font-size:12px;color:var(--muted);">${esc(m.country)} • ${esc(m.city)}</div>
+                  </div>
+                </div>
+                ${stBadge}
+              </div>
+              <div style="font-size:12.5px;"><strong>${esc(m.goal)}</strong></div>
+              <div class="reaction-bar">
+                <button type="button" class="reaction-btn" onclick="toggleMemberReaction('${mid}', '👍')">👍 <span>${toLatinDigits(rx["👍"])}</span></button>
+                <button type="button" class="reaction-btn" onclick="toggleMemberReaction('${mid}', '❤️')">❤️ <span>${toLatinDigits(rx["❤️"])}</span></button>
+                <button type="button" class="reaction-btn" onclick="toggleMemberReaction('${mid}', '👋')">👋 <span>${toLatinDigits(rx["👋"])}</span></button>
+                <button type="button" class="reaction-btn" onclick="toggleMemberReaction('${mid}', '🌹')">🌹 <span>${toLatinDigits(rx["🌹"])}</span></button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="secondary small" onclick="openExtraPublicPhotos('${mid}')">📸 +Public (10 Del)</button>
+                <button type="button" class="small" onclick="openPrivateMediaBox('${mid}')">🔒 Private (20 Del)</button>
+                <button type="button" class="ghost small" onclick="go('chat')">💬 (3 Del)</button>
+              </div>
+            </div>
+          `;
+        };
+
+        const previewEl = document.getElementById("dashPreviewList");
+        if (previewEl) previewEl.innerHTML = allFull.slice(0, 3).map(makeCard).join("");
+
+        let filtered = allFull;
+        if (_discoverQuery) {
+          filtered = filtered.filter(m =>
+            `${m.name} ${m.country} ${m.city} ${m.goal}`.toLowerCase().includes(_discoverQuery)
+          );
+        }
+        if (_discoverStatus === "online") filtered = filtered.filter(m => m.online);
+        else if (_discoverStatus === "offline") filtered = filtered.filter(m => !m.online);
+        filtered.sort((a, b) => Number(Boolean(b.online)) - Number(Boolean(a.online)));
+
+        const listEl = document.getElementById("discoverList");
+        if (listEl) {
+          listEl.innerHTML = filtered.length
+            ? filtered.map(makeCard).join("")
+            : `<div class="notice-box notice-warn" style="grid-column:1/-1;">موردی با این جستجو یا فیلتر پیدا نشد.</div>`;
+        }
+      };
+
+      // Single clean hook for token logs (no double-wrapping!)
+      if (typeof window.setCurrentBalance === "function" && !window._hhBalHookedOnce) {
+        window._hhBalHookedOnce = true;
+        const origSetBal = window.setCurrentBalance;
+        window.setCurrentBalance = function(newVal) {
+          const before = getCurrentBalance();
+          const res = origSetBal.apply(this, arguments);
+          const after = getCurrentBalance();
+          const diff = after - before;
+          if (diff !== 0 && !hasUnlimitedTokens()) {
+            const who = appState.currentUser ? appState.currentUser.name : "کاربر";
+            window.logMemberEvent(
+              "token",
+              diff > 0 ? `شارژ +${diff} دل` : `مصرف ${Math.abs(diff)} دل`,
+              `${who} • موجودی جدید: ${after} دل`
+            );
+          }
+          return res;
+        };
       }
-      return origLog.apply(this, arguments);
-    };
-  }
 
-  /* 2. جداسازی زبان کوردی (سورانی و کرمانجی) + جلوگیری از برگشت زبان به فارسی پس از رفرش */
-  const LANG_KEY = "hh_selected_lang";
-  const RTL_LANGS = new Set(["fa", "ar", "ku-ckb", "ur", "he"]);
-
-  function ensureKurdishOptions() {
-    const selects = document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select');
-    selects.forEach(sel => {
-      if (!sel.querySelector('option[value="ku-ckb"]')) {
-        const optCkb = document.createElement("option");
-        optCkb.value = "ku-ckb";
-        optCkb.textContent = "کوردی (سورانی)";
-        sel.appendChild(optCkb);
+      if (typeof window.go === "function" && !window._hhGoHookedOnce) {
+        window._hhGoHookedOnce = true;
+        const origGo = window.go;
+        window.go = function(screenId) {
+          const out = origGo.apply(this, arguments);
+          if (screenId === "home") {
+            window.syncKnownProfilesFromSupabase();
+            renderOwnerActivityDashboard();
+          }
+          return out;
+        };
       }
-      if (!sel.querySelector('option[value="ku-kmr"]')) {
-        const optKmr = document.createElement("option");
-        optKmr.value = "ku-kmr";
-        optKmr.textContent = "Kurdî (Kurmancî)";
-        sel.appendChild(optKmr);
-      }
-    });
-  }
+    })();
 
-  function applySavedLanguage(lang) {
-    if (!lang) return;
-    localStorage.setItem(LANG_KEY, lang);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = RTL_LANGS.has(lang) ? "rtl" : "ltr";
+    // Enhance splash screen if present
+    (function enhanceSplashSafe() {
+      const splash = document.querySelector("#splash, .splash-screen, #hhSplashScreen");
+      if (!splash || splash.querySelector(".hh-splash-subtitle")) return;
+      const sub = document.createElement("div");
+      sub.className = "hh-splash-subtitle";
+      sub.textContent = "همراه همدل • دوستی و همسریابی امن بین‌المللی";
+      const bar = document.createElement("div");
+      bar.className = "hh-splash-loader";
+      splash.appendChild(sub);
+      splash.appendChild(bar);
+    })();
 
-    const selects = document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select');
-    selects.forEach(sel => {
-      if (sel.value !== lang) sel.value = lang;
-    });
-
-    if (typeof window.applyLanguage === "function") {
-      try { window.applyLanguage(lang); } catch (e) {}
-    } else if (typeof window.setLanguage === "function") {
-      try { window.setLanguage(lang); } catch (e) {}
-    }
-  }
-
-  function initLangPersistence() {
-    ensureKurdishOptions();
-    const saved = localStorage.getItem(LANG_KEY);
-    if (saved) applySavedLanguage(saved);
-
-    document.querySelectorAll('#langSelect, select[name="lang"], select.lang-select').forEach(sel => {
-      if (sel.dataset.hhLangBound) return;
-      sel.dataset.hhLangBound = "1";
-      sel.addEventListener("change", () => applySavedLanguage(sel.value));
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initLangPersistence);
-  } else {
-    initLangPersistence();
-  }
-})();
-
+    // Initial dashboard sync
+    window.syncKnownProfilesFromSupabase();
+    renderOwnerActivityDashboard();
   </script>
 </body>
 </html>
