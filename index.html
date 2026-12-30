@@ -608,17 +608,23 @@
       box-shadow: 0 0 26px rgba(240, 171, 252, 0.75), 0 0 48px rgba(217, 70, 239, 0.5), inset 0 0 16px rgba(250, 232, 255, 0.22) !important;
     }
 
-    pre.code-box {
-      background: #121014;
-      color: #f8fafc;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 11.5px;
-      line-height: 1.5;
-      overflow-x: auto;
-      max-height: 220px;
-      direction: ltr;
-      text-align: left;
+    /* بازدارنده ظاهری سمت کاربر: صرفاً مانع کپی ناخواسته از باکس‌های غیرضروری است و جایگزین امنیت سمت سرور/RLS نیست */
+    .card,
+    .modal-card,
+    .notice-box,
+    .stat-item,
+    .menu-tile,
+    #officialEmblemSection {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    input,
+    textarea,
+    select,
+    [contenteditable="true"],
+    #shareUrlText {
+      -webkit-user-select: text;
+      user-select: text;
     }
     
     /* استایل یاسی برای کادر ورود و ثبت‌نام اعضا */
@@ -1308,7 +1314,7 @@
 
   <div id="releaseHubModal" class="modal-backdrop">
     <div class="modal-card">
-      <h4 style="margin-top:0;">📦 لینک انتشار شبکه‌های اجتماعی، فایل نصبی و دانلود کد</h4>
+      <h4 style="margin-top:0;">📦 لینک انتشار، اشتراک‌گذاری و راهنمای نصب</h4>
       <div class="notice-box notice-ok">
         <strong>لینک انتشار:</strong><br/>
         <span id="shareUrlText" style="direction:ltr;display:inline-block;font-weight:700;">https://delbardelrobakurd-sketch.github.io/Hmrah-Hmdel/</span>
@@ -1319,18 +1325,14 @@
         </div>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <button type="button" class="small" onclick="downloadIndexHtmlFile()">⬇️ دانلود کد کامل index.html</button>
-        <button type="button" class="rose-gold-btn small" onclick="downloadManifestFile()">⬇️ دانلود manifest.json</button>
-        <button type="button" class="secondary small" onclick="downloadServiceWorkerFile()">⬇️ دانلود sw.js</button>
-        <a href="./hamrah-hamdel-fixed.zip" download="hamrah-hamdel-fixed.zip" style="text-decoration:none;"><button type="button" class="neon-green-btn small">🗜️ دانلود فایل زیپ کامل</button></a>
+      <div class="notice-box notice-warn" id="installGuideBox" style="margin-top:10px;line-height:1.9;">
+        <strong>📲&nbsp;راهنمای نصب برنامه روی گوشی و رایانه:</strong>
+        <ul style="margin:6px 0 0;padding-right:18px;font-size:13px;">
+          <li><strong>اندروید (Chrome):</strong> منوی سه‌نقطه بالا را بزنید و گزینه «نصب برنامه / Install app» یا «افزودن به صفحه اصلی» را انتخاب کنید.</li>
+          <li><strong>آیفون و آیپد (Safari):</strong> دکمه اشتراک‌گذاری (Share) را بزنید و گزینه «Add to Home Screen» را انتخاب کنید.</li>
+          <li><strong>رایانه (Chrome / Edge):</strong> روی آیکون نصب در نوار آدرس مرورگر کلیک کنید.</li>
+        </ul>
       </div>
-
-      <label style="font-size:12px;">پیش‌نمایش manifest.json:</label>
-      <pre class="code-box" id="manifestPreviewBox"></pre>
-
-      <label style="font-size:12px;">پیش‌نمایش sw.js:</label>
-      <pre class="code-box" id="swPreviewBox"></pre>
 
       <div style="display:flex;justify-content:flex-end;margin-top:10px;">
         <button type="button" class="ghost small" onclick="closeReleaseHubModal()">بستن</button>
@@ -2557,50 +2559,10 @@
       `;
     }
 
-    const MANIFEST_OBJ = {
-      id: "./",
-      name: "همراه همدل | Hamrah Hamdel",
-      short_name: "همراه همدل",
-      description: "پلتفرم همسریابی و دوستیابی امن بین‌المللی با سیستم توکن دل — 20 توکن هدیه و بدون نیاز به فیلترشکن",
-      start_url: "./index.html",
-      scope: "./",
-      display: "standalone",
-      orientation: "portrait-primary",
-      background_color: "#fff7f5",
-      theme_color: "#ff6f61",
-      dir: "rtl",
-      lang: "fa",
-      icons: [
-        { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-        { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-        { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-        { src: "./logo.png", sizes: "512x512", type: "image/png", purpose: "any" }
-      ]
-    };
-
-    const SW_CODE = `const CACHE_NAME = "hamrah-hamdel-v2026-17";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./logo.png", "./icon-192.png", "./icon-512.png", "./social-share.png"];
-
-self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS).catch(() => {})));
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))));
-  self.clients.claim();
-});
-
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).catch(() => caches.match("./index.html"))));
-});`;
 
     function openReleaseHubModal() {
       const url = "https://delbardelrobakurd-sketch.github.io/Hmrah-Hmdel/";
       document.getElementById("shareUrlText").textContent = url;
-      document.getElementById("manifestPreviewBox").textContent = JSON.stringify(MANIFEST_OBJ, null, 2);
-      document.getElementById("swPreviewBox").textContent = SW_CODE;
       document.getElementById("releaseHubModal").classList.add("open");
     }
 
@@ -2617,33 +2579,43 @@ self.addEventListener("fetch", event => {
       }
     }
 
-    function triggerDownload(filename, content, mimeType) {
-      const blob = new Blob([content], { type: mimeType || "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        URL.revokeObjectURL(a.href);
-        a.remove();
-      }, 250);
-    }
+    /*
+      لایه بازدارنده سبک سمت کاربر:
+      توجه: این محدودیت‌ها صرفاً بازدارنده ظاهری در مرورگر هستند و هرگز جایگزین
+      امنیت سمت سرور، احراز هویت واقعی و سیاست‌های RLS در Supabase نمی‌شوند.
+    */
+    (function initClientDeterrent() {
+      function isEditableOrShareTarget(target) {
+        if (!target || typeof target.closest !== "function") return false;
+        return Boolean(target.closest("input, textarea, select, [contenteditable='true'], #shareUrlText"));
+      }
 
-    function downloadIndexHtmlFile() {
-      triggerDownload("index.html", "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html;charset=utf-8");
-      showToast("index.html downloaded!");
-    }
+      document.addEventListener("contextmenu", function (e) {
+        if (!isEditableOrShareTarget(e.target)) {
+          e.preventDefault();
+        }
+      });
 
-    function downloadManifestFile() {
-      triggerDownload("manifest.json", JSON.stringify(MANIFEST_OBJ, null, 2), "application/manifest+json;charset=utf-8");
-      showToast("manifest.json downloaded!");
-    }
+      document.addEventListener("copy", function (e) {
+        if (!isEditableOrShareTarget(e.target)) {
+          e.preventDefault();
+        }
+      });
 
-    function downloadServiceWorkerFile() {
-      triggerDownload("sw.js", SW_CODE, "application/javascript;charset=utf-8");
-      showToast("sw.js downloaded!");
-    }
+      document.addEventListener("keydown", function (e) {
+        const key = String(e.key || "").toLowerCase();
+        const mod = e.ctrlKey || e.metaKey;
+        const isDevShortcut =
+          key === "f12" ||
+          (mod && e.shiftKey && (key === "i" || key === "j" || key === "c")) ||
+          (e.metaKey && e.altKey && (key === "i" || key === "j" || key === "c" || key === "u")) ||
+          (mod && !e.shiftKey && !e.altKey && key === "u");
+
+        if (isDevShortcut) {
+          e.preventDefault();
+        }
+      });
+    })();
 
     const BUBBLES_KEY = "hh_bubbles_enabled";
     let heartBubblesEnabled = (function() {
